@@ -12,10 +12,10 @@ describe("app skeleton", () => {
     expect(res.body).toEqual({ data: { status: "ok" } });
   });
 
-  it("uses the shared error shape for unknown routes", async () => {
+  it("denies unknown api routes to anyone who is not logged in", async () => {
     const res = await request(app).get("/api/nope");
-    expect(res.status).toBe(404);
-    expect(res.body.error.code).toBe("not_found");
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe("unauthenticated");
     expect(typeof res.body.error.message).toBe("string");
   });
 
