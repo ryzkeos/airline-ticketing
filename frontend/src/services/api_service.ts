@@ -1,0 +1,75 @@
+import { API_BASE } from "../config/api_config";
+import type { FieldError } from "../types/api_types";
+
+/** every failed call becomes one of these, whatever went wrong. */
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly details: FieldError[];
+
+  constructor(status: number, code: string, message: string, details: FieldError[] = []) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+
+  /** the server could not be reached, or answered with a server fault. worth a retry button. */
+  get is_temporary(): boolean {
+    return this.status === 0 || this.status >= 500;
+  }
+}
+
+function read_field_errors(details: unknown): FieldError[] {
+  if (!Array.isArray(details)) return [];
+  return details.filter(
+    (item): item is FieldError =>
+      typeof item === "object" &&
+      item !== null &&
+      typeof (item as FieldError).field === "string" &&
+      typeof (item as FieldError).message === "string",
+  );
+}
+
+export async function api_request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method,
+      credentials: "include",
+      headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, "network_error", "cannot reach the server. check your connection and try again.");
+  }
+
+  let payload: unknown = null;
+  try {
+    payload = await response.json();
+  } catch {
+    // an empty or non json body is handled below
+  }
+  const record = (typeof payload === "object" && payload !== null ? payload : {}) as {
+    data?: unknown;
+    error?: { code?: unknown; message?: unknown; details?: unknown };
+  };
+
+  if (!response.ok) {
+    const code = typeof record.error?.code === "string" ? record.error.code : "internal_error";
+    // the backend only sends safe messages, but a server fault never shows its own text
+    const message =
+      response.status >= 500 || typeof record.error?.message !== "string"
+        ? "something went wrong on our side. please try again."
+        : record.error.message;
+    throw new ApiError(response.status, code, message, read_field_errors(record.error?.details));
+  }
+  return record.data as T;
+}
+
+export const api = {
+  get: <T>(path: string) => api_request<T>("GET", path),
+  post: <T>(path: string, body?: unknown) => api_request<T>("POST", path, body ?? {}),
+  patch: <T>(path: string, body: unknown) => api_request<T>("PATCH", path, body),
+};
