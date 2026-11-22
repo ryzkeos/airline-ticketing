@@ -1,0 +1,272 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { App } from "../src/app";
+import { ANA, fail, mock_api, ok } from "./helpers/mock_api";
+
+const LOGGED_OUT = { "GET /auth/me": () => fail(401, "unauthenticated", "login required") };
+const LOGGED_IN = { "GET /auth/me": () => ok(ANA) };
+
+function go_to(path: string) {
+  window.history.pushState({}, "", path);
+}
+
+beforeEach(() => {
+  document.documentElement.setAttribute("data-theme", "dark");
+  go_to("/");
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("routing and session", () => {
+  it("shows the logged out home page", async () => {
+    mock_api(LOGGED_OUT);
+    render(<App />);
+    expect(await screen.findByRole("link", { name: "create an account" })).toBeInTheDocument();
+    const header = screen.getByRole("banner");
+    expect(within(header).getByRole("link", { name: "log in" })).toBeInTheDocument();
+    expect(within(header).getByRole("link", { name: "sign up" })).toBeInTheDocument();
+  });
+
+  it("sends a logged out visitor from a protected page to the login page", async () => {
+    mock_api(LOGGED_OUT);
+    go_to("/profile");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "log in" })).toBeInTheDocument();
+  });
+
+  it("shows the logged in user in the header", async () => {
+    mock_api(LOGGED_IN);
+    render(<App />);
+    expect(await screen.findByText("Ana Cruz")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "log out" })).toBeInTheDocument();
+  });
+
+  it("shows an error state with retry when the server cannot be reached", async () => {
+    const user = userEvent.setup();
+    let attempts = 0;
+    mock_api({
+      "GET /auth/me": () => {
+        attempts += 1;
+        return attempts === 1 ? fail(503, "internal_error", "down") : ok(ANA);
+      },
+    });
+    go_to("/profile");
+    render(<App />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("could not check your session");
+    await user.click(screen.getByRole("button", { name: "try again" }));
+    expect(await screen.findByRole("heading", { name: "profile" })).toBeInTheDocument();
+  });
+
+  it("shows a page not found state", async () => {
+    mock_api(LOGGED_OUT);
+    go_to("/nowhere");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "page not found" })).toBeInTheDocument();
+  });
+
+  it("logs out and shows the logged out header again", async () => {
+    const user = userEvent.setup();
+    const { calls } = mock_api({ ...LOGGED_IN, "POST /auth/logout": () => ok({ logged_out: true }) });
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "log out" }));
+    expect(await screen.findByRole("link", { name: "sign up" })).toBeInTheDocument();
+    expect(calls.some((call) => call.method === "POST" && call.path === "/auth/logout")).toBe(true);
+  });
+});
+
+describe("login page", () => {
+  it("checks empty fields without calling the server", async () => {
+    const user = userEvent.setup();
+    const { calls } = mock_api(LOGGED_OUT);
+    go_to("/login");
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "log in" }));
+    expect(screen.getByText("email is required")).toBeInTheDocument();
+    expect(screen.getByText("password is required")).toBeInTheDocument();
+    expect(calls.some((call) => call.path === "/auth/login")).toBe(false);
+  });
+
+  it("shows the server message and keeps what was typed when the login fails", async () => {
+    const user = userEvent.setup();
+    mock_api({ ...LOGGED_OUT, "POST /auth/login": () => fail(401, "unauthenticated", "email or password is wrong") });
+    go_to("/login");
+    render(<App />);
+    await user.type(await screen.findByLabelText("email"), "ana@example.com");
+    await user.type(screen.getByLabelText("password"), "wrongpass1");
+    expect(screen.getByLabelText("password")).toHaveAttribute("type", "password");
+    await user.click(screen.getByRole("button", { name: "log in" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("email or password is wrong");
+    expect(screen.getByLabelText("email")).toHaveValue("ana@example.com");
+    expect(screen.getByLabelText("password")).toHaveValue("wrongpass1");
+  });
+
+  it("logs in, greets the user with a toast and leaves the login page", async () => {
+    const user = userEvent.setup();
+    const { calls } = mock_api({ ...LOGGED_OUT, "POST /auth/login": () => ok(ANA) });
+    go_to("/login");
+    render(<App />);
+    await user.type(await screen.findByLabelText("email"), "ana@example.com");
+    await user.type(screen.getByLabelText("password"), "secret123");
+    await user.click(screen.getByRole("button", { name: "log in" }));
+    expect(await screen.findByText("welcome back, Ana")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "airline-ticketing" })).toBeInTheDocument();
+    expect(calls.find((call) => call.path === "/auth/login")?.body).toEqual({ email: "ana@example.com", password: "secret123" });
+  });
+
+  it("returns to the page that asked for a login", async () => {
+    const user = userEvent.setup();
+    let logged_in = false;
+    mock_api({
+      "GET /auth/me": () => (logged_in ? ok(ANA) : fail(401, "unauthenticated", "login required")),
+      "POST /auth/login": () => {
+        logged_in = true;
+        return ok(ANA);
+      },
+    });
+    go_to("/profile");
+    render(<App />);
+    await user.type(await screen.findByLabelText("email"), "ana@example.com");
+    await user.type(screen.getByLabelText("password"), "secret123");
+    await user.click(screen.getByRole("button", { name: "log in" }));
+    expect(await screen.findByRole("heading", { name: "profile" })).toBeInTheDocument();
+  });
+});
+
+describe("signup page", () => {
+  it("shows the field errors that the server returns", async () => {
+    const user = userEvent.setup();
+    mock_api({
+      ...LOGGED_OUT,
+      "POST /auth/signup": () =>
+        fail(400, "validation_failed", "some fields are missing or invalid", [
+          { field: "password", message: "must contain a letter and a number" },
+          { field: "phone", message: "must be a valid phone number" },
+        ]),
+    });
+    go_to("/signup");
+    render(<App />);
+    await screen.findByRole("heading", { name: "create an account" });
+    for (const [label, value] of [
+      ["first name", "Ana"],
+      ["last name", "Cruz"],
+      ["email", "ana@example.com"],
+      ["phone", "x"],
+      ["address", "12 Rizal St"],
+      ["password", "onlyletters"],
+    ] as const) {
+      await user.type(screen.getByLabelText(label), value);
+    }
+    await user.click(screen.getByRole("button", { name: "sign up" }));
+    expect(await screen.findByText("must contain a letter and a number")).toBeInTheDocument();
+    expect(screen.getByText("must be a valid phone number")).toBeInTheDocument();
+    expect(screen.getByLabelText("phone")).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("creates the account and greets the user", async () => {
+    const user = userEvent.setup();
+    const { calls } = mock_api({ ...LOGGED_OUT, "POST /auth/signup": () => ok(ANA, 201) });
+    go_to("/signup");
+    render(<App />);
+    await screen.findByRole("heading", { name: "create an account" });
+    for (const [label, value] of [
+      ["first name", "Ana"],
+      ["last name", "Cruz"],
+      ["email", "ana@example.com"],
+      ["phone", "+63 917 123 4567"],
+      ["address", "12 Rizal St"],
+      ["password", "secret123"],
+    ] as const) {
+      await user.type(screen.getByLabelText(label), value);
+    }
+    await user.click(screen.getByRole("button", { name: "sign up" }));
+    expect(await screen.findByText(/welcome, Ana/)).toBeInTheDocument();
+    expect(calls.find((call) => call.path === "/auth/signup")?.body).toMatchObject({ email: "ana@example.com", password: "secret123" });
+  });
+});
+
+describe("profile page", () => {
+  it("saves changes and shows a toast", async () => {
+    const user = userEvent.setup();
+    const { calls } = mock_api({
+      ...LOGGED_IN,
+      "PATCH /auth/profile": (body) => ok({ ...ANA, ...body }),
+    });
+    go_to("/profile");
+    render(<App />);
+    const phone = await screen.findByLabelText("phone");
+    await user.clear(phone);
+    await user.type(phone, "09171112222");
+    await user.click(screen.getByRole("button", { name: "save changes" }));
+    expect(await screen.findByText("profile saved")).toBeInTheDocument();
+    expect(calls.find((call) => call.method === "PATCH")?.body).toMatchObject({ phone: "09171112222", first_name: "Ana" });
+  });
+
+  it("shows the server error for a wrong current password", async () => {
+    const user = userEvent.setup();
+    mock_api({
+      ...LOGGED_IN,
+      "POST /auth/change_password": () =>
+        fail(400, "validation_failed", "current password is wrong", [{ field: "current_password", message: "is wrong" }]),
+    });
+    go_to("/profile");
+    render(<App />);
+    await user.type(await screen.findByLabelText("current password"), "nope");
+    await user.type(screen.getByLabelText("new password"), "newpass456");
+    await user.click(screen.getByRole("button", { name: "change password" }));
+    expect(await screen.findByText("is wrong")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("current password is wrong");
+  });
+});
+
+describe("password reset draft", () => {
+  it("shows that the feature is off when the backend flag is off", async () => {
+    mock_api({ ...LOGGED_OUT, "GET /auth/features": () => ok({ password_reset: false }) });
+    go_to("/password_reset");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "password reset is not available" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("reset token")).not.toBeInTheDocument();
+  });
+
+  it("warns clearly that it is not secure when the flag is on", async () => {
+    mock_api({ ...LOGGED_OUT, "GET /auth/features": () => ok({ password_reset: true }) });
+    go_to("/password_reset");
+    render(<App />);
+    const warning = await screen.findByText(/NOT secure/);
+    expect(warning).toBeInTheDocument();
+    expect(screen.getByLabelText("reset token")).toBeInTheDocument();
+  });
+
+  it("offers a retry when the feature check fails", async () => {
+    const user = userEvent.setup();
+    let attempts = 0;
+    mock_api({
+      ...LOGGED_OUT,
+      "GET /auth/features": () => {
+        attempts += 1;
+        return attempts === 1 ? fail(500, "internal_error", "x") : ok({ password_reset: false });
+      },
+    });
+    go_to("/password_reset");
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "try again" }));
+    expect(await screen.findByRole("heading", { name: "password reset is not available" })).toBeInTheDocument();
+  });
+});
+
+describe("theme", () => {
+  it("switches between dark and light and remembers the choice", async () => {
+    const user = userEvent.setup();
+    mock_api(LOGGED_OUT);
+    render(<App />);
+    const toggle = await screen.findByRole("button", { name: "switch to light theme" });
+    await user.click(toggle);
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    expect(localStorage.getItem("theme")).toBe("light");
+    const header = screen.getByRole("banner");
+    expect(within(header).getByRole("button", { name: "switch to dark theme" })).toBeInTheDocument();
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme", "light"));
+  });
+});
