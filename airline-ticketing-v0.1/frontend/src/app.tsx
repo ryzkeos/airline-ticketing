@@ -16,6 +16,9 @@ import { SignupPage } from "./pages/signup_page";
 import { RequireAdmin } from "./routes/require_admin";
 import { RequireAuth } from "./routes/require_auth";
 import { AuthProvider } from "./state/auth_context";
+import { BookingDraftProvider } from "./state/booking_draft";
+import { SearchPage } from "./pages/search_page";
+import { SeatSelectionPage } from "./pages/seat_selection_page";
 import { ThemeProvider } from "./state/theme_context";
 
 export function App() {
@@ -24,6 +27,7 @@ export function App() {
       <ToastProvider>
         <ConfirmProvider>
           <AuthProvider>
+            <BookingDraftProvider>
             <BrowserRouter>
               <Routes>
                 <Route element={<MainLayout />}>
@@ -33,6 +37,8 @@ export function App() {
                   <Route path="password_reset" element={<PasswordResetPage />} />
                   <Route element={<RequireAuth />}>
                     <Route path="profile" element={<ProfilePage />} />
+                    <Route path="search" element={<SearchPage />} />
+                    <Route path="flights/:id/seats" element={<SeatSelectionPage />} />
                     <Route element={<RequireAdmin />}>
                       <Route path="admin" element={<AdminLayout />}>
                         <Route index element={<Navigate to="airports" replace />} />
@@ -47,6 +53,7 @@ export function App() {
                 </Route>
               </Routes>
             </BrowserRouter>
+            </BookingDraftProvider>
           </AuthProvider>
         </ConfirmProvider>
       </ToastProvider>
