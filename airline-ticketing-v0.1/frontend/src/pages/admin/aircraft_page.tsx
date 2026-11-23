@@ -132,6 +132,7 @@ function AircraftFormModal({ aircraft, onClose, onSaved }: AircraftFormProps) {
   const toast = use_toast();
   const [model, set_model] = useState(aircraft?.model ?? "");
   const [registration, set_registration] = useState(aircraft?.registration ?? "");
+  const [exit_rows, set_exit_rows] = useState((aircraft?.exit_rows ?? []).join(", "));
   const [drafts, set_drafts] = useState<CabinDraft[]>(() => drafts_for(aircraft));
   const [errors, set_errors] = useState<FieldErrors>({});
   const [problems, set_problems] = useState<string[]>([]);
@@ -166,7 +167,7 @@ function AircraftFormModal({ aircraft, onClose, onSaved }: AircraftFormProps) {
 
     set_saving(true);
     try {
-      const input = { model, registration, cabins };
+      const input = { model, registration, cabins, exit_rows };
       if (aircraft) await admin_service.aircraft.update(aircraft.id, input);
       else await admin_service.aircraft.create(input);
       toast.show(aircraft ? "aircraft saved" : "aircraft added", "success");
@@ -214,6 +215,16 @@ function AircraftFormModal({ aircraft, onClose, onSaved }: AircraftFormProps) {
             onChange={(event: ChangeEvent<HTMLInputElement>) => set_registration(event.target.value)}
             error={errors.registration}
             hint="for example RP-C1234"
+          />
+        </div>
+
+        <div className="form_grid">
+          <TextField
+            label="exit rows (optional)"
+            value={exit_rows}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => set_exit_rows(event.target.value)}
+            error={errors.exit_rows}
+            hint="row numbers like 12, 13. they use the exit row seat fee."
           />
         </div>
 

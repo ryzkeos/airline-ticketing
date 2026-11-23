@@ -50,6 +50,7 @@ export interface AdminAircraft {
   rows: number;
   columns: number;
   cabins: Cabin[];
+  exit_rows: number[];
   flight_count: number;
 }
 
@@ -57,6 +58,8 @@ export interface AircraftInput {
   model: string;
   registration: string;
   cabins: Cabin[];
+  /** row numbers separated by commas, like 12,13 */
+  exit_rows: string;
 }
 
 export interface LayoutPreview {
