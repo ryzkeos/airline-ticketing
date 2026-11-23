@@ -8,6 +8,11 @@ export type { Db };
 /** create tables if they are missing. safe to run on every start. */
 export function apply_schema(db: Db): void {
   db.exec(SCHEMA_SQL);
+  // a database file made before exit_rows existed gets the column added once
+  const columns = db.prepare("PRAGMA table_info(aircraft)").all() as { name: string }[];
+  if (!columns.some((column) => column.name === "exit_rows")) {
+    db.exec("ALTER TABLE aircraft ADD COLUMN exit_rows TEXT NOT NULL DEFAULT ''");
+  }
 }
 
 /**
