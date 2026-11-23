@@ -169,12 +169,22 @@ CREATE TABLE IF NOT EXISTS booking (
   taxes         INTEGER NOT NULL DEFAULT 0 CHECK (taxes >= 0),
   fees          INTEGER NOT NULL DEFAULT 0 CHECK (fees >= 0),
   discount      INTEGER NOT NULL DEFAULT 0 CHECK (discount >= 0),
+  -- extra: the promo code used, so it is counted once when the booking is paid.
+  promo_code    TEXT,
   total         INTEGER NOT NULL CHECK (total >= 0),
   status        TEXT NOT NULL DEFAULT 'held' CHECK (status IN (${list(BOOKING_STATUSES)})),
   created_at    TEXT NOT NULL DEFAULT (${NOW})
 );
 CREATE INDEX IF NOT EXISTS idx_booking_user ON booking(user_id);
 
+-- extra: which flights and seats a booking is for. it lets a declined payment be retried while the seats are still held.
+CREATE TABLE IF NOT EXISTS booking_leg (
+  booking_id INTEGER NOT NULL REFERENCES booking(id) ON DELETE CASCADE,
+  leg_index  INTEGER NOT NULL,
+  flight_id  INTEGER NOT NULL REFERENCES flight(id),
+  seats      TEXT NOT NULL,
+  PRIMARY KEY (booking_id, leg_index)
+);
 CREATE TABLE IF NOT EXISTS passenger (
   id                      INTEGER PRIMARY KEY AUTOINCREMENT,
   booking_id              INTEGER NOT NULL REFERENCES booking(id) ON DELETE CASCADE,

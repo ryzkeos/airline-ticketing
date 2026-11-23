@@ -6,6 +6,7 @@ import { error_middleware, not_found_middleware } from "./core/middleware/error_
 import { load_session, require_auth, require_role } from "./core/middleware/auth_middleware.js";
 import { origin_middleware } from "./core/middleware/origin_middleware.js";
 import { create_admin_pricing_settings_router } from "./modules/pricing_settings/pricing_settings_routes.js";
+import { create_booking_router } from "./modules/bookings/booking_routes.js";
 import { create_flight_search_router } from "./modules/flights/flight_search_routes.js";
 import { create_admin_flight_router } from "./modules/flights/flight_routes.js";
 import { create_admin_aircraft_router } from "./modules/aircraft/aircraft_routes.js";
@@ -45,6 +46,7 @@ export function create_app(context: AppContext): Express {
   app.use("/api", require_auth);
   app.use("/api/airports", create_airport_read_router(context));
   app.use("/api/flights", create_flight_search_router(context));
+  app.use("/api/bookings", create_booking_router(context));
 
   app.use(not_found_middleware);
   app.use(error_middleware);

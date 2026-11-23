@@ -8,10 +8,14 @@ export type { Db };
 /** create tables if they are missing. safe to run on every start. */
 export function apply_schema(db: Db): void {
   db.exec(SCHEMA_SQL);
-  // a database file made before exit_rows existed gets the column added once
-  const columns = db.prepare("PRAGMA table_info(aircraft)").all() as { name: string }[];
-  if (!columns.some((column) => column.name === "exit_rows")) {
-    db.exec("ALTER TABLE aircraft ADD COLUMN exit_rows TEXT NOT NULL DEFAULT ''");
+  // database files made before a column existed get it added once
+  const missing = [
+    { table: "aircraft", column: "exit_rows", ddl: "TEXT NOT NULL DEFAULT ''" },
+    { table: "booking", column: "promo_code", ddl: "TEXT" },
+  ];
+  for (const { table, column, ddl } of missing) {
+    const columns = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+    if (!columns.some((item) => item.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddl}`);
   }
 }
 
