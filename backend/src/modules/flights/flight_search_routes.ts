@@ -107,8 +107,8 @@ export function create_flight_search_router(context: AppContext): Router {
 
       results.push({
         ...flight,
-        origin: { id: origin.id, code: origin.code },
-        destination: { id: destination.id, code: destination.code },
+        origin: { id: origin.id, code: origin.code, timezone: origin.timezone },
+        destination: { id: destination.id, code: destination.code, timezone: destination.timezone },
         from_price,
         offers: offers.map((offer) => ({ class: offer.class, base_price: offer.base_price, available: offer.available, is_refundable: offer.is_refundable })),
         seats_left: Object.fromEntries(SEAT_CLASSES.map((seat_class) => [seat_class, counts[seat_class].available])) as Record<SeatClass, number>,
