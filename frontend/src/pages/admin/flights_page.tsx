@@ -1,0 +1,424 @@
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import { Banner } from "../../components/common/banner";
+import { Button } from "../../components/common/button";
+import { use_confirm } from "../../components/common/confirm_provider";
+import { Icon } from "../../components/common/icon";
+import { Modal } from "../../components/common/modal";
+import { SelectField } from "../../components/common/select_field";
+import { SkeletonLines } from "../../components/common/skeleton";
+import { EmptyState, ErrorState } from "../../components/common/state_blocks";
+import { TableWrapper } from "../../components/common/table_wrapper";
+import { TextField } from "../../components/common/text_field";
+import { use_toast } from "../../components/common/toast_provider";
+import { admin_service } from "../../services/admin_service";
+import { use_async_data } from "../../shared/hooks/use_async_data";
+import { use_debounced_value } from "../../shared/hooks/use_debounced_value";
+import { error_message_from, field_errors_from, type FieldErrors } from "../../shared/utils/form_utils";
+import { format_date_time } from "../../shared/utils/format_utils";
+import { class_label, type SeatClass } from "../../types/seat_types";
+import {
+  FLIGHT_STATUSES,
+  SEAT_EXTRA_TYPES,
+  type ClassPricing,
+  type FlightDetail,
+  type FlightInput,
+  type FlightListItem,
+  type SeatExtraType,
+} from "../../types/flight_types";
+
+const FROZEN = ["departed", "arrived", "cancelled"];
+
+/** "12.50" typed by an admin becomes 1250 cents. null when it is not a money amount. */
+function to_cents(text: string): number | null {
+  if (!/^\d+(\.\d{1,2})?$/.test(text.trim())) return null;
+  return Math.round(Number(text) * 100);
+}
+const to_pesos = (cents: number) => (cents / 100).toFixed(2);
+
+interface PricingDraft {
+  base_price: string;
+  cabin_baggage_kg: string;
+  checked_baggage_kg: string;
+  is_refundable: boolean;
+  refund_percent: string;
+  change_fee: string;
+}
+
+interface FormState {
+  flight_number: string;
+  airline: string;
+  aircraft_id: string;
+  origin_airport_id: string;
+  destination_airport_id: string;
+  departure_local: string;
+  boarding_local: string;
+  checkin_open_local: string;
+  checkin_close_local: string;
+  arrival_local: string;
+  terminal: string;
+  gate: string;
+  meal_service: string;
+  notes: string;
+  pricing: Partial<Record<SeatClass, PricingDraft>>;
+  extras: Partial<Record<SeatExtraType, string>>;
+}
+
+const EMPTY_PRICING: PricingDraft = { base_price: "", cabin_baggage_kg: "7", checked_baggage_kg: "20", is_refundable: false, refund_percent: "0", change_fee: "0.00" };
+
+function initial_state(detail: FlightDetail | null): FormState {
+  if (!detail) {
+    return {
+      flight_number: "", airline: "", aircraft_id: "", origin_airport_id: "", destination_airport_id: "",
+      departure_local: "", boarding_local: "", checkin_open_local: "", checkin_close_local: "", arrival_local: "",
+      terminal: "", gate: "", meal_service: "", notes: "", pricing: {}, extras: {},
+    };
+  }
+  const pricing: FormState["pricing"] = {};
+  for (const entry of detail.pricing) {
+    pricing[entry.class] = {
+      base_price: to_pesos(entry.base_price),
+      cabin_baggage_kg: String(entry.cabin_baggage_kg),
+      checked_baggage_kg: String(entry.checked_baggage_kg),
+      is_refundable: entry.is_refundable,
+      refund_percent: String(entry.refund_percent),
+      change_fee: to_pesos(entry.change_fee),
+    };
+  }
+  const extras: FormState["extras"] = {};
+  for (const extra of detail.seat_extras) extras[extra.type] = to_pesos(extra.fee);
+  return {
+    flight_number: detail.flight_number, airline: detail.airline, aircraft_id: String(detail.aircraft_id),
+    origin_airport_id: String(detail.origin_airport_id), destination_airport_id: String(detail.destination_airport_id),
+    ...detail.local, terminal: detail.terminal, gate: detail.gate, meal_service: detail.meal_service, notes: detail.notes ?? "",
+    pricing, extras,
+  };
+}
+
+/** turns the form into the request body, or says which parts are not filled in properly. */
+function to_input(form: FormState, classes: SeatClass[]): { input?: FlightInput; errors: FieldErrors } {
+  const errors: FieldErrors = {};
+  const required: (keyof FormState)[] = [
+    "flight_number", "airline", "aircraft_id", "origin_airport_id", "destination_airport_id", "departure_local",
+    "boarding_local", "checkin_open_local", "checkin_close_local", "arrival_local", "terminal", "gate", "meal_service",
+  ];
+  for (const key of required) if (String(form[key]).trim() === "") errors[key] = "is required";
+
+  const pricing: ClassPricing[] = [];
+  for (const seat_class of classes) {
+    const draft = form.pricing[seat_class] ?? EMPTY_PRICING;
+    const base_price = to_cents(draft.base_price);
+    const change_fee = to_cents(draft.change_fee);
+    const cabin = Number(draft.cabin_baggage_kg);
+    const checked = Number(draft.checked_baggage_kg);
+    const percent = Number(draft.refund_percent);
+    if (base_price === null) errors[`price_${seat_class}`] = "enter a price like 4500.00";
+    if (change_fee === null) errors[`change_fee_${seat_class}`] = "enter an amount like 500.00";
+    if (!Number.isInteger(cabin) || cabin < 0) errors[`cabin_${seat_class}`] = "whole kg";
+    if (!Number.isInteger(checked) || checked < 0) errors[`checked_${seat_class}`] = "whole kg";
+    if (!Number.isInteger(percent) || percent < 0 || percent > 100) errors[`percent_${seat_class}`] = "0 to 100";
+    if (base_price !== null && change_fee !== null) {
+      pricing.push({ class: seat_class, base_price, cabin_baggage_kg: cabin, checked_baggage_kg: checked, is_refundable: draft.is_refundable, refund_percent: draft.is_refundable ? percent : 0, change_fee });
+    }
+  }
+
+  const seat_extras: FlightInput["seat_extras"] = [];
+  for (const type of SEAT_EXTRA_TYPES) {
+    const text = form.extras[type];
+    if (text === undefined || text.trim() === "") continue;
+    const fee = to_cents(text);
+    if (fee === null) errors[`extra_${type}`] = "enter an amount like 250.00";
+    else seat_extras.push({ type, fee });
+  }
+
+  if (Object.keys(errors).length > 0) return { errors };
+  return {
+    errors,
+    input: {
+      flight_number: form.flight_number, airline: form.airline, aircraft_id: Number(form.aircraft_id),
+      origin_airport_id: Number(form.origin_airport_id), destination_airport_id: Number(form.destination_airport_id),
+      departure_local: form.departure_local, boarding_local: form.boarding_local, checkin_open_local: form.checkin_open_local,
+      checkin_close_local: form.checkin_close_local, arrival_local: form.arrival_local, terminal: form.terminal, gate: form.gate,
+      meal_service: form.meal_service, notes: form.notes, pricing, seat_extras,
+    },
+  };
+}
+
+interface FlightFormProps {
+  flight_id: number | null;
+  onClose: () => void;
+  onSaved: () => void;
+}
+
+function FlightFormModal({ flight_id, onClose, onSaved }: FlightFormProps) {
+  const toast = use_toast();
+  const lookups = use_async_data(async () => {
+    const [airports, aircraft, detail] = await Promise.all([
+      admin_service.airports.list(),
+      admin_service.aircraft.list(),
+      flight_id === null ? Promise.resolve(null) : admin_service.flights.get(flight_id),
+    ]);
+    return { airports, aircraft, detail };
+  });
+  return (
+    <Modal open wide title={flight_id === null ? "add flight" : "edit flight"} onClose={onClose}>
+      {!lookups.data && lookups.status === "loading" ? <SkeletonLines lines={6} label="loading the flight form" /> : null}
+      {!lookups.data && lookups.status === "error" ? <ErrorState message={lookups.error?.message ?? "could not load the form"} on_retry={lookups.reload} /> : null}
+      {lookups.data ? (
+        <FlightForm
+          airports={lookups.data.airports}
+          aircraft={lookups.data.aircraft}
+          detail={lookups.data.detail}
+          toast={toast}
+          onClose={onClose}
+          onSaved={onSaved}
+        />
+      ) : null}
+    </Modal>
+  );
+}
+
+type Lookups = NonNullable<ReturnType<typeof use_async_data<{
+  airports: Awaited<ReturnType<typeof admin_service.airports.list>>;
+  aircraft: Awaited<ReturnType<typeof admin_service.aircraft.list>>;
+  detail: FlightDetail | null;
+}>>["data"]>;
+
+function FlightForm({ airports, aircraft, detail, toast, onClose, onSaved }: Lookups & { toast: ReturnType<typeof use_toast>; onClose: () => void; onSaved: () => void }) {
+  const [form, set_form] = useState<FormState>(() => initial_state(detail));
+  const [errors, set_errors] = useState<FieldErrors>({});
+  const [problems, set_problems] = useState<string[]>([]);
+  const [form_error, set_form_error] = useState<string | null>(null);
+  const [saving, set_saving] = useState(false);
+
+  const frozen = detail !== null && FROZEN.includes(detail.status);
+  const seats_in_use = detail !== null && (detail.usage.held > 0 || detail.usage.booked > 0 || detail.usage.active_tickets > 0);
+  const chosen = aircraft.find((item) => String(item.id) === form.aircraft_id);
+  const classes = (chosen?.cabins ?? []).map((cabin) => cabin.class);
+
+  const set = (key: keyof Omit<FormState, "pricing" | "extras">) => (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+    set_form((current) => ({ ...current, [key]: event.target.value }));
+  const set_price = (seat_class: SeatClass, patch: Partial<PricingDraft>) =>
+    set_form((current) => ({ ...current, pricing: { ...current.pricing, [seat_class]: { ...(current.pricing[seat_class] ?? EMPTY_PRICING), ...patch } } }));
+
+  const airport_options = [{ value: "", label: "choose" }, ...airports.map((airport) => ({ value: String(airport.id), label: `${airport.code} ${airport.city}` }))];
+  const aircraft_options = [{ value: "", label: "choose" }, ...aircraft.map((item) => ({ value: String(item.id), label: `${item.registration} ${item.model}` }))];
+  const origin = airports.find((airport) => String(airport.id) === form.origin_airport_id);
+  const destination = airports.find((airport) => String(airport.id) === form.destination_airport_id);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (saving || frozen) return;
+    const result = to_input(form, classes);
+    set_errors(result.errors);
+    set_problems([]);
+    set_form_error(null);
+    if (!result.input) return;
+
+    set_saving(true);
+    try {
+      if (detail) await admin_service.flights.update(detail.id, result.input);
+      else await admin_service.flights.create(result.input);
+      toast.show(detail ? "flight saved" : "flight added", "success");
+      onSaved();
+    } catch (caught) {
+      const from_server = field_errors_from(caught);
+      set_errors(from_server);
+      const known = new Set(Object.keys(form));
+      set_problems(Object.entries(from_server).filter(([field]) => !known.has(field)).map(([field, message]) => `${field.replace(/[._]/g, " ")}: ${message}`));
+      set_form_error(error_message_from(caught));
+    } finally {
+      set_saving(false);
+    }
+  };
+
+  const text = (key: keyof Omit<FormState, "pricing" | "extras">, label: string, extra: Record<string, unknown> = {}) => (
+    <TextField label={label} value={form[key]} onChange={set(key)} error={errors[key]} disabled={frozen} {...extra} />
+  );
+
+  return (
+    <form onSubmit={submit} noValidate>
+      {frozen ? <Banner kind="warning">a {detail?.status} flight cannot be edited.</Banner> : null}
+      {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
+      {problems.length > 0 ? <ul>{problems.map((problem) => <li key={problem}>{problem}</li>)}</ul> : null}
+
+      <h3>flight</h3>
+      <div className="form_grid">
+        {text("flight_number", "flight number", { hint: "for example PR101" })}
+        {text("airline", "airline")}
+        <SelectField label="aircraft" options={aircraft_options} value={form.aircraft_id} onChange={set("aircraft_id")} error={errors.aircraft_id} disabled={frozen || seats_in_use} hint={seats_in_use ? "locked, seats are held or booked" : undefined} />
+        <SelectField label="origin" options={airport_options} value={form.origin_airport_id} onChange={set("origin_airport_id")} error={errors.origin_airport_id} disabled={frozen} />
+        <SelectField label="destination" options={airport_options} value={form.destination_airport_id} onChange={set("destination_airport_id")} error={errors.destination_airport_id} disabled={frozen} />
+        {text("terminal", "terminal")}
+        {text("gate", "gate")}
+        {text("meal_service", "meal service", { hint: "for example snack or hot meal" })}
+      </div>
+
+      <h3>times</h3>
+      <p>departure, boarding and check in use the {origin ? `${origin.code} (${origin.timezone})` : "origin"} time zone. arrival uses {destination ? `${destination.code} (${destination.timezone})` : "the destination"} time zone.</p>
+      <div className="form_grid">
+        {text("departure_local", "departure", { type: "datetime-local" })}
+        {text("arrival_local", "arrival", { type: "datetime-local" })}
+        {text("boarding_local", "boarding", { type: "datetime-local" })}
+        {text("checkin_open_local", "check in opens", { type: "datetime-local" })}
+        {text("checkin_close_local", "check in closes", { type: "datetime-local" })}
+      </div>
+
+      <h3>prices and fare rules</h3>
+      {classes.length === 0 ? <p>choose an aircraft to price its classes.</p> : null}
+      {classes.map((seat_class) => {
+        const draft = form.pricing[seat_class] ?? EMPTY_PRICING;
+        return (
+          <fieldset className="repeat_row" key={seat_class} disabled={frozen}>
+            <legend>{class_label(seat_class)}</legend>
+            <div className="form_grid">
+              <TextField label="base price (PHP)" inputMode="decimal" value={draft.base_price} onChange={(event: ChangeEvent<HTMLInputElement>) => set_price(seat_class, { base_price: event.target.value })} error={errors[`price_${seat_class}`]} />
+              <TextField label="cabin baggage (kg)" inputMode="numeric" value={draft.cabin_baggage_kg} onChange={(event: ChangeEvent<HTMLInputElement>) => set_price(seat_class, { cabin_baggage_kg: event.target.value })} error={errors[`cabin_${seat_class}`]} />
+              <TextField label="checked baggage (kg)" inputMode="numeric" value={draft.checked_baggage_kg} onChange={(event: ChangeEvent<HTMLInputElement>) => set_price(seat_class, { checked_baggage_kg: event.target.value })} error={errors[`checked_${seat_class}`]} />
+              <TextField label="change fee (PHP)" inputMode="decimal" value={draft.change_fee} onChange={(event: ChangeEvent<HTMLInputElement>) => set_price(seat_class, { change_fee: event.target.value })} error={errors[`change_fee_${seat_class}`]} />
+              <label className="check_row">
+                <input type="checkbox" checked={draft.is_refundable} onChange={(event) => set_price(seat_class, { is_refundable: event.target.checked })} />
+                refundable ({class_label(seat_class)})
+              </label>
+              {draft.is_refundable ? (
+                <TextField label="refund percent" inputMode="numeric" value={draft.refund_percent} onChange={(event: ChangeEvent<HTMLInputElement>) => set_price(seat_class, { refund_percent: event.target.value })} error={errors[`percent_${seat_class}`]} />
+              ) : null}
+            </div>
+          </fieldset>
+        );
+      })}
+
+      <h3>seat extras</h3>
+      <p>leave a fee empty when the extra is not offered.</p>
+      <div className="form_grid">
+        {SEAT_EXTRA_TYPES.map((type) => (
+          <TextField key={type} label={`${type.replace("_", " ")} fee (PHP)`} inputMode="decimal" disabled={frozen} value={form.extras[type] ?? ""} onChange={(event: ChangeEvent<HTMLInputElement>) => set_form((current) => ({ ...current, extras: { ...current.extras, [type]: event.target.value } }))} error={errors[`extra_${type}`]} />
+        ))}
+      </div>
+
+      <h3>notes</h3>
+      {text("notes", "notes (optional)")}
+
+      <div className="modal_footer">
+        <Button variant="secondary" onClick={onClose}>cancel</Button>
+        <Button type="submit" loading={saving} disabled={frozen}>save</Button>
+      </div>
+    </form>
+  );
+}
+
+function StatusBadge({ status, delay }: { status: string; delay: number }) {
+  return <span className={`status_badge status_${status}`}>{status === "delayed" && delay > 0 ? `delayed ${delay} min` : status}</span>;
+}
+
+export function FlightsPage() {
+  const toast = use_toast();
+  const confirm = use_confirm();
+  const [search, set_search] = useState("");
+  const [status, set_status] = useState("");
+  const [page, set_page] = useState(1);
+  const q = use_debounced_value(search, 300);
+  const { status: load_status, data, error, reload } = use_async_data(
+    () => admin_service.flights.list({ q, status, page }),
+    [q, status, page],
+  );
+  // undefined: closed, null: adding, number: editing that flight
+  const [editing, set_editing] = useState<number | null | undefined>(undefined);
+
+  const remove = async (flight: FlightListItem) => {
+    const sure = await confirm({
+      title: `delete ${flight.flight_number}?`,
+      message: "the flight stops showing up for passengers. flights with active tickets cannot be deleted.",
+      confirm_label: "delete",
+      danger: true,
+    });
+    if (!sure) return;
+    try {
+      await admin_service.flights.remove(flight.id);
+      toast.show(`${flight.flight_number} deleted`, "success");
+      reload();
+    } catch (caught) {
+      toast.show(error_message_from(caught), "error");
+    }
+  };
+
+  const rows = data?.data ?? [];
+  const total_pages = data ? Math.max(1, Math.ceil(data.meta.total / data.meta.page_size)) : 1;
+
+  return (
+    <div className="stack">
+      <div className="page_header">
+        <h1>flights</h1>
+        <Button onClick={() => set_editing(null)}>
+          <Icon name="plus" size={18} />
+          add flight
+        </Button>
+      </div>
+
+      <div className="form_grid">
+        <TextField label="search flight number or airline" value={search} onChange={(event: ChangeEvent<HTMLInputElement>) => { set_search(event.target.value); set_page(1); }} />
+        <SelectField
+          label="status"
+          value={status}
+          onChange={(event) => { set_status(event.target.value); set_page(1); }}
+          options={[{ value: "", label: "all" }, ...FLIGHT_STATUSES.map((value) => ({ value, label: value }))]}
+        />
+      </div>
+
+      {!data && load_status === "loading" ? <SkeletonLines lines={5} label="loading flights" /> : null}
+      {!data && load_status === "error" ? <ErrorState message={error?.message ?? "could not load flights"} on_retry={reload} /> : null}
+      {data && rows.length === 0 ? <EmptyState title="no flights found" description="add a flight, or change the search." /> : null}
+      {data && rows.length > 0 ? (
+        <TableWrapper label="flights">
+          <table>
+            <thead>
+              <tr>
+                <th>flight</th>
+                <th>route</th>
+                <th>departs (utc)</th>
+                <th>status</th>
+                <th className="numeric">seats booked</th>
+                <th>aircraft</th>
+                <th>actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((flight) => (
+                <tr key={flight.id}>
+                  <td><strong>{flight.flight_number}</strong></td>
+                  <td>{flight.origin_code} to {flight.destination_code}</td>
+                  <td>{format_date_time(flight.departure_at, "UTC")}</td>
+                  <td><StatusBadge status={flight.status} delay={flight.delay_minutes} /></td>
+                  <td className="numeric">{flight.booked_seats} / {flight.total_seats}</td>
+                  <td>{flight.aircraft_registration}</td>
+                  <td>
+                    <div className="table_actions">
+                      <Button variant="secondary" onClick={() => set_editing(flight.id)} aria-label={`edit ${flight.flight_number}`}>edit</Button>
+                      <Button variant="ghost" onClick={() => remove(flight)} aria-label={`delete ${flight.flight_number}`}>delete</Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableWrapper>
+      ) : null}
+
+      {data && data.meta.total > data.meta.page_size ? (
+        <nav className="pager" aria-label="pages">
+          <Button variant="secondary" disabled={page <= 1} onClick={() => set_page(page - 1)}>previous</Button>
+          <span>page {page} of {total_pages}</span>
+          <Button variant="secondary" disabled={page >= total_pages} onClick={() => set_page(page + 1)}>next</Button>
+        </nav>
+      ) : null}
+
+      {editing !== undefined ? (
+        <FlightFormModal
+          flight_id={editing}
+          onClose={() => set_editing(undefined)}
+          onSaved={() => { set_editing(undefined); reload(); }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
