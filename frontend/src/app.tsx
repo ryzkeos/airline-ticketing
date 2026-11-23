@@ -3,6 +3,7 @@ import { ConfirmProvider } from "./components/common/confirm_provider";
 import { ToastProvider } from "./components/common/toast_provider";
 import { AdminLayout } from "./layouts/admin_layout";
 import { MainLayout } from "./layouts/main_layout";
+import { AircraftPage } from "./pages/admin/aircraft_page";
 import { AirportsPage } from "./pages/admin/airports_page";
 import { HomePage } from "./pages/home_page";
 import { LoginPage } from "./pages/login_page";
@@ -34,6 +35,7 @@ export function App() {
                       <Route path="admin" element={<AdminLayout />}>
                         <Route index element={<Navigate to="airports" replace />} />
                         <Route path="airports" element={<AirportsPage />} />
+                        <Route path="aircraft" element={<AircraftPage />} />
                       </Route>
                     </Route>
                   </Route>
