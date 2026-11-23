@@ -1,0 +1,80 @@
+/* seat map. the map scrolls inside its own container and the seats scale with the screen. */
+.seat_map_scroll {
+  --seat_size: clamp(2.25rem, 9vw, 2.875rem);
+  --seat_row_label: 1.75rem;
+  max-width: 100%;
+  max-height: 70vh;
+  overflow: auto;
+  padding: var(--space_3);
+  background: var(--color_surface);
+  border: var(--border_width) solid var(--color_border);
+  border-radius: var(--radius_md);
+}
+.seat_map_grid {
+  display: grid;
+  gap: var(--space_1);
+  width: max-content;
+  margin-inline: auto;
+  align-items: center;
+}
+.seat_cabin_title {
+  grid-column: 1 / -1;
+  margin-top: var(--space_3);
+  padding-bottom: var(--space_1);
+  border-bottom: var(--border_width) solid var(--color_border);
+  font-size: var(--text_xs);
+  font-weight: var(--weight_bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color_text_muted);
+  position: sticky;
+  left: 0;
+}
+.seat_row_label {
+  text-align: center;
+  font-size: var(--text_xs);
+  color: var(--color_text_muted);
+  font-variant-numeric: tabular-nums;
+}
+.seat_gap { display: block; height: var(--seat_size); }
+
+.seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: var(--seat_size);
+  height: var(--seat_size);
+  padding: 0;
+  border: 2px solid var(--color_border);
+  border-radius: var(--radius_sm) var(--radius_sm) var(--radius_md) var(--radius_md);
+  background: var(--color_surface);
+  color: var(--color_text);
+  font: inherit;
+  font-size: var(--text_xs);
+  line-height: 1;
+}
+button.seat { cursor: pointer; }
+button.seat:hover { border-color: var(--color_primary); }
+.seat_label { font-weight: var(--weight_medium); font-variant-numeric: tabular-nums; }
+
+/* each state differs in border style and icon, not only in color */
+.seat_available { border-style: solid; }
+.seat_selected { background: var(--color_primary); border-color: var(--color_primary); color: var(--color_on_primary); }
+.seat_held { background: var(--color_warning_bg); border-color: var(--color_warning); border-style: dashed; color: var(--color_text); }
+.seat_held.seat_mine { border-style: solid; }
+.seat_booked { background: var(--color_surface_alt); border-color: var(--color_text_muted); color: var(--color_text_muted); }
+.seat_blocked { background: var(--color_danger_bg); border-color: var(--color_danger); border-style: dotted; color: var(--color_danger); }
+
+.seat_legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space_3) var(--space_5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text_sm);
+}
+.seat_legend li { display: inline-flex; align-items: center; gap: var(--space_2); }
+.seat_legend_sample { width: 1.75rem; height: 1.75rem; flex: none; }
