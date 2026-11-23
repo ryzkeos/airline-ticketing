@@ -17,6 +17,9 @@ import { RequireAdmin } from "./routes/require_admin";
 import { RequireAuth } from "./routes/require_auth";
 import { AuthProvider } from "./state/auth_context";
 import { BookingDraftProvider } from "./state/booking_draft";
+import { BookingDetailPage } from "./pages/booking_detail_page";
+import { BookingPage } from "./pages/booking_page";
+import { BookingsPage } from "./pages/bookings_page";
 import { SearchPage } from "./pages/search_page";
 import { SeatSelectionPage } from "./pages/seat_selection_page";
 import { ThemeProvider } from "./state/theme_context";
@@ -38,6 +41,9 @@ export function App() {
                   <Route element={<RequireAuth />}>
                     <Route path="profile" element={<ProfilePage />} />
                     <Route path="search" element={<SearchPage />} />
+                    <Route path="booking" element={<BookingPage />} />
+                    <Route path="bookings" element={<BookingsPage />} />
+                    <Route path="bookings/:id" element={<BookingDetailPage />} />
                     <Route path="flights/:id/seats" element={<SeatSelectionPage />} />
                     <Route element={<RequireAdmin />}>
                       <Route path="admin" element={<AdminLayout />}>
