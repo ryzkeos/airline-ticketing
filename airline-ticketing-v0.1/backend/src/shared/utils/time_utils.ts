@@ -58,3 +58,9 @@ export function local_to_utc(local: string, time_zone: string): Date | null {
 export function minutes_between(from: Date, to: Date): number {
   return Math.round((to.getTime() - from.getTime()) / 60_000);
 }
+
+/** the reverse of local_to_utc: an iso utc string shown as "YYYY-MM-DDTHH:mm" in a time zone. */
+export function utc_to_local(iso: string, time_zone: string): string {
+  const shifted = new Date(new Date(iso).getTime() + zone_offset_ms(new Date(iso).getTime(), time_zone));
+  return shifted.toISOString().slice(0, 16);
+}
