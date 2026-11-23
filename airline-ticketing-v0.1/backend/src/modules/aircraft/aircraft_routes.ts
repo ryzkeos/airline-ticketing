@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { AppContext } from "../../core/app_context.js";
 import { write_audit_log } from "../../core/audit/audit_log.js";
-import { conflict_error, not_found_error } from "../../core/errors/app_error.js";
+import { conflict_error, not_found_error, validation_error } from "../../core/errors/app_error.js";
 import { SEAT_CLASSES } from "../../shared/constants/domain.js";
 import { clean_text } from "../../shared/utils/text_utils.js";
 import { preview_layout, type CabinInput } from "../seat_array/index.js";
@@ -16,6 +16,7 @@ interface AircraftRow {
   total_seats: number;
   rows: number;
   columns: number;
+  exit_rows: string;
 }
 
 const cabin_schema = z
@@ -43,6 +44,12 @@ const aircraft_schema = z.object({
     .transform((value) => value.trim().toUpperCase())
     .pipe(z.string().regex(/^[A-Z0-9-]{3,12}$/, "use letters, numbers and dashes, for example RP-C1234")),
   cabins: cabins_schema,
+  // row numbers like "12, 13". empty means no exit rows.
+  exit_rows: z
+    .string()
+    .default("")
+    .transform((value) => value.replace(/\s+/g, ""))
+    .pipe(z.string().regex(/^(\d{1,3}(,\d{1,3})*)?$/, "use row numbers separated by commas, like 12,13")),
 });
 
 const preview_schema = z.object({ cabins: cabins_schema });
@@ -59,7 +66,24 @@ function flight_count(db: Db, aircraft_id: number): number {
 }
 
 function describe(db: Db, aircraft: AircraftRow) {
-  return { ...aircraft, cabins: load_cabins(db, aircraft.id), flight_count: flight_count(db, aircraft.id) };
+  return {
+    ...aircraft,
+    exit_rows: parse_exit_rows(aircraft.exit_rows),
+    cabins: load_cabins(db, aircraft.id),
+    flight_count: flight_count(db, aircraft.id),
+  };
+}
+
+export function parse_exit_rows(text: string): number[] {
+  return text === "" ? [] : [...new Set(text.split(",").map(Number))].sort((a, b) => a - b);
+}
+
+/** exit rows must be real rows of the layout. returns the cleaned text to store. */
+function checked_exit_rows(text: string, rows: number): string {
+  const numbers = parse_exit_rows(text);
+  const bad = numbers.find((row) => row < 1 || row > rows);
+  if (bad !== undefined) throw validation_error("some fields are missing or invalid", [{ field: "exit_rows", message: `row ${bad} is not in the layout (1 to ${rows})` }]);
+  return numbers.join(",");
 }
 
 function find_aircraft(db: Db, id: number): AircraftRow | undefined {
@@ -110,8 +134,8 @@ export function create_admin_aircraft_router(context: AppContext): Router {
           throw conflict_error(`an aircraft with registration ${input.registration} already exists`);
         }
         const result = db
-          .prepare("INSERT INTO aircraft (model, registration, total_seats, rows, columns) VALUES (?, ?, ?, ?, ?)")
-          .run(input.model, input.registration, dimensions.total_seats, dimensions.rows, dimensions.columns);
+          .prepare("INSERT INTO aircraft (model, registration, total_seats, rows, columns, exit_rows) VALUES (?, ?, ?, ?, ?, ?)")
+          .run(input.model, input.registration, dimensions.total_seats, dimensions.rows, dimensions.columns, checked_exit_rows(input.exit_rows, dimensions.rows));
         const new_id = Number(result.lastInsertRowid);
         insert_cabins(db, new_id, input.cabins);
         write_audit_log(db, {
@@ -146,12 +170,13 @@ export function create_admin_aircraft_router(context: AppContext): Router {
         throw conflict_error(`the cabin layout cannot change because ${used_by} flight(s) use this aircraft`);
       }
 
-      db.prepare("UPDATE aircraft SET model = ?, registration = ?, total_seats = ?, rows = ?, columns = ? WHERE id = ?").run(
+      db.prepare("UPDATE aircraft SET model = ?, registration = ?, total_seats = ?, rows = ?, columns = ?, exit_rows = ? WHERE id = ?").run(
         input.model,
         input.registration,
         dimensions.total_seats,
         dimensions.rows,
         dimensions.columns,
+        checked_exit_rows(input.exit_rows, dimensions.rows),
         id,
       );
       if (layout_changed) {

@@ -64,7 +64,9 @@ CREATE TABLE IF NOT EXISTS aircraft (
   registration TEXT NOT NULL UNIQUE COLLATE NOCASE,
   total_seats  INTEGER NOT NULL CHECK (total_seats > 0),
   rows         INTEGER NOT NULL CHECK (rows > 0),
-  columns      INTEGER NOT NULL CHECK (columns > 0)
+  columns      INTEGER NOT NULL CHECK (columns > 0),
+  -- extra: comma separated row numbers of the exit rows. they use the exit_row seat extra fee.
+  exit_rows    TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS aircraft_cabin (
