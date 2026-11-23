@@ -5,6 +5,7 @@ import type { AppContext } from "./core/app_context.js";
 import { error_middleware, not_found_middleware } from "./core/middleware/error_middleware.js";
 import { load_session, require_auth, require_role } from "./core/middleware/auth_middleware.js";
 import { origin_middleware } from "./core/middleware/origin_middleware.js";
+import { create_admin_flight_router } from "./modules/flights/flight_routes.js";
 import { create_admin_aircraft_router } from "./modules/aircraft/aircraft_routes.js";
 import { create_admin_airport_router, create_airport_read_router } from "./modules/airports/airport_routes.js";
 import { create_admin_user_router } from "./modules/auth/admin_user_routes.js";
@@ -35,6 +36,7 @@ export function create_app(context: AppContext): Express {
   app.use("/api/admin", create_admin_user_router(context));
   app.use("/api/admin", create_admin_airport_router(context));
   app.use("/api/admin", create_admin_aircraft_router(context));
+  app.use("/api/admin", create_admin_flight_router(context));
 
   // any other /api route needs a logged in user until it says otherwise.
   app.use("/api", require_auth);
