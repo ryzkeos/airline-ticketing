@@ -1,13 +1,16 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ConfirmProvider } from "./components/common/confirm_provider";
 import { ToastProvider } from "./components/common/toast_provider";
+import { AdminLayout } from "./layouts/admin_layout";
 import { MainLayout } from "./layouts/main_layout";
+import { AirportsPage } from "./pages/admin/airports_page";
 import { HomePage } from "./pages/home_page";
 import { LoginPage } from "./pages/login_page";
 import { NotFoundPage } from "./pages/not_found_page";
 import { PasswordResetPage } from "./pages/password_reset_page";
 import { ProfilePage } from "./pages/profile_page";
 import { SignupPage } from "./pages/signup_page";
+import { RequireAdmin } from "./routes/require_admin";
 import { RequireAuth } from "./routes/require_auth";
 import { AuthProvider } from "./state/auth_context";
 import { ThemeProvider } from "./state/theme_context";
@@ -27,6 +30,12 @@ export function App() {
                   <Route path="password_reset" element={<PasswordResetPage />} />
                   <Route element={<RequireAuth />}>
                     <Route path="profile" element={<ProfilePage />} />
+                    <Route element={<RequireAdmin />}>
+                      <Route path="admin" element={<AdminLayout />}>
+                        <Route index element={<Navigate to="airports" replace />} />
+                        <Route path="airports" element={<AirportsPage />} />
+                      </Route>
+                    </Route>
                   </Route>
                   <Route path="*" element={<NotFoundPage />} />
                 </Route>
