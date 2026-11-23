@@ -6,6 +6,7 @@ export type ErrorCode =
   | "conflict"
   | "feature_disabled"
   | "seat_unavailable"
+  | "payment_failed"
   | "internal_error";
 
 export class AppError extends Error {
@@ -39,6 +40,9 @@ export const conflict_error = (message: string, details?: unknown) =>
 
 export const seat_unavailable_error = (message: string, details?: unknown) =>
   new AppError(409, "seat_unavailable", message, details);
+
+export const payment_failed_error = (message: string, details?: unknown) =>
+  new AppError(402, "payment_failed", message, details);
 
 export const feature_disabled_error = (feature: string) =>
   new AppError(404, "feature_disabled", `${feature} is turned off`);
