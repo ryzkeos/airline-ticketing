@@ -8,6 +8,7 @@ import { page_offset, page_query_schema, page_response } from "../../shared/util
 import { clean_optional_text, clean_text } from "../../shared/utils/text_utils.js";
 import { local_to_utc, minutes_between, utc_to_local } from "../../shared/utils/time_utils.js";
 import { drop_cached_seat_map, init_flight_seats } from "../seat_array/index.js";
+import { change_flight_status, status_change_schema } from "./flight_status.js";
 import { find_flight, flight_usage, get_flight_detail, load_pricing, type FlightRecord } from "./flight_service.js";
 
 type Db = AppContext["db"];
@@ -183,6 +184,8 @@ function with_local_times(db: Db, detail: ReturnType<typeof get_flight_detail>) 
   };
 }
 
+const actor_id_of = (req: { user?: unknown }) => (req.user as { id: number }).id;
+
 /** mounted under /api/admin, which already requires the admin role. */
 export function create_admin_flight_router(context: AppContext): Router {
   const { db } = context;
@@ -315,6 +318,14 @@ export function create_admin_flight_router(context: AppContext): Router {
         },
       });
     }).immediate();
+    res.json({ data: with_local_times(db, get_flight_detail(db, id)) });
+  });
+
+  // delay, board, depart, arrive or cancel a flight. cancelling refunds every ticket.
+  router.put("/flights/:id/status", (req, res) => {
+    const { id } = id_param.parse(req.params);
+    const change = status_change_schema.parse(req.body);
+    change_flight_status(db, actor_id_of(req), id, change);
     res.json({ data: with_local_times(db, get_flight_detail(db, id)) });
   });
 
