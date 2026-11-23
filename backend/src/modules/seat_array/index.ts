@@ -1,7 +1,7 @@
 // public surface of the seat_array module. routes and services import from here only.
 
 export { build_layout, cabin_width, derive_dimensions, parse_columns_layout } from "./layout.js";
-export { init_flight_seats, load_layout_for_flight } from "./store.js";
+export { drop_cached_seat_map, init_flight_seats, load_layout_for_flight } from "./store.js";
 export {
   count_available_by_class,
   find_adjacent,
