@@ -6,13 +6,16 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly details: FieldError[];
+  /** the details exactly as sent, for errors that carry data instead of field messages, like a declined payment. */
+  readonly raw_details: unknown;
 
-  constructor(status: number, code: string, message: string, details: FieldError[] = []) {
+  constructor(status: number, code: string, message: string, details: FieldError[] = [], raw_details: unknown = undefined) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.details = details;
+    this.raw_details = raw_details;
   }
 
   /** the server could not be reached, or answered with a server fault. worth a retry button. */
@@ -63,7 +66,7 @@ async function send(method: string, path: string, body?: unknown): Promise<{ dat
       response.status >= 500 || typeof record.error?.message !== "string"
         ? "something went wrong on our side. please try again."
         : record.error.message;
-    throw new ApiError(response.status, code, message, read_field_errors(record.error?.details));
+    throw new ApiError(response.status, code, message, read_field_errors(record.error?.details), record.error?.details);
   }
   return record;
 }
