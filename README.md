@@ -50,7 +50,7 @@ cd airline-ticketing-v0.1/frontend
 npm run dev
 ```
 
-open http://localhost:5173. the frontend proxies `/api` to the backend on port 4000, so the session cookie stays on one origin.
+open http://localhost:6002. the frontend listens on port 6002 and the backend on port 4002, both on host 0.0.0.0 (all network interfaces), so other devices can reach them by the machine address. the frontend proxies `/api` to the backend, so the session cookie stays on one origin. change `PORT` and `HOST` in the backend `.env` if you need other values.
 
 other scripts, in both folders:
 
