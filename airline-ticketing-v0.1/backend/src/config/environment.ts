@@ -18,6 +18,7 @@ const environment_schema = z.object({
   SEED_ADMIN_PASSWORD: z.string().min(8).default("change_me_admin_1"),
   SEED_ADMIN_FIRST_NAME: z.string().min(1).default("System"),
   SEED_ADMIN_LAST_NAME: z.string().min(1).default("Admin"),
+  SEED_SAMPLE_PASSWORD: z.string().min(8).default("sample_pass_1"),
 });
 
 export type Environment = z.infer<typeof environment_schema>;

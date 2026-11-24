@@ -7,6 +7,10 @@ import { AircraftPage } from "./pages/admin/aircraft_page";
 import { FlightsPage } from "./pages/admin/flights_page";
 import { PricingPage } from "./pages/admin/pricing_page";
 import { AirportsPage } from "./pages/admin/airports_page";
+import { CustomersPage } from "./pages/admin/customers_page";
+import { DashboardPage } from "./pages/admin/dashboard_page";
+import { FlightTicketsPage } from "./pages/admin/flight_tickets_page";
+import { TicketSearchPage } from "./pages/admin/ticket_search_page";
 import { HomePage } from "./pages/home_page";
 import { LoginPage } from "./pages/login_page";
 import { NotFoundPage } from "./pages/not_found_page";
@@ -49,11 +53,15 @@ export function App() {
                     <Route path="flights/:id/seats" element={<SeatSelectionPage />} />
                     <Route element={<RequireAdmin />}>
                       <Route path="admin" element={<AdminLayout />}>
-                        <Route index element={<Navigate to="airports" replace />} />
+                        <Route index element={<Navigate to="dashboard" replace />} />
+                        <Route path="dashboard" element={<DashboardPage />} />
                         <Route path="airports" element={<AirportsPage />} />
                         <Route path="aircraft" element={<AircraftPage />} />
                         <Route path="flights" element={<FlightsPage />} />
                         <Route path="pricing" element={<PricingPage />} />
+                        <Route path="flights/:id/tickets" element={<FlightTicketsPage />} />
+                        <Route path="tickets" element={<TicketSearchPage />} />
+                        <Route path="customers" element={<CustomersPage />} />
                       </Route>
                     </Route>
                   </Route>

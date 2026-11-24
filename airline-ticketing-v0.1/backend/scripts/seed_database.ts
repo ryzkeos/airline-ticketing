@@ -2,9 +2,10 @@ import "dotenv/config";
 import { load_environment } from "../src/config/environment.js";
 import { open_database } from "../src/infrastructure/database/connection.js";
 import { seed_admin } from "../src/modules/auth/seed_admin.js";
+import { seed_sample_data } from "./sample_data.js";
 
-// phase 1 seeds the first admin only. airports, aircraft, flights, prices and sample
-// bookings are added in later phases, in this same script.
+// seeds the first admin, then sample data (airports, aircraft, flights, prices, promos,
+// customers and bookings) when the database has no flights yet. safe to run again.
 async function main() {
   const env = load_environment();
   const db = open_database(env.DATABASE_PATH);
@@ -14,6 +15,12 @@ async function main() {
     result === "created"
       ? `admin created: ${env.SEED_ADMIN_EMAIL}`
       : `admin already exists: ${env.SEED_ADMIN_EMAIL}`,
+  );
+  const sample = await seed_sample_data(db, env);
+  console.log(
+    sample === "skipped"
+      ? "sample data skipped: flights already exist"
+      : `sample data created: ${sample.airports} airports, ${sample.flights} flights, ${sample.customers} customers, ${sample.bookings} bookings`,
   );
   db.close();
 }
