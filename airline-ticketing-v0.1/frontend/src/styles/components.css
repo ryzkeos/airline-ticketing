@@ -429,3 +429,15 @@ fieldset.repeat_row { margin: 0 0 var(--space_3); min-width: 0; }
 .ticket_facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--space_2) var(--space_4); margin: 0; flex: 1; }
 .ticket_facts dt { color: var(--color_text_muted); font-size: 0.8125rem; }
 .ticket_facts dd { margin: 0; font-weight: 600; }
+
+/* admin operations */
+.stat_grid { display: grid; gap: var(--space_3); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.stat_card { padding: var(--space_4); }
+.stat_label { margin: 0; color: var(--color_text_muted); font-size: var(--text_sm, 0.875rem); }
+.stat_value { margin: var(--space_1) 0 0; font-size: 1.5rem; font-weight: var(--weight_medium); overflow-wrap: anywhere; }
+.two_columns { display: grid; gap: var(--space_5); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.plain_list { margin: 0; padding-left: var(--space_5); display: grid; gap: var(--space_2); }
+.muted { color: var(--color_text_muted); margin: 0; }
+.filter_row { display: flex; flex-wrap: wrap; gap: var(--space_3); align-items: start; }
+.filter_row > * { flex: 1 1 14rem; }
+td.truncate { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

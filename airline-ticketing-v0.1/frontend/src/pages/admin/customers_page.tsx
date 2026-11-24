@@ -1,0 +1,93 @@
+import { useState } from "react";
+import { Modal } from "../../components/common/modal";
+import { Button } from "../../components/common/button";
+import { SkeletonLines } from "../../components/common/skeleton";
+import { EmptyState, ErrorState } from "../../components/common/state_blocks";
+import { TableWrapper } from "../../components/common/table_wrapper";
+import { TextField } from "../../components/common/text_field";
+import { EXPORT_LINKS, admin_service } from "../../services/admin_service";
+import { use_async_data } from "../../shared/hooks/use_async_data";
+import { use_debounced_value } from "../../shared/hooks/use_debounced_value";
+import { format_date, format_money } from "../../shared/utils/format_utils";
+
+function CustomerModal({ id, onClose }: { id: number; onClose: () => void }) {
+  const { status, data, error, reload } = use_async_data(() => admin_service.customers.get(id), [id]);
+  return (
+    <Modal open title={data ? `${data.first_name} ${data.last_name}` : "customer"} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>close</Button>}>
+      {!data && status === "loading" ? <SkeletonLines lines={4} label="loading customer" /> : null}
+      {!data && status === "error" ? <ErrorState message={error?.message ?? "could not load this customer"} on_retry={reload} /> : null}
+      {data ? (
+        <div className="stack">
+          <p className="muted">{data.email}, {data.phone}</p>
+          <p className="muted">{data.address}</p>
+          <h3>bookings</h3>
+          {data.bookings.length === 0 ? <p className="muted">no bookings yet.</p> : (
+            <ul className="plain_list">
+              {data.bookings.map((booking) => (
+                <li key={booking.id}>
+                  <strong>{booking.pnr}</strong>, {booking.trip_type.replace("_", " ")}, {format_money(booking.total)}{" "}
+                  <span className="status_badge">{booking.status}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
+    </Modal>
+  );
+}
+
+export function CustomersPage() {
+  const [search, set_search] = useState("");
+  const [page, set_page] = useState(1);
+  const [open_id, set_open_id] = useState<number | null>(null);
+  const q = use_debounced_value(search.trim(), 300);
+  const { status, data, error, reload } = use_async_data(() => admin_service.customers.list(q, page), [q, page]);
+  const pages = data ? Math.max(1, Math.ceil(data.meta.total / data.meta.page_size)) : 1;
+
+  return (
+    <div className="stack">
+      <div className="page_header">
+        <h1>customers</h1>
+        <a className="btn btn_secondary" href={EXPORT_LINKS.customers} download>export csv</a>
+      </div>
+      <TextField label="search by name or email" value={search} onChange={(event) => { set_search(event.target.value); set_page(1); }} />
+
+      {!data && status === "loading" ? <SkeletonLines lines={5} label="loading customers" /> : null}
+      {!data && status === "error" ? <ErrorState message={error?.message ?? "could not load customers"} on_retry={reload} /> : null}
+      {data && data.data.length === 0 ? <EmptyState title="no customers found" description={q ? "try another name or email." : "customers appear here after they sign up."} /> : null}
+      {data && data.data.length > 0 ? (
+        <>
+          <TableWrapper label="customers">
+            <table>
+              <thead>
+                <tr><th>name</th><th>email</th><th>phone</th><th>joined</th><th className="numeric">bookings</th><th className="numeric">net spent</th><th>actions</th></tr>
+              </thead>
+              <tbody>
+                {data.data.map((customer) => (
+                  <tr key={customer.id}>
+                    <td>{customer.first_name} {customer.last_name}</td>
+                    <td className="truncate" title={customer.email}>{customer.email}</td>
+                    <td>{customer.phone}</td>
+                    <td>{format_date(customer.created_at)}</td>
+                    <td className="numeric">{customer.booking_count}</td>
+                    <td className="numeric">{format_money(customer.net_spent)}</td>
+                    <td>
+                      <Button variant="secondary" onClick={() => set_open_id(customer.id)} aria-label={`view ${customer.first_name} ${customer.last_name}`}>view</Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableWrapper>
+          <nav className="pager" aria-label="pages">
+            <Button variant="secondary" disabled={page <= 1} onClick={() => set_page(page - 1)}>previous</Button>
+            <span>page {page} of {pages}</span>
+            <Button variant="secondary" disabled={page >= pages} onClick={() => set_page(page + 1)}>next</Button>
+          </nav>
+        </>
+      ) : null}
+      {open_id !== null ? <CustomerModal id={open_id} onClose={() => set_open_id(null)} /> : null}
+    </div>
+  );
+}
