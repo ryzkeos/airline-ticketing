@@ -1,0 +1,97 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color_bg);
+  color: var(--color_text);
+  font-family: var(--font_sans);
+  font-size: var(--text_base);
+  line-height: var(--leading_normal);
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space_3);
+  line-height: var(--leading_tight);
+}
+h1 { font-size: var(--text_xl); }
+h2 { font-size: var(--text_lg); }
+h3 { font-size: var(--text_base); }
+
+p { margin: 0 0 var(--space_3); }
+
+a {
+  color: var(--color_primary);
+  text-underline-offset: 0.2em;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+code {
+  font-family: var(--font_mono);
+  background: var(--color_surface_alt);
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius_sm);
+  overflow-wrap: anywhere;
+}
+
+/* a clear focus ring everywhere. it is never removed without a replacement. */
+:focus-visible {
+  outline: 3px solid var(--color_focus);
+  outline-offset: 2px;
+}
+
+.visually_hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip_link {
+  position: absolute;
+  left: var(--space_3);
+  top: -4rem;
+  z-index: 100;
+  padding: var(--space_2) var(--space_4);
+  background: var(--color_primary);
+  color: var(--color_on_primary);
+  border-radius: var(--radius_md);
+}
+.skip_link:focus { top: var(--space_3); }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,87 @@
+/* design tokens. components read these and never use raw colors, sizes or radii.
+   every theme override lives in this file. dark (vanta black) is the default identity. */
+
+:root {
+  /* typography */
+  --font_sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font_mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text_xs: 0.75rem;
+  --text_sm: 0.875rem;
+  --text_base: 1rem;
+  --text_lg: 1.25rem;
+  --text_xl: 1.625rem;
+  --text_2xl: 2.125rem;
+  --weight_regular: 400;
+  --weight_medium: 500;
+  --weight_bold: 700;
+  --leading_tight: 1.25;
+  --leading_normal: 1.55;
+
+  /* spacing */
+  --space_1: 0.25rem;
+  --space_2: 0.5rem;
+  --space_3: 0.75rem;
+  --space_4: 1rem;
+  --space_5: 1.5rem;
+  --space_6: 2rem;
+  --space_8: 3rem;
+
+  /* shape */
+  --radius_sm: 0.375rem;
+  --radius_md: 0.625rem;
+  --radius_lg: 1rem;
+  --border_width: 1px;
+  --touch_target: 2.75rem;
+  --content_width: 72rem;
+  --form_width: 30rem;
+
+  /* motion */
+  --motion_fast: 150ms;
+
+  /* light theme */
+  color-scheme: light;
+  --color_bg: #f4f5f7;
+  --color_surface: #ffffff;
+  --color_surface_alt: #eceef2;
+  --color_border: #c4cad4;
+  --color_text: #12151b;
+  --color_text_muted: #475163;
+  --color_primary: #1d4ed8;
+  --color_primary_hover: #1e40af;
+  --color_on_primary: #ffffff;
+  --color_focus: #1d4ed8;
+  --color_success: #05603a;
+  --color_success_bg: #e6f6ee;
+  --color_warning: #8a4b08;
+  --color_warning_bg: #fff4e0;
+  --color_danger: #b42318;
+  --color_danger_bg: #fdeceb;
+  --color_info: #175cd3;
+  --color_info_bg: #e8f0fe;
+  --color_overlay: rgba(10, 12, 16, 0.55);
+  --shadow_md: 0 8px 24px rgba(10, 12, 16, 0.16);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color_bg: #070707;
+  --color_surface: #121315;
+  --color_surface_alt: #1b1d20;
+  --color_border: #353a41;
+  --color_text: #eceff3;
+  --color_text_muted: #a6aebb;
+  --color_primary: #8ab4ff;
+  --color_primary_hover: #a9c7ff;
+  --color_on_primary: #07101f;
+  --color_focus: #8ab4ff;
+  --color_success: #62d6a0;
+  --color_success_bg: #0d2a1d;
+  --color_warning: #f5c26b;
+  --color_warning_bg: #2f2208;
+  --color_danger: #ff8f85;
+  --color_danger_bg: #3a1411;
+  --color_info: #8ab4ff;
+  --color_info_bg: #12233f;
+  --color_overlay: rgba(0, 0, 0, 0.7);
+  --shadow_md: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
