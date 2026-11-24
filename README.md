@@ -31,7 +31,12 @@ cd ../frontend
 npm install
 ```
 
-`npm run seed` creates the first admin from the `SEED_ADMIN_*` values in `.env`. change the password before you use it.
+`npm run seed` creates the first admin from the `SEED_ADMIN_*` values in `.env`, then fills an empty database with sample data: 6 airports, 2 aircraft, 12 flights (one delayed, one cancelled, one almost full), tax and fee settings, promo codes `WELCOME10` and `SAVE500`, 3 customers and 6 bookings. it is safe to run again, and it skips the sample data when flights already exist. change the passwords before you use it for anything real.
+
+| account | email | password |
+| --- | --- | --- |
+| admin | `SEED_ADMIN_EMAIL` (default admin@example.com) | `SEED_ADMIN_PASSWORD` |
+| customers | ana.reyes@, ben.santos@, carla.lim@example.com | `SEED_SAMPLE_PASSWORD` |
 
 ## usage
 
@@ -67,6 +72,28 @@ an admin sees an admin link with these screens: airports, aircraft, flights, and
 - flights: times are typed in the airport time zone and stored as utc. duration is worked out by the backend. every class of the aircraft needs a price and a fare rule. deleting a flight is a soft delete, and is refused while it has active tickets.
 - taxes and promos: percent values are whole numbers up to 100, fixed values are money. a promo code that was used cannot be deleted.
 
+### user flow
+
+search flights by airport code and date (with a flexible date range), pick seats on the seat map, fill in passengers, then pay. a held seat is kept for 10 minutes. payment is simulated: any valid card is accepted, and card number `4000 0000 0000 0002` is declined so you can test the failure path. a declined payment keeps the booking and seats held, and you can retry. after payment each passenger gets a ticket with a qr code. my bookings lets you cancel (with a refund preview), check in, and read notifications about delays and cancellations.
+
+### pricing and refund rules
+
+- a seat costs the class base price plus extras: window, aisle, exit row, extra legroom (the first row of each cabin).
+- child pays 75 percent of the fare, infant pays 10 percent and has no seat.
+- percent taxes apply to the fare or the total. fixed fees apply once per booking, and per passenger fees apply once per ticket.
+- a promo code discounts the subtotal, capped at the subtotal. taxes are not reduced.
+- refundable fare: fare times the refund percent, minus the change fee (never below 0). not refundable: only the taxes share comes back. when the airline cancels a flight, the fare, seat fee and taxes share come back. an infant is cancelled with the adult.
+
+### admin screens (phase 6)
+
+- dashboard: net revenue, tickets sold, customers, seat use of upcoming flights, top routes, recent bookings, and csv export of bookings and customers.
+- flight tickets (from the flights list): every ticket of a flight in seat order, status filter, seat map with passenger names, block and unblock seats, csv export of the manifest.
+- find tickets: search by ticket number, pnr or passenger name.
+- customers: search, spend, and bookings of each customer.
+- flights list: change status (delay, boarding, departed, arrived, cancel). cancelling a flight refunds all tickets and notifies the customers.
+
+csv cells that start with `=`, `+`, `-` or `@` get a leading quote, so a spreadsheet does not run them as formulas.
+
 ### password reset
 
 password reset is a draft and is not secure. it is off by default (`FEATURE_PASSWORD_RESET=false`). keep it off.
@@ -83,6 +110,8 @@ the tables follow the data model list. a few things were added because a rule ne
 - `passenger.linked_adult_id`: links an infant to an adult on the same booking.
 - `tax_fee_config.category`: tells a tax from a fee, because a booking stores them separately.
 - `audit_log.details`: a short json note of what changed.
+- `aircraft.exit_rows`: which rows are exit rows, because the exit row fee depends on it.
+- `booking.promo_code` and the `booking_leg` table: the code used, and which flight each leg of a booking is.
 
 ## credits
 
@@ -93,5 +122,9 @@ the tables follow the data model list. a few things were added because a rule ne
 ## version history
 
 - v0.1 (in development)
+  - phase 6: admin dashboard, flight tickets, seat blocking, customers, ticket search, csv export, full sample seed.
+  - phase 5: cancel with refund preview, check in, flight status changes, notifications.
+  - phase 4: booking, simulated payment, tickets with qr code, my bookings.
+  - phase 3: flight search and seat selection with hold countdown.
   - phase 2: admin airports, aircraft with seat map preview, flights with pricing and fare rules, taxes, fees and promo codes.
   - phase 1: project setup, data model, seat_array module, auth, and the frontend foundation with login, sign up, profile, and the password reset draft screen.
