@@ -34,6 +34,9 @@ export function TicketCard({ ticket, passenger, children }: { ticket: BookingTic
           {name}, <span className="status_badge">{STATUS_TEXT[ticket.status] ?? ticket.status}</span>
         </p>
       </header>
+      {ticket.flight_status === "delayed" ? <p className="status_badge status_delayed">flight delayed by {ticket.delay_minutes} minutes</p> : null}
+      {ticket.flight_status === "cancelled" ? <p className="status_badge status_cancelled">flight cancelled</p> : null}
+      {ticket.status === "checked_in" ? <p className="status_badge status_arrived">boarding pass ready</p> : null}
       <div className="ticket_card_body">
         <dl className="ticket_facts">
           <div><dt>ticket number</dt><dd>{ticket.ticket_number}</dd></div>
