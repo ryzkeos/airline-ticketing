@@ -59,6 +59,14 @@ other scripts, in both folders:
 
 there are two roles, admin and user. roles are enforced by the backend only. the first admin comes from the seed script, and an admin can promote another user with `POST /api/admin/users/:id/promote`.
 
+### admin screens (phase 2)
+
+an admin sees an admin link with these screens: airports, aircraft, flights, and taxes and promos.
+
+- aircraft: cabins are entered as rows and a seats per row pattern like `2-4-2`. the seat map preview comes from the same `seat_array` code that flights use. the layout of an aircraft cannot change once a flight uses it.
+- flights: times are typed in the airport time zone and stored as utc. duration is worked out by the backend. every class of the aircraft needs a price and a fare rule. deleting a flight is a soft delete, and is refused while it has active tickets.
+- taxes and promos: percent values are whole numbers up to 100, fixed values are money. a promo code that was used cannot be deleted.
+
 ### password reset
 
 password reset is a draft and is not secure. it is off by default (`FEATURE_PASSWORD_RESET=false`). keep it off.
@@ -85,4 +93,5 @@ the tables follow the data model list. a few things were added because a rule ne
 ## version history
 
 - v0.1 (in development)
+  - phase 2: admin airports, aircraft with seat map preview, flights with pricing and fare rules, taxes, fees and promo codes.
   - phase 1: project setup, data model, seat_array module, auth, and the frontend foundation with login, sign up, profile, and the password reset draft screen.
