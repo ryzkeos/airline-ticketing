@@ -11,7 +11,7 @@ import { ErrorState } from "../components/common/state_blocks";
 import { booking_service } from "../services/booking_service";
 import { use_async_data } from "../shared/hooks/use_async_data";
 import { error_message_from } from "../shared/utils/form_utils";
-import { format_date_time, format_money } from "../shared/utils/format_utils";
+import { format_date_time, format_money, title_case } from "../shared/utils/format_utils";
 import type { BookingDetail, Quote } from "../types/booking_types";
 
 /** the stored totals shown in the same layout as the price summary on the booking page. */
@@ -46,7 +46,7 @@ export function BookingDetailPage() {
     set_checking_in(flight_id);
     try {
       set_fresh(await booking_service.check_in(Number(id), flight_id));
-      toast.show("checked in. your boarding pass is ready below.", "success");
+      toast.show("Checked in. Your Boarding Pass Is Ready Below.", "success");
     } catch (caught) {
       toast.show(error_message_from(caught), "error");
     } finally {
@@ -54,8 +54,8 @@ export function BookingDetailPage() {
     }
   };
 
-  if (!data && status === "loading") return <SkeletonLines lines={6} label="loading the booking" />;
-  if (!data) return <ErrorState message={error?.message ?? "could not load this booking"} on_retry={reload} />;
+  if (!data && status === "loading") return <SkeletonLines lines={6} label="Loading the Booking" />;
+  if (!data) return <ErrorState message={error?.message ?? "Could Not Load This Booking"} on_retry={reload} />;
 
   const booking = fresh ?? data;
   const now = new Date().toISOString();
@@ -65,30 +65,30 @@ export function BookingDetailPage() {
   return (
     <div className="stack">
       <p>
-        <Link to="/bookings">back to my bookings</Link>
+        <Link to="/bookings">Back to My Bookings</Link>
       </p>
-      <h1>booking {booking.pnr}</h1>
+      <h1>Booking {booking.pnr}</h1>
       <p>
-        <span className="status_badge">{booking.status}</span> booked on {format_date_time(booking.created_at, "UTC")} (utc)
+        <span className="status_badge">{title_case(booking.status)}</span> Booked on {format_date_time(booking.created_at, "UTC")} (UTC)
       </p>
 
-      {booking.status === "refunded" || booking.status === "cancelled" ? <Banner kind="info">this booking is {booking.status}.</Banner> : null}
+      {booking.status === "refunded" || booking.status === "cancelled" ? <Banner kind="info">This Booking Is {title_case(booking.status)}.</Banner> : null}
 
       {waiting.map((ticket) => {
         const open = now >= ticket.checkin_open_at && now <= ticket.checkin_close_at && ["scheduled", "delayed", "boarding"].includes(ticket.flight_status);
         return (
           <div key={ticket.flight_id} className="card row_actions">
             <span>
-              {ticket.flight_number}: check in opens {format_date_time(ticket.checkin_open_at, ticket.origin_timezone)} and closes {format_date_time(ticket.checkin_close_at, ticket.origin_timezone)}.
+              {ticket.flight_number}: Check in Opens {format_date_time(ticket.checkin_open_at, ticket.origin_timezone)} and Closes {format_date_time(ticket.checkin_close_at, ticket.origin_timezone)}.
             </span>
             <Button onClick={() => check_in(ticket.flight_id)} loading={checking_in === ticket.flight_id} disabled={!open}>
-              check in for {ticket.flight_number}
+              Check in for {ticket.flight_number}
             </Button>
           </div>
         );
       })}
 
-      {booking.tickets.length === 0 ? <p>no tickets were issued for this booking.</p> : null}
+      {booking.tickets.length === 0 ? <p>No Tickets Were Issued for This Booking.</p> : null}
       {booking.tickets.map((ticket) => (
         <TicketCard key={ticket.id} ticket={ticket} passenger={booking.passengers.find((person) => person.id === ticket.passenger_id)} />
       ))}
@@ -96,7 +96,7 @@ export function BookingDetailPage() {
       {can_cancel ? (
         <div className="row_actions">
           <Button variant="danger" onClick={() => set_cancelling(true)}>
-            cancel tickets
+            Cancel Tickets
           </Button>
         </div>
       ) : null}
@@ -111,13 +111,13 @@ export function BookingDetailPage() {
         />
       ) : null}
 
-      <section className="card stack" aria-label="payment summary">
-        <h2>payment</h2>
-        {booking.tickets.length > 0 ? <PriceSummary quote={stored_summary(booking)} /> : <p>total {format_money(booking.total)}</p>}
+      <section className="card stack" aria-label="Payment Summary">
+        <h2>Payment</h2>
+        {booking.tickets.length > 0 ? <PriceSummary quote={stored_summary(booking)} /> : <p>Total {format_money(booking.total)}</p>}
         <ul>
           {booking.payments.map((payment) => (
             <li key={payment.id}>
-              {payment.status}: {format_money(payment.amount)}, {payment.method}, ref {payment.reference}
+              {title_case(payment.status)}: {format_money(payment.amount)}, {title_case(payment.method)}, Ref {payment.reference}
             </li>
           ))}
         </ul>

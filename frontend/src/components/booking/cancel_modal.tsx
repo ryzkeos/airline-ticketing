@@ -10,9 +10,9 @@ import { format_money } from "../../shared/utils/format_utils";
 import type { BookingDetail, RefundPreview } from "../../types/booking_types";
 
 const RULE_TEXT: Record<string, string> = {
-  refundable: "refundable fare: part of the fare, minus the change fee",
-  not_refundable: "non refundable fare: only taxes come back",
-  full: "full refund",
+  refundable: "Refundable Fare: Part of the Fare, Minus the Change Fee",
+  not_refundable: "Non Refundable Fare: Only Taxes Come Back",
+  full: "Full Refund",
 };
 
 interface Props {
@@ -55,7 +55,7 @@ export function CancelModal({ booking, onClose, onDone }: Props) {
     set_saving(true);
     try {
       const result = await booking_service.cancel(booking.id, chosen);
-      toast.show(`cancelled. refund ${format_money(result.total)}`, "success");
+      toast.show(`Cancelled. Refund ${format_money(result.total)}`, "success");
       onDone(result.booking);
     } catch (caught) {
       set_error(error_message_from(caught));
@@ -67,37 +67,37 @@ export function CancelModal({ booking, onClose, onDone }: Props) {
   return (
     <Modal
       open
-      title="cancel tickets"
+      title="Cancel Tickets"
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            keep my tickets
+            Keep My Tickets
           </Button>
           <Button variant="danger" onClick={confirm} loading={saving} disabled={chosen.length === 0 || !preview}>
-            confirm cancellation
+            Confirm Cancellation
           </Button>
         </>
       }
     >
       <div className="stack">
         <fieldset className="stack">
-          <legend>choose the tickets to cancel</legend>
+          <legend>Choose the Tickets to Cancel</legend>
           {active.map((ticket) => {
             const owner = person(ticket.passenger_id);
             return (
               <label key={ticket.id} className="check_row">
                 <input type="checkbox" checked={chosen.includes(ticket.id)} onChange={() => toggle(ticket.id)} />
-                {owner?.first_name} {owner?.last_name}, {ticket.flight_number}, {ticket.seat_label ?? "infant"}
+                {owner?.first_name} {owner?.last_name}, {ticket.flight_number}, {ticket.seat_label ?? "Infant"}
               </label>
             );
           })}
         </fieldset>
-        <p>an infant is cancelled together with the adult they travel with.</p>
+        <p>An Infant Is Cancelled Together With the Adult They Travel With.</p>
         {error ? <Banner kind="danger">{error}</Banner> : null}
-        {chosen.length > 0 && !preview && !error ? <SkeletonLines lines={3} label="working out your refund" /> : null}
+        {chosen.length > 0 && !preview && !error ? <SkeletonLines lines={3} label="Working Out Your Refund" /> : null}
         {preview ? (
-          <section aria-label="refund preview" className="stack">
+          <section aria-label="Refund Preview" className="stack">
             <ul>
               {preview.lines.map((line) => (
                 <li key={line.ticket_id}>
@@ -107,7 +107,7 @@ export function CancelModal({ booking, onClose, onDone }: Props) {
               ))}
             </ul>
             <p>
-              total refund: <strong>{format_money(preview.total)}</strong>. this is a simulated refund. seat extras and booking fees are not refunded.
+              Total Refund: <strong>{format_money(preview.total)}</strong>. This is a simulated refund. Seat extras and booking fees are not refunded.
             </p>
           </section>
         ) : null}

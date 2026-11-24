@@ -5,11 +5,11 @@ export function NotFoundPage() {
   return (
     <EmptyState
       icon="info"
-      title="page not found"
-      description="the page you asked for does not exist."
+      title="Page Not Found"
+      description="The Page You Asked for Does Not Exist."
       action={
         <Link to="/" className="btn btn_primary">
-          go home
+          Go Home
         </Link>
       }
     />

@@ -52,3 +52,12 @@ export function format_duration(minutes: number): string {
 export function format_time(iso: string, time_zone?: string): string {
   return new Intl.DateTimeFormat("en-GB", { timeStyle: "short", timeZone: time_zone }).format(new Date(iso));
 }
+
+/** "checked_in" becomes "Checked In". used for status and type words that come from the backend. */
+export function title_case(text: string): string {
+  return text
+    .replace(/_/g, " ")
+    .split(" ")
+    .map((word) => (word ? word[0]!.toUpperCase() + word.slice(1) : word))
+    .join(" ");
+}

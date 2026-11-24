@@ -13,12 +13,12 @@ import { use_toast } from "../../components/common/toast_provider";
 import { admin_service } from "../../services/admin_service";
 import { use_async_data } from "../../shared/hooks/use_async_data";
 import { error_message_from, field_errors_from, type FieldErrors } from "../../shared/utils/form_utils";
-import { format_money } from "../../shared/utils/format_utils";
+import { format_money, title_case } from "../../shared/utils/format_utils";
 import type { AmountType, PromoCode, TaxFee } from "../../types/flight_types";
 
 const TYPE_OPTIONS = [
-  { value: "percent", label: "percent" },
-  { value: "fixed", label: "fixed amount (PHP)" },
+  { value: "percent", label: "Percent" },
+  { value: "fixed", label: "Fixed Amount (PHP)" },
 ];
 
 /** percent values are shown as 12%, fixed values as money. */
@@ -49,8 +49,8 @@ function FormShell({ title, saving, form_error, onClose, onSubmit, children }: F
         {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
         <div className="stack">{children}</div>
         <div className="modal_footer">
-          <Button variant="secondary" onClick={onClose}>cancel</Button>
-          <Button type="submit" loading={saving}>save</Button>
+          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button type="submit" loading={saving}>Save</Button>
         </div>
       </form>
     </Modal>
@@ -73,8 +73,8 @@ function TaxFeeForm({ item, onClose, onSaved }: { item: TaxFee | null; onClose: 
     if (saving) return;
     const amount = parse_amount(type, value);
     const found: FieldErrors = {};
-    if (name.trim() === "") found.name = "is required";
-    if (amount === null) found.value = type === "percent" ? "enter a whole number, like 12" : "enter an amount like 250.00";
+    if (name.trim() === "") found.name = "Is Required";
+    if (amount === null) found.value = type === "percent" ? "Enter a Whole Number, Like 12" : "Enter an Amount Like 250.00";
     set_errors(found);
     set_form_error(null);
     if (Object.keys(found).length > 0 || amount === null) return;
@@ -83,7 +83,7 @@ function TaxFeeForm({ item, onClose, onSaved }: { item: TaxFee | null; onClose: 
       const input = { name, category: category as TaxFee["category"], type, value: amount, applies_to: applies_to as TaxFee["applies_to"] };
       if (item) await admin_service.tax_fees.update(item.id, input);
       else await admin_service.tax_fees.create(input);
-      toast.show(item ? "saved" : "added", "success");
+      toast.show(item ? "Saved" : "Added", "success");
       onSaved();
     } catch (caught) {
       set_errors(field_errors_from(caught));
@@ -94,16 +94,16 @@ function TaxFeeForm({ item, onClose, onSaved }: { item: TaxFee | null; onClose: 
   };
 
   return (
-    <FormShell title={item ? "edit tax or fee" : "add tax or fee"} saving={saving} form_error={form_error} onClose={onClose} onSubmit={submit}>
-      <TextField label="name" value={name} onChange={(event: ChangeEvent<HTMLInputElement>) => set_name(event.target.value)} error={errors.name} />
-      <SelectField label="category" value={category} onChange={(event) => set_category(event.target.value)} options={[{ value: "tax", label: "tax" }, { value: "fee", label: "fee" }]} />
-      <SelectField label="type" value={type} onChange={(event) => set_type(event.target.value as AmountType)} options={TYPE_OPTIONS} />
-      <TextField label={type === "percent" ? "percent" : "amount (PHP)"} inputMode="decimal" value={value} onChange={(event: ChangeEvent<HTMLInputElement>) => set_value(event.target.value)} error={errors.value} />
+    <FormShell title={item ? "Edit Tax or Fee" : "Add Tax or Fee"} saving={saving} form_error={form_error} onClose={onClose} onSubmit={submit}>
+      <TextField label="Name" value={name} onChange={(event: ChangeEvent<HTMLInputElement>) => set_name(event.target.value)} error={errors.name} />
+      <SelectField label="Category" value={category} onChange={(event) => set_category(event.target.value)} options={[{ value: "tax", label: "Tax" }, { value: "fee", label: "Fee" }]} />
+      <SelectField label="Type" value={type} onChange={(event) => set_type(event.target.value as AmountType)} options={TYPE_OPTIONS} />
+      <TextField label={type === "percent" ? "Percent" : "Amount (PHP)"} inputMode="decimal" value={value} onChange={(event: ChangeEvent<HTMLInputElement>) => set_value(event.target.value)} error={errors.value} />
       <SelectField
-        label="applies to"
+        label="Applies To"
         value={applies_to}
         onChange={(event) => set_applies_to(event.target.value)}
-        options={[{ value: "fare", label: "fare" }, { value: "total", label: "total" }, { value: "per_passenger", label: "per passenger" }]}
+        options={[{ value: "fare", label: "Fare" }, { value: "total", label: "Total" }, { value: "per_passenger", label: "Per Passenger" }]}
       />
     </FormShell>
   );
@@ -127,11 +127,11 @@ function PromoForm({ item, onClose, onSaved }: { item: PromoCode | null; onClose
     const amount = parse_amount(type, value);
     const uses = Number(max_uses);
     const found: FieldErrors = {};
-    if (code.trim() === "") found.code = "is required";
-    if (amount === null) found.value = type === "percent" ? "enter a whole number, like 10" : "enter an amount like 250.00";
-    if (valid_from === "") found.valid_from = "is required";
-    if (valid_to === "") found.valid_to = "is required";
-    if (!Number.isInteger(uses) || uses < 1) found.max_uses = "enter a whole number, 1 or more";
+    if (code.trim() === "") found.code = "Is Required";
+    if (amount === null) found.value = type === "percent" ? "Enter a Whole Number, Like 10" : "Enter an Amount Like 250.00";
+    if (valid_from === "") found.valid_from = "Is Required";
+    if (valid_to === "") found.valid_to = "Is Required";
+    if (!Number.isInteger(uses) || uses < 1) found.max_uses = "Enter a Whole Number, 1 or More";
     set_errors(found);
     set_form_error(null);
     if (Object.keys(found).length > 0 || amount === null) return;
@@ -140,7 +140,7 @@ function PromoForm({ item, onClose, onSaved }: { item: PromoCode | null; onClose
       const input = { code, discount_type: type, value: amount, valid_from, valid_to, max_uses: uses };
       if (item) await admin_service.promo_codes.update(item.id, input);
       else await admin_service.promo_codes.create(input);
-      toast.show(item ? "saved" : "added", "success");
+      toast.show(item ? "Saved" : "Added", "success");
       onSaved();
     } catch (caught) {
       set_errors(field_errors_from(caught));
@@ -151,13 +151,13 @@ function PromoForm({ item, onClose, onSaved }: { item: PromoCode | null; onClose
   };
 
   return (
-    <FormShell title={item ? `edit ${item.code}` : "add promo code"} saving={saving} form_error={form_error} onClose={onClose} onSubmit={submit}>
-      <TextField label="code" value={code} onChange={(event: ChangeEvent<HTMLInputElement>) => set_code(event.target.value)} error={errors.code} />
-      <SelectField label="discount type" value={type} onChange={(event) => set_type(event.target.value as AmountType)} options={TYPE_OPTIONS} />
-      <TextField label={type === "percent" ? "percent off" : "amount off (PHP)"} inputMode="decimal" value={value} onChange={(event: ChangeEvent<HTMLInputElement>) => set_value(event.target.value)} error={errors.value} />
-      <TextField label="valid from" type="date" value={valid_from} onChange={(event: ChangeEvent<HTMLInputElement>) => set_valid_from(event.target.value)} error={errors.valid_from} />
-      <TextField label="valid to" type="date" value={valid_to} onChange={(event: ChangeEvent<HTMLInputElement>) => set_valid_to(event.target.value)} error={errors.valid_to} />
-      <TextField label="max uses" inputMode="numeric" value={max_uses} onChange={(event: ChangeEvent<HTMLInputElement>) => set_max_uses(event.target.value)} error={errors.max_uses} hint={item ? `used ${item.used_count} times so far` : undefined} />
+    <FormShell title={item ? `Edit ${item.code}` : "Add Promo Code"} saving={saving} form_error={form_error} onClose={onClose} onSubmit={submit}>
+      <TextField label="Code" value={code} onChange={(event: ChangeEvent<HTMLInputElement>) => set_code(event.target.value)} error={errors.code} />
+      <SelectField label="Discount Type" value={type} onChange={(event) => set_type(event.target.value as AmountType)} options={TYPE_OPTIONS} />
+      <TextField label={type === "percent" ? "Percent Off" : "Amount Off (PHP)"} inputMode="decimal" value={value} onChange={(event: ChangeEvent<HTMLInputElement>) => set_value(event.target.value)} error={errors.value} />
+      <TextField label="Valid From" type="date" value={valid_from} onChange={(event: ChangeEvent<HTMLInputElement>) => set_valid_from(event.target.value)} error={errors.valid_from} />
+      <TextField label="Valid To" type="date" value={valid_to} onChange={(event: ChangeEvent<HTMLInputElement>) => set_valid_to(event.target.value)} error={errors.valid_to} />
+      <TextField label="Max Uses" inputMode="numeric" value={max_uses} onChange={(event: ChangeEvent<HTMLInputElement>) => set_max_uses(event.target.value)} error={errors.max_uses} hint={item ? `Used ${item.used_count} Times So Far` : undefined} />
     </FormShell>
   );
 }
@@ -169,11 +169,11 @@ function TaxFeeSection() {
   const [editing, set_editing] = useState<TaxFee | null | undefined>(undefined);
 
   const remove = async (item: TaxFee) => {
-    const sure = await confirm({ title: `delete ${item.name}?`, message: "new bookings stop using it. existing bookings keep what they paid.", confirm_label: "delete", danger: true });
+    const sure = await confirm({ title: `Delete ${item.name}?`, message: "New Bookings Stop Using It. Existing Bookings Keep What They Paid.", confirm_label: "Delete", danger: true });
     if (!sure) return;
     try {
       await admin_service.tax_fees.remove(item.id);
-      toast.show(`${item.name} deleted`, "success");
+      toast.show(`${item.name} Deleted`, "success");
       reload();
     } catch (caught) {
       toast.show(error_message_from(caught), "error");
@@ -183,27 +183,27 @@ function TaxFeeSection() {
   return (
     <section className="stack" aria-labelledby="tax_fee_heading">
       <div className="page_header">
-        <h2 id="tax_fee_heading">taxes and fees</h2>
-        <Button onClick={() => set_editing(null)}><Icon name="plus" size={18} />add tax or fee</Button>
+        <h2 id="tax_fee_heading">Taxes and Fees</h2>
+        <Button onClick={() => set_editing(null)}><Icon name="plus" size={18} />Add Tax or Fee</Button>
       </div>
-      {!data && status === "loading" ? <SkeletonLines lines={3} label="loading taxes and fees" /> : null}
-      {!data && status === "error" ? <ErrorState message={error?.message ?? "could not load taxes and fees"} on_retry={reload} /> : null}
-      {data && data.length === 0 ? <EmptyState title="no taxes or fees yet" description="bookings are charged only the fare until you add some." /> : null}
+      {!data && status === "loading" ? <SkeletonLines lines={3} label="Loading Taxes and Fees" /> : null}
+      {!data && status === "error" ? <ErrorState message={error?.message ?? "Could Not Load Taxes and Fees"} on_retry={reload} /> : null}
+      {data && data.length === 0 ? <EmptyState title="No Taxes or Fees Yet" description="Bookings Are Charged Only the Fare Until You Add Some." /> : null}
       {data && data.length > 0 ? (
-        <TableWrapper label="taxes and fees">
+        <TableWrapper label="Taxes and Fees">
           <table>
-            <thead><tr><th>name</th><th>category</th><th className="numeric">value</th><th>applies to</th><th>actions</th></tr></thead>
+            <thead><tr><th>Name</th><th>Category</th><th className="numeric">Value</th><th>Applies To</th><th>Actions</th></tr></thead>
             <tbody>
               {data.map((item) => (
                 <tr key={item.id}>
                   <td title={item.name}>{item.name}</td>
-                  <td>{item.category}</td>
+                  <td>{title_case(item.category)}</td>
                   <td className="numeric">{show_amount(item.type, item.value)}</td>
-                  <td>{item.applies_to.replace("_", " ")}</td>
+                  <td>{title_case(item.applies_to)}</td>
                   <td>
                     <div className="table_actions">
-                      <Button variant="secondary" onClick={() => set_editing(item)} aria-label={`edit ${item.name}`}>edit</Button>
-                      <Button variant="ghost" onClick={() => remove(item)} aria-label={`delete ${item.name}`}>delete</Button>
+                      <Button variant="secondary" onClick={() => set_editing(item)} aria-label={`Edit ${item.name}`}>Edit</Button>
+                      <Button variant="ghost" onClick={() => remove(item)} aria-label={`Delete ${item.name}`}>Delete</Button>
                     </div>
                   </td>
                 </tr>
@@ -224,11 +224,11 @@ function PromoSection() {
   const [editing, set_editing] = useState<PromoCode | null | undefined>(undefined);
 
   const remove = async (item: PromoCode) => {
-    const sure = await confirm({ title: `delete ${item.code}?`, message: "codes that were already used cannot be deleted.", confirm_label: "delete", danger: true });
+    const sure = await confirm({ title: `Delete ${item.code}?`, message: "Codes That Were Already Used Cannot Be Deleted.", confirm_label: "Delete", danger: true });
     if (!sure) return;
     try {
       await admin_service.promo_codes.remove(item.id);
-      toast.show(`${item.code} deleted`, "success");
+      toast.show(`${item.code} Deleted`, "success");
       reload();
     } catch (caught) {
       toast.show(error_message_from(caught), "error");
@@ -238,16 +238,16 @@ function PromoSection() {
   return (
     <section className="stack" aria-labelledby="promo_heading">
       <div className="page_header">
-        <h2 id="promo_heading">promo codes</h2>
-        <Button onClick={() => set_editing(null)}><Icon name="plus" size={18} />add promo code</Button>
+        <h2 id="promo_heading">Promo Codes</h2>
+        <Button onClick={() => set_editing(null)}><Icon name="plus" size={18} />Add Promo Code</Button>
       </div>
-      {!data && status === "loading" ? <SkeletonLines lines={3} label="loading promo codes" /> : null}
-      {!data && status === "error" ? <ErrorState message={error?.message ?? "could not load promo codes"} on_retry={reload} /> : null}
-      {data && data.length === 0 ? <EmptyState title="no promo codes yet" description="add a code to offer a discount." /> : null}
+      {!data && status === "loading" ? <SkeletonLines lines={3} label="Loading Promo Codes" /> : null}
+      {!data && status === "error" ? <ErrorState message={error?.message ?? "Could Not Load Promo Codes"} on_retry={reload} /> : null}
+      {data && data.length === 0 ? <EmptyState title="No Promo Codes Yet" description="Add a Code to Offer a Discount." /> : null}
       {data && data.length > 0 ? (
-        <TableWrapper label="promo codes">
+        <TableWrapper label="Promo Codes">
           <table>
-            <thead><tr><th>code</th><th className="numeric">discount</th><th>valid</th><th className="numeric">used</th><th>actions</th></tr></thead>
+            <thead><tr><th>Code</th><th className="numeric">Discount</th><th>Valid</th><th className="numeric">Used</th><th>Actions</th></tr></thead>
             <tbody>
               {data.map((item) => (
                 <tr key={item.id}>
@@ -257,8 +257,8 @@ function PromoSection() {
                   <td className="numeric">{item.used_count} / {item.max_uses}</td>
                   <td>
                     <div className="table_actions">
-                      <Button variant="secondary" onClick={() => set_editing(item)} aria-label={`edit ${item.code}`}>edit</Button>
-                      <Button variant="ghost" onClick={() => remove(item)} aria-label={`delete ${item.code}`}>delete</Button>
+                      <Button variant="secondary" onClick={() => set_editing(item)} aria-label={`Edit ${item.code}`}>Edit</Button>
+                      <Button variant="ghost" onClick={() => remove(item)} aria-label={`Delete ${item.code}`}>Delete</Button>
                     </div>
                   </td>
                 </tr>

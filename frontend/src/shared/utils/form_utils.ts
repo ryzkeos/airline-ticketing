@@ -16,7 +16,7 @@ export function field_errors_from(error: unknown): FieldErrors {
 /** a short message for a banner or toast. never shows raw errors. */
 export function error_message_from(error: unknown): string {
   if (error instanceof ApiError) return error.message;
-  return "something went wrong. please try again.";
+  return "Something Went Wrong. Please Try Again.";
 }
 
 /**
@@ -26,7 +26,7 @@ export function error_message_from(error: unknown): string {
 export function required_errors(values: Record<string, string>, labels: Record<string, string>): FieldErrors {
   const errors: FieldErrors = {};
   for (const [field, label] of Object.entries(labels)) {
-    if ((values[field] ?? "").trim() === "") errors[field] = `${label} is required`;
+    if ((values[field] ?? "").trim() === "") errors[field] = `${label} Is Required`;
   }
   return errors;
 }

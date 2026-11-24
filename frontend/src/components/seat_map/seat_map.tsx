@@ -11,11 +11,11 @@ const STATE_ICON: Partial<Record<SeatState | "selected", IconName>> = {
 };
 
 const STATE_TEXT: Record<SeatState | "selected", string> = {
-  available: "available",
-  selected: "selected",
-  held: "held",
-  booked: "booked",
-  blocked: "blocked",
+  available: "Available",
+  selected: "Selected",
+  held: "Held",
+  booked: "Booked",
+  blocked: "Blocked",
 };
 
 interface SeatMapProps {
@@ -29,11 +29,11 @@ interface SeatMapProps {
 }
 
 function seat_description(seat: SeatMapCell, shown_state: SeatState | "selected"): string {
-  const parts = [`seat ${seat.label}`, class_label(seat.class)];
+  const parts = [`Seat ${seat.label}`, class_label(seat.class)];
   if (seat.is_window) parts.push("window");
   if (seat.is_aisle) parts.push("aisle");
-  parts.push(shown_state === "held" && seat.held_by_me ? "held by you" : STATE_TEXT[shown_state]);
-  if (seat.passenger_name) parts.push(`passenger ${seat.passenger_name}`);
+  parts.push(shown_state === "held" && seat.held_by_me ? "Held by You" : STATE_TEXT[shown_state]);
+  if (seat.passenger_name) parts.push(`Passenger ${seat.passenger_name}`);
   return parts.join(", ");
 }
 
@@ -41,7 +41,7 @@ function seat_description(seat: SeatMapCell, shown_state: SeatState | "selected"
  * draws a seat map array. each cell is a seat or a gap. it scales with the screen and
  * scrolls inside its own container, so a wide cabin never makes the page scroll sideways.
  */
-export function SeatMap({ map, label = "seat map", on_seat_select, selected }: SeatMapProps) {
+export function SeatMap({ map, label = "Seat Map", on_seat_select, selected }: SeatMapProps) {
   let previous_class: string | undefined;
 
   return (
@@ -106,7 +106,7 @@ export function SeatMap({ map, label = "seat map", on_seat_select, selected }: S
 export function SeatLegend({ show_selected = false }: { show_selected?: boolean }) {
   const states: Array<SeatState | "selected"> = ["available", ...(show_selected ? (["selected"] as const) : []), "held", "booked", "blocked"];
   return (
-    <ul className="seat_legend" aria-label="seat legend">
+    <ul className="seat_legend" aria-label="Seat Legend">
       {states.map((state) => {
         const icon = STATE_ICON[state];
         return (

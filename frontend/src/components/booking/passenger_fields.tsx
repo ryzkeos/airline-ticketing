@@ -3,11 +3,12 @@ import { SelectField } from "../common/select_field";
 import { TextField } from "../common/text_field";
 import type { FieldErrors } from "../../shared/utils/form_utils";
 import type { PassengerInput, PassengerType } from "../../types/booking_types";
+import { title_case } from "../../shared/utils/format_utils";
 
-export const TITLE_OPTIONS = ["mr", "ms", "mrs", "mx", "master", "miss"].map((value) => ({ value, label: value }));
-const GENDER_OPTIONS = ["male", "female", "other"].map((value) => ({ value, label: value }));
-const ID_OPTIONS = [{ value: "passport", label: "passport" }, { value: "national_id", label: "national id" }];
-const MEAL_OPTIONS = ["", "vegetarian", "vegan", "halal", "kosher", "gluten free", "child meal"].map((value) => ({ value, label: value === "" ? "no preference" : value }));
+export const TITLE_OPTIONS = ["mr", "ms", "mrs", "mx", "master", "miss"].map((value) => ({ value, label: title_case(value) }));
+const GENDER_OPTIONS = ["male", "female", "other"].map((value) => ({ value, label: title_case(value) }));
+const ID_OPTIONS = [{ value: "passport", label: "Passport" }, { value: "national_id", label: "National ID" }];
+const MEAL_OPTIONS = ["", "vegetarian", "vegan", "halal", "kosher", "Gluten Free", "Child Meal"].map((value) => ({ value, label: value === "" ? "No Preference" : title_case(value) }));
 
 export function empty_passenger(passenger_type: PassengerType): PassengerInput {
   return {
@@ -24,7 +25,7 @@ interface Props {
   on_change: (patch: Partial<PassengerInput>) => void;
 }
 
-const TYPE_TEXT: Record<PassengerType, string> = { adult: "adult (12 and older)", child: "child (2 to 11)", infant: "infant (under 2, no seat)" };
+const TYPE_TEXT: Record<PassengerType, string> = { adult: "Adult (12 and Older)", child: "Child (2 to 11)", infant: "Infant (Under 2, No Seat)" };
 
 /** every mandatory passenger field. errors come from the server as "passengers.0.field". */
 export function PassengerFields({ index, person, errors, on_change }: Props) {
@@ -41,7 +42,7 @@ export function PassengerFields({ index, person, errors, on_change }: Props) {
   const choose = (field: keyof PassengerInput, label: string, options: { value: string; label: string }[]) => (
     <SelectField label={label} value={(person[field] as string | undefined) ?? ""} onChange={(event) => on_change({ [field]: event.target.value })} options={options} error={key(field)} />
   );
-  const who = `passenger ${index + 1}`;
+  const who = `Passenger ${index + 1}`;
 
   return (
     <fieldset className="card passenger_card">
@@ -49,25 +50,25 @@ export function PassengerFields({ index, person, errors, on_change }: Props) {
         {who}: {TYPE_TEXT[person.passenger_type]}
       </legend>
       <div className="form_grid">
-        {choose("title", `${who} title`, [{ value: "", label: "choose" }, ...TITLE_OPTIONS])}
-        {text("first_name", `${who} first name`)}
-        {text("middle_name", `${who} middle name (optional)`)}
-        {text("last_name", `${who} last name`)}
-        {text("date_of_birth", `${who} date of birth`, { type: "date" })}
-        {choose("gender", `${who} gender`, [{ value: "", label: "choose" }, ...GENDER_OPTIONS])}
-        {text("nationality", `${who} nationality`)}
-        {choose("id_type", `${who} id type`, ID_OPTIONS)}
-        {text("id_number", `${who} id number`)}
-        {text("id_expiry", `${who} id expiry`, { type: "date" })}
-        {person.id_type === "passport" ? text("issuing_country", `${who} issuing country`) : null}
-        {text("email", `${who} email`, { type: "email" })}
-        {text("phone", `${who} phone`, { type: "tel" })}
-        {text("address", `${who} address`)}
-        {text("emergency_contact_name", `${who} emergency contact name`)}
-        {text("emergency_contact_phone", `${who} emergency contact phone`, { type: "tel" })}
-        {choose("meal_preference", `${who} meal preference (optional)`, MEAL_OPTIONS)}
-        {text("special_assistance", `${who} special assistance (optional)`)}
-        {text("frequent_flyer_number", `${who} frequent flyer number (optional)`)}
+        {choose("title", `${who} Title`, [{ value: "", label: "Choose" }, ...TITLE_OPTIONS])}
+        {text("first_name", `${who} First Name`)}
+        {text("middle_name", `${who} Middle Name (Optional)`)}
+        {text("last_name", `${who} Last Name`)}
+        {text("date_of_birth", `${who} Date of Birth`, { type: "date" })}
+        {choose("gender", `${who} Gender`, [{ value: "", label: "Choose" }, ...GENDER_OPTIONS])}
+        {text("nationality", `${who} Nationality`)}
+        {choose("id_type", `${who} ID Type`, ID_OPTIONS)}
+        {text("id_number", `${who} ID Number`)}
+        {text("id_expiry", `${who} ID Expiry`, { type: "date" })}
+        {person.id_type === "passport" ? text("issuing_country", `${who} Issuing Country`) : null}
+        {text("email", `${who} Email`, { type: "email" })}
+        {text("phone", `${who} Phone`, { type: "tel" })}
+        {text("address", `${who} Address`)}
+        {text("emergency_contact_name", `${who} Emergency Contact Name`)}
+        {text("emergency_contact_phone", `${who} Emergency Contact Phone`, { type: "tel" })}
+        {choose("meal_preference", `${who} Meal Preference (Optional)`, MEAL_OPTIONS)}
+        {text("special_assistance", `${who} Special Assistance (Optional)`)}
+        {text("frequent_flyer_number", `${who} Frequent Flyer Number (Optional)`)}
       </div>
     </fieldset>
   );

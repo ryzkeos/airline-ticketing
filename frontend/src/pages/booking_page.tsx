@@ -29,9 +29,9 @@ function to_payment(form: PaymentForm): PaymentInput {
 }
 
 const REQUIRED: [keyof PassengerInput, string][] = [
-  ["title", "title"], ["first_name", "first name"], ["last_name", "last name"], ["date_of_birth", "date of birth"], ["gender", "gender"],
-  ["nationality", "nationality"], ["id_number", "id number"], ["id_expiry", "id expiry"], ["email", "email"], ["phone", "phone"],
-  ["address", "address"], ["emergency_contact_name", "emergency contact name"], ["emergency_contact_phone", "emergency contact phone"],
+  ["title", "Title"], ["first_name", "First Name"], ["last_name", "Last Name"], ["date_of_birth", "Date of Birth"], ["gender", "Gender"],
+  ["nationality", "Nationality"], ["id_number", "ID Number"], ["id_expiry", "ID Expiry"], ["email", "Email"], ["phone", "Phone"],
+  ["address", "Address"], ["emergency_contact_name", "Emergency Contact Name"], ["emergency_contact_phone", "Emergency Contact Phone"],
 ];
 
 export function BookingPage() {
@@ -99,9 +99,9 @@ export function BookingPage() {
   if (!draft || !ready) {
     return (
       <EmptyState
-        title="no trip to book"
-        description="search for a flight and pick your seats first."
-        action={<Link to="/search" className="btn btn_primary">search flights</Link>}
+        title="No Trip to Book"
+        description="Search for a Flight and Pick Your Seats First."
+        action={<Link to="/search" className="btn btn_primary">Search Flights</Link>}
       />
     );
   }
@@ -111,15 +111,15 @@ export function BookingPage() {
   const check_locally = (): FieldErrors => {
     const found: FieldErrors = {};
     for (const [index, person] of people.entries()) {
-      for (const [field, label] of REQUIRED) if (String(person[field] ?? "").trim() === "") found[`passengers.${index}.${field}`] = `${label} is required`;
-      if (person.id_type === "passport" && (person.issuing_country ?? "").trim() === "") found[`passengers.${index}.issuing_country`] = "issuing country is required for a passport";
+      for (const [field, label] of REQUIRED) if (String(person[field] ?? "").trim() === "") found[`passengers.${index}.${field}`] = `${label} Is Required`;
+      if (person.id_type === "passport" && (person.issuing_country ?? "").trim() === "") found[`passengers.${index}.issuing_country`] = "Issuing Country Is Required for a Passport";
     }
     for (const [field, label] of [["contact_name", "name"], ["contact_email", "email"], ["contact_phone", "phone"], ["contact_address", "address"]] as const) {
-      if (contact[field].trim() === "") found[`contact.${field}`] = `${label} is required`;
+      if (contact[field].trim() === "") found[`contact.${field}`] = `${label} Is Required`;
     }
     if (payment.method === "card") {
-      for (const [field, label] of [["card_name", "name on card"], ["card_number", "card number"], ["card_expiry", "expiry"], ["card_cvv", "cvv"]] as const) {
-        if (payment[field].trim() === "") found[`payment.${field}`] = `${label} is required`;
+      for (const [field, label] of [["card_name", "Name on Card"], ["card_number", "Card Number"], ["card_expiry", "expiry"], ["card_cvv", "cvv"]] as const) {
+        if (payment[field].trim() === "") found[`payment.${field}`] = `${label} Is Required`;
       }
     }
     return found;
@@ -132,7 +132,7 @@ export function BookingPage() {
     set_errors(found);
     set_form_error(null);
     if (Object.keys(found).length > 0) {
-      set_form_error("please fill in the highlighted fields.");
+      set_form_error("Please Fill in the Highlighted Fields.");
       return;
     }
     set_saving(true);
@@ -157,7 +157,7 @@ export function BookingPage() {
               payment: to_payment(payment),
             });
       clear();
-      toast.show(`booking ${booking.pnr} confirmed`, "success");
+      toast.show(`Booking ${booking.pnr} Confirmed`, "success");
       navigate(`/bookings/${booking.id}`);
     } catch (caught) {
       set_errors(field_errors_from(caught));
@@ -172,61 +172,61 @@ export function BookingPage() {
   };
 
   return (
-    <form className="stack" onSubmit={submit} noValidate aria-label="booking">
-      <h1>passenger details and payment</h1>
-      <section className="card stack" aria-label="your trip">
-        <h2>your trip</h2>
+    <form className="stack" onSubmit={submit} noValidate aria-label="Booking">
+      <h1>Passenger Details and Payment</h1>
+      <section className="card stack" aria-label="Your Trip">
+        <h2>Your Trip</h2>
         <ul>
           {draft.legs.map((leg) => (
             <li key={leg.flight.id}>
-              {leg.flight.flight_number}, {leg.flight.origin.code} to {leg.flight.destination.code}, {format_date_time(leg.flight.departure_at, leg.flight.origin.timezone)}, seats {leg.seats.join(", ")}
+              {leg.flight.flight_number}, {leg.flight.origin.code} to {leg.flight.destination.code}, {format_date_time(leg.flight.departure_at, leg.flight.origin.timezone)}, Seats {leg.seats.join(", ")}
             </li>
           ))}
         </ul>
-        <p>your seats are held for a short time. finish this page before they expire.</p>
+        <p>Your Seats Are Held for a Short Time. Finish This Page Before They Expire.</p>
       </section>
 
       {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
-      {unpaid_booking !== null ? <Banner kind="info">your booking is saved but not paid. check the payment details and try again.</Banner> : null}
+      {unpaid_booking !== null ? <Banner kind="info">Your Booking Is Saved but Not Paid. Check the Payment Details and Try Again.</Banner> : null}
 
       {people.map((person, index) => (
         <PassengerFields key={index} index={index} person={person} errors={errors} on_change={(patch) => change_person(index, patch)} />
       ))}
 
-      <section className="card stack" aria-label="contact details">
-        <h2>contact details</h2>
+      <section className="card stack" aria-label="Contact Details">
+        <h2>Contact Details</h2>
         <div className="form_grid">
-          <TextField label="contact name" value={contact.contact_name} onChange={(event: ChangeEvent<HTMLInputElement>) => set_contact({ ...contact, contact_name: event.target.value })} error={errors["contact.contact_name"]} />
-          <TextField label="contact email" type="email" value={contact.contact_email} onChange={(event: ChangeEvent<HTMLInputElement>) => set_contact({ ...contact, contact_email: event.target.value })} error={errors["contact.contact_email"]} />
-          <TextField label="contact phone" type="tel" value={contact.contact_phone} onChange={(event: ChangeEvent<HTMLInputElement>) => set_contact({ ...contact, contact_phone: event.target.value })} error={errors["contact.contact_phone"]} />
-          <TextField label="contact address" value={contact.contact_address} onChange={(event: ChangeEvent<HTMLInputElement>) => set_contact({ ...contact, contact_address: event.target.value })} error={errors["contact.contact_address"]} />
+          <TextField label="Contact Name" value={contact.contact_name} onChange={(event: ChangeEvent<HTMLInputElement>) => set_contact({ ...contact, contact_name: event.target.value })} error={errors["contact.contact_name"]} />
+          <TextField label="Contact Email" type="email" value={contact.contact_email} onChange={(event: ChangeEvent<HTMLInputElement>) => set_contact({ ...contact, contact_email: event.target.value })} error={errors["contact.contact_email"]} />
+          <TextField label="Contact Phone" type="tel" value={contact.contact_phone} onChange={(event: ChangeEvent<HTMLInputElement>) => set_contact({ ...contact, contact_phone: event.target.value })} error={errors["contact.contact_phone"]} />
+          <TextField label="Contact Address" value={contact.contact_address} onChange={(event: ChangeEvent<HTMLInputElement>) => set_contact({ ...contact, contact_address: event.target.value })} error={errors["contact.contact_address"]} />
         </div>
       </section>
 
-      <section className="card stack" aria-label="price">
-        <h2>price</h2>
+      <section className="card stack" aria-label="Price">
+        <h2>Price</h2>
         <div className="row_actions">
-          <TextField label="promo code (optional)" value={promo} onChange={(event: ChangeEvent<HTMLInputElement>) => set_promo(event.target.value)} error={promo_error ?? undefined} disabled={unpaid_booking !== null} />
+          <TextField label="Promo Code (Optional)" value={promo} onChange={(event: ChangeEvent<HTMLInputElement>) => set_promo(event.target.value)} error={promo_error ?? undefined} disabled={unpaid_booking !== null} />
           <Button variant="secondary" onClick={() => set_applied_promo(promo.trim().toUpperCase())} disabled={unpaid_booking !== null || promo.trim() === ""}>
-            apply code
+            Apply Code
           </Button>
         </div>
         {quote_error ? <Banner kind="danger">{quote_error}</Banner> : null}
-        {!quote && !quote_error ? <SkeletonLines lines={4} label="working out the price" /> : null}
+        {!quote && !quote_error ? <SkeletonLines lines={4} label="Working Out the Price" /> : null}
         {quote ? <PriceSummary quote={quote} /> : null}
       </section>
 
-      <section className="card stack" aria-label="payment">
-        <h2>payment</h2>
+      <section className="card stack" aria-label="Payment">
+        <h2>Payment</h2>
         <PaymentFields value={payment} errors={errors} on_change={(patch) => set_payment({ ...payment, ...patch })} />
       </section>
 
       <div className="row_actions">
         <Link to="/search" className="btn btn_secondary">
-          back to search
+          Back to Search
         </Link>
         <Button type="submit" loading={saving} disabled={!quote}>
-          {quote ? `pay now` : "pay now"}
+          {quote ? `Pay Now` : "Pay Now"}
         </Button>
       </div>
     </form>

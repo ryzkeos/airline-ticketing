@@ -11,9 +11,9 @@ export function RequireAuth() {
   const { status, user, error, reload } = use_auth();
   const location = useLocation();
 
-  if (status === "loading") return <SkeletonLines lines={4} label="checking your session" />;
+  if (status === "loading") return <SkeletonLines lines={4} label="Checking Your Session" />;
   if (status === "error") {
-    return <ErrorState title="could not check your session" message={error?.message ?? "the server is not reachable."} on_retry={reload} />;
+    return <ErrorState title="Could Not Check Your Session" message={error?.message ?? "The Server Is Not Reachable."} on_retry={reload} />;
   }
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return <Outlet />;

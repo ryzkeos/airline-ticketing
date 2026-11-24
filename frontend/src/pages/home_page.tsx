@@ -5,28 +5,28 @@ export function HomePage() {
   const { user } = use_auth();
   return (
     <div className="stack">
-      <h1>airline-ticketing</h1>
-      <p>search flights, pick your seats on a seat map, and keep your tickets in one place.</p>
+      <h1>Airline-Ticketing</h1>
+      <p>Search Flights, Pick Your Seats on a Seat Map, and Keep Your Tickets in One Place.</p>
       <div className="card">
-        <h2>{user ? `hello, ${user.first_name}` : "get started"}</h2>
-        <p>{user ? "search for a flight and pick your seats." : "log in to search for flights and pick your seats."}</p>
+        <h2>{user ? `Hello, ${user.first_name}` : "Get Started"}</h2>
+        <p>{user ? "Search for a Flight and Pick Your Seats." : "Log in to Search for Flights and Pick Your Seats."}</p>
         <div className="row_actions">
           {user ? (
             <>
               <Link to="/search" className="btn btn_primary">
-                search flights
+                Search Flights
               </Link>
               <Link to="/profile" className="btn btn_secondary">
-                open profile
+                Open Profile
               </Link>
             </>
           ) : (
             <>
               <Link to="/signup" className="btn btn_primary">
-                create an account
+                Create an Account
               </Link>
               <Link to="/login" className="btn btn_secondary">
-                log in
+                Log In
               </Link>
             </>
           )}

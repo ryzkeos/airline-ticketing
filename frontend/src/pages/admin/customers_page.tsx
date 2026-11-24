@@ -8,25 +8,25 @@ import { TextField } from "../../components/common/text_field";
 import { EXPORT_LINKS, admin_service } from "../../services/admin_service";
 import { use_async_data } from "../../shared/hooks/use_async_data";
 import { use_debounced_value } from "../../shared/hooks/use_debounced_value";
-import { format_date, format_money } from "../../shared/utils/format_utils";
+import { format_date, format_money, title_case } from "../../shared/utils/format_utils";
 
 function CustomerModal({ id, onClose }: { id: number; onClose: () => void }) {
   const { status, data, error, reload } = use_async_data(() => admin_service.customers.get(id), [id]);
   return (
-    <Modal open title={data ? `${data.first_name} ${data.last_name}` : "customer"} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>close</Button>}>
-      {!data && status === "loading" ? <SkeletonLines lines={4} label="loading customer" /> : null}
-      {!data && status === "error" ? <ErrorState message={error?.message ?? "could not load this customer"} on_retry={reload} /> : null}
+    <Modal open title={data ? `${data.first_name} ${data.last_name}` : "Customer"} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
+      {!data && status === "loading" ? <SkeletonLines lines={4} label="Loading Customer" /> : null}
+      {!data && status === "error" ? <ErrorState message={error?.message ?? "Could Not Load This Customer"} on_retry={reload} /> : null}
       {data ? (
         <div className="stack">
           <p className="muted">{data.email}, {data.phone}</p>
           <p className="muted">{data.address}</p>
-          <h3>bookings</h3>
-          {data.bookings.length === 0 ? <p className="muted">no bookings yet.</p> : (
+          <h3>Bookings</h3>
+          {data.bookings.length === 0 ? <p className="muted">No Bookings Yet.</p> : (
             <ul className="plain_list">
               {data.bookings.map((booking) => (
                 <li key={booking.id}>
-                  <strong>{booking.pnr}</strong>, {booking.trip_type.replace("_", " ")}, {format_money(booking.total)}{" "}
-                  <span className="status_badge">{booking.status}</span>
+                  <strong>{booking.pnr}</strong>, {title_case(booking.trip_type)}, {format_money(booking.total)}{" "}
+                  <span className="status_badge">{title_case(booking.status)}</span>
                 </li>
               ))}
             </ul>
@@ -48,20 +48,20 @@ export function CustomersPage() {
   return (
     <div className="stack">
       <div className="page_header">
-        <h1>customers</h1>
-        <a className="btn btn_secondary" href={EXPORT_LINKS.customers} download>export csv</a>
+        <h1>Customers</h1>
+        <a className="btn btn_secondary" href={EXPORT_LINKS.customers} download>Export CSV</a>
       </div>
-      <TextField label="search by name or email" value={search} onChange={(event) => { set_search(event.target.value); set_page(1); }} />
+      <TextField label="Search by Name or Email" value={search} onChange={(event) => { set_search(event.target.value); set_page(1); }} />
 
-      {!data && status === "loading" ? <SkeletonLines lines={5} label="loading customers" /> : null}
-      {!data && status === "error" ? <ErrorState message={error?.message ?? "could not load customers"} on_retry={reload} /> : null}
-      {data && data.data.length === 0 ? <EmptyState title="no customers found" description={q ? "try another name or email." : "customers appear here after they sign up."} /> : null}
+      {!data && status === "loading" ? <SkeletonLines lines={5} label="Loading Customers" /> : null}
+      {!data && status === "error" ? <ErrorState message={error?.message ?? "Could Not Load Customers"} on_retry={reload} /> : null}
+      {data && data.data.length === 0 ? <EmptyState title="No Customers Found" description={q ? "Try Another Name or Email." : "Customers Appear Here After They Sign Up."} /> : null}
       {data && data.data.length > 0 ? (
         <>
-          <TableWrapper label="customers">
+          <TableWrapper label="Customers">
             <table>
               <thead>
-                <tr><th>name</th><th>email</th><th>phone</th><th>joined</th><th className="numeric">bookings</th><th className="numeric">net spent</th><th>actions</th></tr>
+                <tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th className="numeric">Bookings</th><th className="numeric">Net Spent</th><th>Actions</th></tr>
               </thead>
               <tbody>
                 {data.data.map((customer) => (
@@ -73,17 +73,17 @@ export function CustomersPage() {
                     <td className="numeric">{customer.booking_count}</td>
                     <td className="numeric">{format_money(customer.net_spent)}</td>
                     <td>
-                      <Button variant="secondary" onClick={() => set_open_id(customer.id)} aria-label={`view ${customer.first_name} ${customer.last_name}`}>view</Button>
+                      <Button variant="secondary" onClick={() => set_open_id(customer.id)} aria-label={`View ${customer.first_name} ${customer.last_name}`}>View</Button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </TableWrapper>
-          <nav className="pager" aria-label="pages">
-            <Button variant="secondary" disabled={page <= 1} onClick={() => set_page(page - 1)}>previous</Button>
-            <span>page {page} of {pages}</span>
-            <Button variant="secondary" disabled={page >= pages} onClick={() => set_page(page + 1)}>next</Button>
+          <nav className="pager" aria-label="Pages">
+            <Button variant="secondary" disabled={page <= 1} onClick={() => set_page(page - 1)}>Previous</Button>
+            <span>Page {page} of {pages}</span>
+            <Button variant="secondary" disabled={page >= pages} onClick={() => set_page(page + 1)}>Next</Button>
           </nav>
         </>
       ) : null}

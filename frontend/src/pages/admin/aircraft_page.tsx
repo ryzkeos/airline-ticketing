@@ -17,6 +17,7 @@ import { use_async_data } from "../../shared/hooks/use_async_data";
 import { use_debounced_value } from "../../shared/hooks/use_debounced_value";
 import { error_message_from, field_errors_from, type FieldErrors } from "../../shared/utils/form_utils";
 import { SEAT_CLASSES, class_label, type AdminAircraft, type Cabin, type LayoutPreview, type SeatClass } from "../../types/seat_types";
+import { title_case } from "../../shared/utils/format_utils";
 
 interface CabinDraft {
   key: number;
@@ -79,18 +80,18 @@ function use_layout_preview(drafts: readonly CabinDraft[]): PreviewState {
 
 function LayoutPreviewBox({ preview }: { preview: PreviewState }) {
   if (preview.status === "idle") {
-    return <p>fill in every cabin to see the seat map.</p>;
+    return <p>Fill in Every Cabin to See the Seat Map.</p>;
   }
   if (preview.status === "error") return <Banner kind="danger">{preview.message}</Banner>;
   const data = preview.status === "ready" ? preview.data : preview.data;
-  if (!data) return <SkeletonLines lines={4} label="building the seat map" />;
+  if (!data) return <SkeletonLines lines={4} label="Building the Seat Map" />;
   return (
     <div className="preview_box">
       <p>
-        {data.dimensions.total_seats} seats, {data.dimensions.rows} rows, {data.dimensions.columns} columns
+        {data.dimensions.total_seats} Seats, {data.dimensions.rows} Rows, {data.dimensions.columns} Columns
         {preview.status === "loading" ? " (updating)" : ""}
       </p>
-      <SeatMap map={data.seat_map} label="seat map preview" />
+      <SeatMap map={data.seat_map} label="Seat Map Preview" />
       <SeatLegend />
     </div>
   );
@@ -117,8 +118,8 @@ function cabin_problems(error: unknown): string[] {
     .filter((detail) => detail.field.startsWith("cabins"))
     .map((detail) => {
       const [, index, name] = detail.field.split(".");
-      const place = index !== undefined && /^\d+$/.test(index) ? `cabin ${Number(index) + 1}` : "cabins";
-      return `${place}${name ? ` ${name.replace("_", " ")}` : ""}: ${detail.message}`;
+      const place = index !== undefined && /^\d+$/.test(index) ? `Cabin ${Number(index) + 1}` : "cabins";
+      return `${place}${name ? ` ${title_case(name)}` : ""}: ${detail.message}`;
     });
 }
 
@@ -157,12 +158,12 @@ function AircraftFormModal({ aircraft, onClose, onSaved }: AircraftFormProps) {
     event.preventDefault();
     if (saving) return;
     const missing: FieldErrors = {};
-    if (model.trim() === "") missing.model = "model is required";
-    if (registration.trim() === "") missing.registration = "registration is required";
+    if (model.trim() === "") missing.model = "Model Is Required";
+    if (registration.trim() === "") missing.registration = "Registration Is Required";
     const cabins = to_cabins(drafts);
     set_errors(missing);
     set_problems([]);
-    set_form_error(cabins ? null : "every cabin needs whole number rows and a layout");
+    set_form_error(cabins ? null : "Every Cabin Needs Whole Number Rows and a Layout");
     if (Object.keys(missing).length > 0 || !cabins) return;
 
     set_saving(true);
@@ -170,7 +171,7 @@ function AircraftFormModal({ aircraft, onClose, onSaved }: AircraftFormProps) {
       const input = { model, registration, cabins, exit_rows };
       if (aircraft) await admin_service.aircraft.update(aircraft.id, input);
       else await admin_service.aircraft.create(input);
-      toast.show(aircraft ? "aircraft saved" : "aircraft added", "success");
+      toast.show(aircraft ? "Aircraft Saved" : "Aircraft Added", "success");
       onSaved();
     } catch (caught) {
       set_errors(field_errors_from(caught));
@@ -185,15 +186,15 @@ function AircraftFormModal({ aircraft, onClose, onSaved }: AircraftFormProps) {
     <Modal
       open
       wide
-      title={aircraft ? `edit ${aircraft.registration}` : "add aircraft"}
+      title={aircraft ? `Edit ${aircraft.registration}` : "Add Aircraft"}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            cancel
+            Cancel
           </Button>
           <Button type="submit" form="aircraft_form" loading={saving}>
-            save
+            Save
           </Button>
         </>
       }
@@ -208,54 +209,54 @@ function AircraftFormModal({ aircraft, onClose, onSaved }: AircraftFormProps) {
           </ul>
         ) : null}
         <div className="form_grid">
-          <TextField label="model" value={model} data-autofocus onChange={(event: ChangeEvent<HTMLInputElement>) => set_model(event.target.value)} error={errors.model} />
+          <TextField label="Model" value={model} data-autofocus onChange={(event: ChangeEvent<HTMLInputElement>) => set_model(event.target.value)} error={errors.model} />
           <TextField
-            label="registration"
+            label="Registration"
             value={registration}
             onChange={(event: ChangeEvent<HTMLInputElement>) => set_registration(event.target.value)}
             error={errors.registration}
-            hint="for example RP-C1234"
+            hint="For Example RP-C1234"
           />
         </div>
 
         <div className="form_grid">
           <TextField
-            label="exit rows (optional)"
+            label="Exit Rows (Optional)"
             value={exit_rows}
             onChange={(event: ChangeEvent<HTMLInputElement>) => set_exit_rows(event.target.value)}
             error={errors.exit_rows}
-            hint="row numbers like 12, 13. they use the exit row seat fee."
+            hint="Row Numbers Like 12, 13. They Use the Exit Row Seat Fee."
           />
         </div>
 
-        <h3>cabins</h3>
-        {locked ? <Banner kind="info">the layout is locked because flights use this aircraft. you can still change the model and registration.</Banner> : null}
+        <h3>Cabins</h3>
+        {locked ? <Banner kind="info">The Layout Is Locked Because Flights Use This Aircraft. You Can Still Change the Model and Registration.</Banner> : null}
         {drafts.map((draft, index) => (
           <div className="repeat_row" key={draft.key}>
             <div className="repeat_row_header">
-              <h3>cabin {index + 1}</h3>
+              <h3>Cabin {index + 1}</h3>
               {!locked && drafts.length > 1 ? (
-                <IconButton label={`remove cabin ${index + 1}`} onClick={() => set_drafts((current) => current.filter((item) => item.key !== draft.key))}>
+                <IconButton label={`Remove Cabin ${index + 1}`} onClick={() => set_drafts((current) => current.filter((item) => item.key !== draft.key))}>
                   <Icon name="trash" />
                 </IconButton>
               ) : null}
             </div>
             <div className="form_grid">
-              <SelectField label="class" options={CLASS_OPTIONS} value={draft.class} disabled={locked} onChange={(event) => change_cabin(draft.key, "class", event.target.value)} />
-              <TextField label="start row" type="number" inputMode="numeric" min={1} value={draft.start_row} disabled={locked} onChange={(event: ChangeEvent<HTMLInputElement>) => change_cabin(draft.key, "start_row", event.target.value)} />
-              <TextField label="end row" type="number" inputMode="numeric" min={1} value={draft.end_row} disabled={locked} onChange={(event: ChangeEvent<HTMLInputElement>) => change_cabin(draft.key, "end_row", event.target.value)} />
-              <TextField label="seats per row" value={draft.columns_layout} disabled={locked} onChange={(event: ChangeEvent<HTMLInputElement>) => change_cabin(draft.key, "columns_layout", event.target.value)} hint="for example 3-3 or 2-4-2" />
+              <SelectField label="Class" options={CLASS_OPTIONS} value={draft.class} disabled={locked} onChange={(event) => change_cabin(draft.key, "class", event.target.value)} />
+              <TextField label="Start Row" type="number" inputMode="numeric" min={1} value={draft.start_row} disabled={locked} onChange={(event: ChangeEvent<HTMLInputElement>) => change_cabin(draft.key, "start_row", event.target.value)} />
+              <TextField label="End Row" type="number" inputMode="numeric" min={1} value={draft.end_row} disabled={locked} onChange={(event: ChangeEvent<HTMLInputElement>) => change_cabin(draft.key, "end_row", event.target.value)} />
+              <TextField label="Seats per Row" value={draft.columns_layout} disabled={locked} onChange={(event: ChangeEvent<HTMLInputElement>) => change_cabin(draft.key, "columns_layout", event.target.value)} hint="For Example 3-3 or 2-4-2" />
             </div>
           </div>
         ))}
         {!locked ? (
           <Button variant="secondary" onClick={add_cabin} disabled={drafts.length >= SEAT_CLASSES.length}>
             <Icon name="plus" size={18} />
-            add cabin
+            Add Cabin
           </Button>
         ) : null}
 
-        <h3 style={{ marginTop: "var(--space_5)" }}>seat map preview</h3>
+        <h3 style={{ marginTop: "var(--space_5)" }}>Seat Map Preview</h3>
         <LayoutPreviewBox preview={preview} />
       </form>
     </Modal>
@@ -265,15 +266,15 @@ function AircraftFormModal({ aircraft, onClose, onSaved }: AircraftFormProps) {
 function SeatsModal({ aircraft, onClose }: { aircraft: AdminAircraft; onClose: () => void }) {
   const { status, data, error, reload } = use_async_data(() => admin_service.aircraft.get(aircraft.id));
   return (
-    <Modal open wide title={`${aircraft.registration} seat map`} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>close</Button>}>
-      {!data && status === "loading" ? <SkeletonLines lines={5} label="loading the seat map" /> : null}
-      {!data && status === "error" ? <ErrorState message={error?.message ?? "could not load the seat map"} on_retry={reload} /> : null}
+    <Modal open wide title={`${aircraft.registration} Seat Map`} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
+      {!data && status === "loading" ? <SkeletonLines lines={5} label="Loading the Seat Map" /> : null}
+      {!data && status === "error" ? <ErrorState message={error?.message ?? "Could Not Load the Seat Map"} on_retry={reload} /> : null}
       {data ? (
         <div className="preview_box">
           <p>
-            {data.total_seats} seats, {data.rows} rows, {data.columns} columns
+            {data.total_seats} Seats, {data.rows} Rows, {data.columns} Columns
           </p>
-          <SeatMap map={data.seat_map} label={`${aircraft.registration} seat map`} />
+          <SeatMap map={data.seat_map} label={`${aircraft.registration} Seat Map`} />
           <SeatLegend />
         </div>
       ) : null}
@@ -291,15 +292,15 @@ export function AircraftPage() {
 
   const remove = async (aircraft: AdminAircraft) => {
     const sure = await confirm({
-      title: `delete ${aircraft.registration}?`,
-      message: `${aircraft.model} and its cabin layout will be removed. this cannot be undone.`,
-      confirm_label: "delete",
+      title: `Delete ${aircraft.registration}?`,
+      message: `${aircraft.model} and Its Cabin Layout Will Be Removed. This Cannot Be Undone.`,
+      confirm_label: "Delete",
       danger: true,
     });
     if (!sure) return;
     try {
       await admin_service.aircraft.remove(aircraft.id);
-      toast.show(`${aircraft.registration} deleted`, "success");
+      toast.show(`${aircraft.registration} Deleted`, "success");
       reload();
     } catch (caught) {
       toast.show(error_message_from(caught), "error");
@@ -309,27 +310,27 @@ export function AircraftPage() {
   return (
     <div className="stack">
       <div className="page_header">
-        <h1>aircraft</h1>
+        <h1>Aircraft</h1>
         <Button onClick={() => set_editing(null)}>
           <Icon name="plus" size={18} />
-          add aircraft
+          Add Aircraft
         </Button>
       </div>
 
-      {!data && status === "loading" ? <SkeletonLines lines={5} label="loading aircraft" /> : null}
-      {!data && status === "error" ? <ErrorState message={error?.message ?? "could not load aircraft"} on_retry={reload} /> : null}
-      {data && data.length === 0 ? <EmptyState title="no aircraft yet" description="add an aircraft and its cabins before you create flights." /> : null}
+      {!data && status === "loading" ? <SkeletonLines lines={5} label="Loading Aircraft" /> : null}
+      {!data && status === "error" ? <ErrorState message={error?.message ?? "Could Not Load Aircraft"} on_retry={reload} /> : null}
+      {data && data.length === 0 ? <EmptyState title="No Aircraft Yet" description="Add an Aircraft and Its Cabins Before You Create Flights." /> : null}
       {data && data.length > 0 ? (
-        <TableWrapper label="aircraft">
+        <TableWrapper label="Aircraft">
           <table>
             <thead>
               <tr>
-                <th>registration</th>
-                <th>model</th>
-                <th className="numeric">seats</th>
-                <th>cabins</th>
-                <th className="numeric">flights</th>
-                <th>actions</th>
+                <th>Registration</th>
+                <th>Model</th>
+                <th className="numeric">Seats</th>
+                <th>Cabins</th>
+                <th className="numeric">Flights</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -346,14 +347,14 @@ export function AircraftPage() {
                     <td className="numeric">{aircraft.flight_count}</td>
                     <td>
                       <div className="table_actions">
-                        <Button variant="secondary" onClick={() => set_viewing(aircraft)} aria-label={`view seat map of ${aircraft.registration}`}>
-                          seats
+                        <Button variant="secondary" onClick={() => set_viewing(aircraft)} aria-label={`View Seat Map of ${aircraft.registration}`}>
+                          Seats
                         </Button>
-                        <Button variant="secondary" onClick={() => set_editing(aircraft)} aria-label={`edit ${aircraft.registration}`}>
-                          edit
+                        <Button variant="secondary" onClick={() => set_editing(aircraft)} aria-label={`Edit ${aircraft.registration}`}>
+                          Edit
                         </Button>
-                        <Button variant="ghost" onClick={() => remove(aircraft)} aria-label={`delete ${aircraft.registration}`}>
-                          delete
+                        <Button variant="ghost" onClick={() => remove(aircraft)} aria-label={`Delete ${aircraft.registration}`}>
+                          Delete
                         </Button>
                       </div>
                     </td>
