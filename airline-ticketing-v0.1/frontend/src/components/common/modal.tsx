@@ -10,6 +10,8 @@ interface ModalProps {
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  /** a wider dialog for big forms */
+  wide?: boolean;
 }
 
 /**
@@ -17,7 +19,7 @@ interface ModalProps {
  * and gives focus back to what opened it. put data-autofocus on the control that
  * should get focus first, otherwise the first focusable control gets it.
  */
-export function Modal({ open, title, onClose, children, footer }: ModalProps) {
+export function Modal({ open, title, onClose, children, footer, wide = false }: ModalProps) {
   const dialog_ref = useRef<HTMLDivElement>(null);
   const title_id = useId();
 
@@ -73,7 +75,7 @@ export function Modal({ open, title, onClose, children, footer }: ModalProps) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div ref={dialog_ref} className="modal_dialog" role="dialog" aria-modal="true" aria-labelledby={title_id} tabIndex={-1}>
+      <div ref={dialog_ref} className={`modal_dialog${wide ? " modal_dialog_wide" : ""}`} role="dialog" aria-modal="true" aria-labelledby={title_id} tabIndex={-1}>
         <h2 id={title_id}>{title}</h2>
         {children}
         {footer ? <div className="modal_footer">{footer}</div> : null}

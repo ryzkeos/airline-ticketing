@@ -24,6 +24,23 @@ export function cabin_width(columns_layout: string): number {
 }
 
 /**
+ * rows, columns and total seats worked out from the cabins, so an admin only has to
+ * describe the cabins and the three numbers can never disagree with them.
+ */
+export function derive_dimensions(cabins: readonly CabinInput[]): AircraftLayoutInput {
+  let rows = 0;
+  let columns = 0;
+  let total_seats = 0;
+  for (const cabin of cabins) {
+    const seats_per_row = parse_columns_layout(cabin.columns_layout).reduce((sum, size) => sum + size, 0);
+    rows = Math.max(rows, cabin.end_row);
+    columns = Math.max(columns, cabin_width(cabin.columns_layout));
+    total_seats += (cabin.end_row - cabin.start_row + 1) * seats_per_row;
+  }
+  return { rows, columns, total_seats };
+}
+
+/**
  * build the 2d array for one aircraft: `rows` arrays of `columns` cells.
  * seats are available. aisle gaps and padding are cells marked not_a_seat.
  * a cabin narrower than the aircraft is centered, extra padding goes on the right.
