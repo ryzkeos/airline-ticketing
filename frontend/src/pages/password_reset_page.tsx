@@ -88,7 +88,7 @@ export function PasswordResetPage() {
     try {
       await auth_service.confirm_password_reset(token.trim(), new_password);
       set_done(true);
-      toast.show("Password Changed. You Can Log in Now.", "success");
+      toast.show("Password Changed. You Can Log In Now.", "success");
     } catch (caught) {
       set_errors(field_errors_from(caught));
       set_form_error(error_message_from(caught));

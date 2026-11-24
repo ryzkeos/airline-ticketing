@@ -7,6 +7,7 @@ import { cents_text, to_csv } from "../../shared/utils/csv_utils.js";
 import { page_offset, page_query_schema, page_response } from "../../shared/utils/pagination.js";
 import { find_ref } from "../flights/flight_search_routes.js";
 import { block, count_available_by_class, get_seat_map, load_ticket_array, to_seat_map, unblock, MAX_SEATS_PER_REQUEST, type SeatRef } from "../seat_array/index.js";
+import { title_case } from "../../shared/utils/text_utils.js";
 
 type Db = AppContext["db"];
 
@@ -83,7 +84,7 @@ function flight_or_404(db: Db, id: number) {
          FROM flight f JOIN airport o ON o.id = f.origin_airport_id JOIN airport d ON d.id = f.destination_airport_id WHERE f.id = ? AND f.deleted_at IS NULL`,
     )
     .get(id) as { id: number; flight_number: string; status: string } | undefined;
-  if (!flight) throw not_found_error("flight not found");
+  if (!flight) throw not_found_error("Flight Not Found");
   return flight;
 }
 
@@ -119,11 +120,11 @@ export function create_admin_ops_router(context: AppContext): Router {
     const { id } = id_param.parse(req.params);
     const { seats } = seats_body.parse(req.body);
     const flight = flight_or_404(db, id);
-    if (!["scheduled", "delayed", "boarding"].includes(flight.status)) throw conflict_error(`seats cannot be changed on a ${flight.status} flight`);
+    if (!["scheduled", "delayed", "boarding"].includes(flight.status)) throw conflict_error(`Seats Cannot Be Changed on a ${title_case(flight.status)} Flight`);
     const map = get_seat_map(db, id);
     const refs: SeatRef[] = seats.map((label) => {
       const ref = find_ref(map, label);
-      if (!ref) throw not_found_error(`seat ${label} not found`);
+      if (!ref) throw not_found_error(`Seat ${label} Not Found`);
       return ref;
     });
     db.transaction(() => {
@@ -174,7 +175,7 @@ export function create_admin_ops_router(context: AppContext): Router {
   router.get("/customers/:id", (req, res) => {
     const { id } = id_param.parse(req.params);
     const customer = db.prepare("SELECT id, first_name, last_name, email, phone, address, role, created_at FROM user WHERE id = ?").get(id);
-    if (!customer) throw not_found_error("customer not found");
+    if (!customer) throw not_found_error("Customer Not Found");
     const bookings = db.prepare("SELECT id, pnr, trip_type, total, status, created_at FROM booking WHERE user_id = ? ORDER BY id DESC").all(id);
     res.json({ data: { ...customer, bookings } });
   });

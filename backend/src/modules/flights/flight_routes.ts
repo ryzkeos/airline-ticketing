@@ -5,7 +5,7 @@ import { write_audit_log } from "../../core/audit/audit_log.js";
 import { conflict_error, not_found_error, validation_error } from "../../core/errors/app_error.js";
 import { FLIGHT_STATUSES, SEAT_CLASSES, SEAT_EXTRA_TYPES, type SeatClass } from "../../shared/constants/domain.js";
 import { page_offset, page_query_schema, page_response } from "../../shared/utils/pagination.js";
-import { clean_optional_text, clean_text } from "../../shared/utils/text_utils.js";
+import { clean_optional_text, clean_text, title_case } from "../../shared/utils/text_utils.js";
 import { local_to_utc, minutes_between, utc_to_local } from "../../shared/utils/time_utils.js";
 import { drop_cached_seat_map, init_flight_seats } from "../seat_array/index.js";
 import { change_flight_status, status_change_schema } from "./flight_status.js";
@@ -79,7 +79,7 @@ interface Resolved {
 }
 
 function fail_fields(problems: { field: string; message: string }[]): never {
-  throw validation_error("some fields are missing or invalid", problems);
+  throw validation_error("Some Fields Are Missing or Invalid", problems);
 }
 
 /** checks references and times, and turns local times into utc. everything wrong is reported at once. */
@@ -88,35 +88,35 @@ function resolve_input(db: Db, input: FlightInput, options: { require_future: bo
 
   const origin = db.prepare("SELECT timezone FROM airport WHERE id = ?").get(input.origin_airport_id) as { timezone: string } | undefined;
   const destination = db.prepare("SELECT timezone FROM airport WHERE id = ?").get(input.destination_airport_id) as { timezone: string } | undefined;
-  if (!origin) problems.push({ field: "origin_airport_id", message: "airport not found" });
-  if (!destination) problems.push({ field: "destination_airport_id", message: "airport not found" });
+  if (!origin) problems.push({ field: "origin_airport_id", message: "Airport Not Found" });
+  if (!destination) problems.push({ field: "destination_airport_id", message: "Airport Not Found" });
   if (input.origin_airport_id === input.destination_airport_id) {
-    problems.push({ field: "destination_airport_id", message: "must be different from the origin" });
+    problems.push({ field: "destination_airport_id", message: "Must Be Different From the Origin" });
   }
 
   const aircraft = db.prepare("SELECT id FROM aircraft WHERE id = ?").get(input.aircraft_id);
-  if (!aircraft) problems.push({ field: "aircraft_id", message: "aircraft not found" });
+  if (!aircraft) problems.push({ field: "aircraft_id", message: "Aircraft Not Found" });
   else {
     const classes = (db.prepare("SELECT class FROM aircraft_cabin WHERE aircraft_id = ?").all(input.aircraft_id) as { class: SeatClass }[]).map((row) => row.class);
     const priced = input.pricing.map((entry) => entry.class);
-    if (new Set(priced).size !== priced.length) problems.push({ field: "pricing", message: "each class can only be priced once" });
+    if (new Set(priced).size !== priced.length) problems.push({ field: "pricing", message: "Each Class Can Only Be Priced Once" });
     for (const missing of classes.filter((value) => !priced.includes(value))) {
-      problems.push({ field: "pricing", message: `${missing.replace("_", " ")} needs a price and fare rule` });
+      problems.push({ field: "pricing", message: `${title_case(missing)} Needs a Price and Fare Rule` });
     }
     for (const extra of priced.filter((value) => !classes.includes(value))) {
-      problems.push({ field: "pricing", message: `this aircraft has no ${extra.replace("_", " ")} cabin` });
+      problems.push({ field: "pricing", message: `This Aircraft Has No ${title_case(extra)} Cabin` });
     }
   }
   for (const [index, entry] of input.pricing.entries()) {
     if (!entry.is_refundable && entry.refund_percent !== 0) {
-      problems.push({ field: `pricing.${index}.refund_percent`, message: "must be 0 when the fare is not refundable" });
+      problems.push({ field: `pricing.${index}.refund_percent`, message: "Must Be 0 When the Fare Is Not Refundable" });
     }
   }
 
   const convert = (value: string, zone: string | undefined, field: string): Date | null => {
     if (!zone) return null;
     const date = local_to_utc(value, zone);
-    if (!date) problems.push({ field, message: "is not a real date and time" });
+    if (!date) problems.push({ field, message: "Is Not a Real Date and Time" });
     return date;
   };
   const departure = convert(input.departure_local, origin?.timezone, "departure_local");
@@ -125,12 +125,12 @@ function resolve_input(db: Db, input: FlightInput, options: { require_future: bo
   const close = convert(input.checkin_close_local, origin?.timezone, "checkin_close_local");
   const arrival = convert(input.arrival_local, destination?.timezone, "arrival_local");
 
-  if (departure && arrival && arrival <= departure) problems.push({ field: "arrival_local", message: "must be after the departure" });
-  if (departure && boarding && boarding >= departure) problems.push({ field: "boarding_local", message: "must be before the departure" });
-  if (open && close && open >= close) problems.push({ field: "checkin_close_local", message: "must be after check in opens" });
-  if (departure && close && close >= departure) problems.push({ field: "checkin_close_local", message: "must be before the departure" });
+  if (departure && arrival && arrival <= departure) problems.push({ field: "arrival_local", message: "Must Be After the Departure" });
+  if (departure && boarding && boarding >= departure) problems.push({ field: "boarding_local", message: "Must Be Before the Departure" });
+  if (open && close && open >= close) problems.push({ field: "checkin_close_local", message: "Must Be After Check In Opens" });
+  if (departure && close && close >= departure) problems.push({ field: "checkin_close_local", message: "Must Be Before the Departure" });
   if (options.require_future && departure && departure <= new Date()) {
-    problems.push({ field: "departure_local", message: "must be in the future" });
+    problems.push({ field: "departure_local", message: "Must Be in the Future" });
   }
 
   if (problems.length > 0 || !departure || !arrival || !boarding || !open || !close) fail_fields(problems);
@@ -148,7 +148,7 @@ function assert_number_free(db: Db, input: FlightInput, departure_at: string, ex
   const clash = db
     .prepare("SELECT id FROM flight WHERE flight_number = ? AND departure_at = ? AND deleted_at IS NULL AND id <> ?")
     .get(input.flight_number, departure_at, except_id ?? 0);
-  if (clash) throw conflict_error(`flight ${input.flight_number} already departs at that time`);
+  if (clash) throw conflict_error(`Flight ${input.flight_number} Already Departs at That Time`);
 }
 
 function write_children(db: Db, flight_id: number, input: FlightInput) {
@@ -274,8 +274,8 @@ export function create_admin_flight_router(context: AppContext): Router {
 
     db.transaction(() => {
       const before = find_flight(db, id);
-      if (!before) throw not_found_error("flight not found");
-      if (FROZEN.has(before.status)) throw conflict_error(`a ${before.status} flight cannot be edited`);
+      if (!before) throw not_found_error("Flight Not Found");
+      if (FROZEN.has(before.status)) throw conflict_error(`A ${title_case(before.status)} Flight Cannot Be Edited`);
 
       const times = resolve_input(db, input, { require_future: false });
       assert_number_free(db, input, times.departure_at, id);
@@ -284,7 +284,7 @@ export function create_admin_flight_router(context: AppContext): Router {
       if (aircraft_changed) {
         const usage = flight_usage(db, id);
         if (usage.held > 0 || usage.booked > 0 || usage.active_tickets > 0) {
-          throw conflict_error("the aircraft cannot change because seats are held or booked on this flight");
+          throw conflict_error("The Aircraft Cannot Change Because Seats Are Held or Booked on This Flight");
         }
       }
 
@@ -335,10 +335,10 @@ export function create_admin_flight_router(context: AppContext): Router {
     const actor_id = (req.user as { id: number }).id;
     db.transaction(() => {
       const flight = find_flight(db, id);
-      if (!flight) throw not_found_error("flight not found");
+      if (!flight) throw not_found_error("Flight Not Found");
       const usage = flight_usage(db, id);
       if (usage.active_tickets > 0 || usage.booked > 0) {
-        throw conflict_error(`flight ${flight.flight_number} has ${usage.active_tickets} active ticket(s). cancel the flight instead of deleting it`);
+        throw conflict_error(`Flight ${flight.flight_number} Has ${usage.active_tickets} Active Ticket(s). Cancel the Flight Instead of Deleting It`);
       }
       db.prepare("UPDATE flight SET deleted_at = ? WHERE id = ?").run(new Date().toISOString(), id);
       drop_cached_seat_map(db, id);

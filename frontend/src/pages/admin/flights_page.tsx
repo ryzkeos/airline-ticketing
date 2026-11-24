@@ -255,13 +255,13 @@ function FlightForm({ airports, aircraft, detail, toast, onClose, onSaved }: Loo
       </div>
 
       <h3>Times</h3>
-      <p>Departure, Boarding and Check in Use the {origin ? `${origin.code} (${origin.timezone})` : "origin"} Time Zone. Arrival Uses {destination ? `${destination.code} (${destination.timezone})` : "The Destination"} Time Zone.</p>
+      <p>Departure, Boarding and Check In Use the {origin ? `${origin.code} (${origin.timezone})` : "origin"} Time Zone. Arrival Uses {destination ? `${destination.code} (${destination.timezone})` : "The Destination"} Time Zone.</p>
       <div className="form_grid">
         {text("departure_local", "Departure", { type: "datetime-local" })}
         {text("arrival_local", "Arrival", { type: "datetime-local" })}
         {text("boarding_local", "Boarding", { type: "datetime-local" })}
-        {text("checkin_open_local", "Check in Opens", { type: "datetime-local" })}
-        {text("checkin_close_local", "Check in Closes", { type: "datetime-local" })}
+        {text("checkin_open_local", "Check In Opens", { type: "datetime-local" })}
+        {text("checkin_close_local", "Check In Closes", { type: "datetime-local" })}
       </div>
 
       <h3>Prices and Fare Rules</h3>

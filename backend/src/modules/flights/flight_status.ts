@@ -3,7 +3,7 @@ import type { AppContext } from "../../core/app_context.js";
 import { write_audit_log } from "../../core/audit/audit_log.js";
 import { conflict_error, not_found_error, validation_error } from "../../core/errors/app_error.js";
 import { FLIGHT_STATUSES } from "../../shared/constants/domain.js";
-import { clean_text } from "../../shared/utils/text_utils.js";
+import { clean_text, title_case } from "../../shared/utils/text_utils.js";
 import { refund_for_airline_cancel, taxes_share } from "../cancellations/refund.js";
 import { drop_cached_seat_map, get_seat_map, release, type SeatRef } from "../seat_array/index.js";
 
@@ -80,14 +80,14 @@ export function change_flight_status(db: Db, actor_id: number, flight_id: number
         const flight = db.prepare("SELECT id, flight_number, status, delay_minutes FROM flight WHERE id = ? AND deleted_at IS NULL").get(flight_id) as
           | { id: number; flight_number: string; status: string; delay_minutes: number }
           | undefined;
-        if (!flight) throw not_found_error("flight not found");
+        if (!flight) throw not_found_error("Flight Not Found");
         if (!(STATUS_TRANSITIONS[flight.status] ?? []).includes(change.status)) {
-          throw conflict_error(`a ${flight.status} flight cannot become ${change.status}`);
+          throw conflict_error(`A ${title_case(flight.status)} Flight Cannot Become ${title_case(change.status)}`);
         }
         const problems: { field: string; message: string }[] = [];
-        if (change.status === "delayed" && !change.delay_minutes) problems.push({ field: "delay_minutes", message: "is required for a delay" });
-        if ((change.status === "delayed" || change.status === "cancelled") && !change.reason) problems.push({ field: "reason", message: "is required" });
-        if (problems.length > 0) throw validation_error("some fields are missing or invalid", problems);
+        if (change.status === "delayed" && !change.delay_minutes) problems.push({ field: "delay_minutes", message: "Is Required for a Delay" });
+        if ((change.status === "delayed" || change.status === "cancelled") && !change.reason) problems.push({ field: "reason", message: "Is Required" });
+        if (problems.length > 0) throw validation_error("Some Fields Are Missing or Invalid", problems);
 
         const delayed = change.status === "delayed";
         db.prepare("UPDATE flight SET status = ?, delay_minutes = ?, delay_reason = ? WHERE id = ?").run(

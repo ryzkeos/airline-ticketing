@@ -53,7 +53,7 @@ describe("promo codes", () => {
     expect((await agent.post("/api/admin/promo_codes").send({ ...PROMO, value: 150 })).status).toBe(400);
     expect((await agent.post("/api/admin/promo_codes").send({ ...PROMO, value: 0 })).status).toBe(400);
     const dates = await agent.post("/api/admin/promo_codes").send({ ...PROMO, valid_to: "2098-01-01" });
-    expect(dates.body.error.details).toContainEqual({ field: "valid_to", message: "must not be before the start date" });
+    expect(dates.body.error.details).toContainEqual({ field: "valid_to", message: "Must Not Be Before the Start Date" });
     await agent.post("/api/admin/promo_codes").send(PROMO);
     expect((await agent.post("/api/admin/promo_codes").send({ ...PROMO, code: "Welcome10" })).status).toBe(409);
   });

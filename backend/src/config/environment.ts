@@ -6,9 +6,10 @@ const bool_from_string = z
   .transform((value) => value === "true");
 
 const environment_schema = z.object({
-  PORT: z.coerce.number().int().positive().default(4000),
+  PORT: z.coerce.number().int().positive().default(4002),
+  HOST: z.string().min(1).default("0.0.0.0"),
   DATABASE_PATH: z.string().min(1).default("./data/airline_ticketing.sqlite"),
-  FRONTEND_ORIGIN: z.string().url().default("http://localhost:5173"),
+  FRONTEND_ORIGIN: z.string().min(1).default("http://localhost:6002"),
   COOKIE_NAME: z.string().min(1).default("airline_session"),
   SESSION_TTL_HOURS: z.coerce.number().positive().default(24),
   HOLD_MINUTES: z.coerce.number().positive().default(10),

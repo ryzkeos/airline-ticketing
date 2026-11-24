@@ -132,7 +132,7 @@ export function BookingPage() {
     set_errors(found);
     set_form_error(null);
     if (Object.keys(found).length > 0) {
-      set_form_error("Please Fill in the Highlighted Fields.");
+      set_form_error("Please Fill In the Highlighted Fields.");
       return;
     }
     set_saving(true);

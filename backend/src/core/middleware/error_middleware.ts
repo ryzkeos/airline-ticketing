@@ -1,9 +1,10 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { ZodError } from "zod";
+import { title_case } from "../../shared/utils/text_utils.js";
 import { AppError, type ErrorBody } from "../errors/app_error.js";
 
 export const not_found_middleware: RequestHandler = (_req, res) => {
-  const body: ErrorBody = { error: { code: "not_found", message: "route not found" } };
+  const body: ErrorBody = { error: { code: "not_found", message: "Route Not Found" } };
   res.status(404).json(body);
 };
 
@@ -12,10 +13,10 @@ export const error_middleware: ErrorRequestHandler = (err, _req, res, _next) => 
     const body: ErrorBody = {
       error: {
         code: "validation_failed",
-        message: "some fields are missing or invalid",
+        message: "Some Fields Are Missing or Invalid",
         details: err.issues.map((issue) => ({
           field: issue.path.join("."),
-          message: issue.message,
+          message: title_case(issue.message),
         })),
       },
     };
@@ -34,7 +35,7 @@ export const error_middleware: ErrorRequestHandler = (err, _req, res, _next) => 
   // malformed json from express.json()
   if (err && typeof err === "object" && "type" in err && err.type === "entity.parse.failed") {
     const body: ErrorBody = {
-      error: { code: "validation_failed", message: "request body is not valid json" },
+      error: { code: "validation_failed", message: "Request Body Is Not Valid Json" },
     };
     res.status(400).json(body);
     return;
@@ -42,7 +43,7 @@ export const error_middleware: ErrorRequestHandler = (err, _req, res, _next) => 
 
   console.error(err);
   const body: ErrorBody = {
-    error: { code: "internal_error", message: "something went wrong" },
+    error: { code: "internal_error", message: "Something Went Wrong" },
   };
   res.status(500).json(body);
 };
