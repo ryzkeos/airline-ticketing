@@ -306,6 +306,77 @@ function FlightForm({ airports, aircraft, detail, toast, onClose, onSaved }: Loo
   );
 }
 
+/** the next statuses a flight may move to. the backend enforces the same table. */
+const NEXT_STATUS: Record<string, string[]> = {
+  scheduled: ["delayed", "boarding", "cancelled"],
+  delayed: ["scheduled", "delayed", "boarding", "cancelled"],
+  boarding: ["departed", "cancelled"],
+  departed: ["arrived"],
+  arrived: [],
+  cancelled: [],
+};
+
+function StatusModal({ flight, onClose, onSaved }: { flight: FlightListItem; onClose: () => void; onSaved: () => void }) {
+  const toast = use_toast();
+  const options = NEXT_STATUS[flight.status] ?? [];
+  const [status, set_status] = useState(options[0] ?? "");
+  const [minutes, set_minutes] = useState("");
+  const [reason, set_reason] = useState("");
+  const [errors, set_errors] = useState<FieldErrors>({});
+  const [form_error, set_form_error] = useState<string | null>(null);
+  const [saving, set_saving] = useState(false);
+
+  const needs_reason = status === "delayed" || status === "cancelled";
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (saving) return;
+    const found: FieldErrors = {};
+    const delay = Number(minutes);
+    if (status === "delayed" && (!Number.isInteger(delay) || delay < 1 || delay > 1440)) found.delay_minutes = "enter whole minutes, 1 to 1440";
+    if (needs_reason && reason.trim() === "") found.reason = "is required";
+    set_errors(found);
+    set_form_error(null);
+    if (Object.keys(found).length > 0) return;
+    set_saving(true);
+    try {
+      await admin_service.flights.change_status(flight.id, { status, delay_minutes: status === "delayed" ? delay : undefined, reason: needs_reason ? reason : undefined });
+      toast.show(`${flight.flight_number} is now ${status}`, "success");
+      onSaved();
+    } catch (caught) {
+      set_errors(field_errors_from(caught));
+      set_form_error(error_message_from(caught));
+    } finally {
+      set_saving(false);
+    }
+  };
+
+  return (
+    <Modal open title={`change status of ${flight.flight_number}`} onClose={onClose}>
+      {options.length === 0 ? (
+        <p>a {flight.status} flight cannot change status any more.</p>
+      ) : (
+        <form className="stack" onSubmit={submit} noValidate>
+          {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
+          <p>now: {flight.status}</p>
+          <SelectField label="new status" value={status} onChange={(event) => set_status(event.target.value)} options={options.map((value) => ({ value, label: value }))} />
+          {status === "delayed" ? (
+            <TextField label="delay (minutes)" inputMode="numeric" value={minutes} onChange={(event: ChangeEvent<HTMLInputElement>) => set_minutes(event.target.value)} error={errors.delay_minutes} />
+          ) : null}
+          {needs_reason ? <TextField label="reason" value={reason} onChange={(event: ChangeEvent<HTMLInputElement>) => set_reason(event.target.value)} error={errors.reason} /> : null}
+          {status === "cancelled" ? <Banner kind="warning">cancelling refunds every ticket on this flight in full and tells the passengers. this cannot be undone.</Banner> : null}
+          {status === "delayed" ? <Banner kind="info">every passenger with a ticket gets a notification.</Banner> : null}
+          <div className="modal_footer">
+            <Button variant="secondary" onClick={onClose}>cancel</Button>
+            <Button type="submit" variant={status === "cancelled" ? "danger" : "primary"} loading={saving}>
+              change status
+            </Button>
+          </div>
+        </form>
+      )}
+    </Modal>
+  );
+}
+
 function StatusBadge({ status, delay }: { status: string; delay: number }) {
   return <span className={`status_badge status_${status}`}>{status === "delayed" && delay > 0 ? `delayed ${delay} min` : status}</span>;
 }
@@ -323,6 +394,7 @@ export function FlightsPage() {
   );
   // undefined: closed, null: adding, number: editing that flight
   const [editing, set_editing] = useState<number | null | undefined>(undefined);
+  const [changing, set_changing] = useState<FlightListItem | null>(null);
 
   const remove = async (flight: FlightListItem) => {
     const sure = await confirm({
@@ -392,6 +464,7 @@ export function FlightsPage() {
                   <td>{flight.aircraft_registration}</td>
                   <td>
                     <div className="table_actions">
+                      <Button variant="secondary" onClick={() => set_changing(flight)} aria-label={`change status of ${flight.flight_number}`}>status</Button>
                       <Button variant="secondary" onClick={() => set_editing(flight.id)} aria-label={`edit ${flight.flight_number}`}>edit</Button>
                       <Button variant="ghost" onClick={() => remove(flight)} aria-label={`delete ${flight.flight_number}`}>delete</Button>
                     </div>
@@ -411,6 +484,7 @@ export function FlightsPage() {
         </nav>
       ) : null}
 
+      {changing ? <StatusModal flight={changing} onClose={() => set_changing(null)} onSaved={() => { set_changing(null); reload(); }} /> : null}
       {editing !== undefined ? (
         <FlightFormModal
           flight_id={editing}

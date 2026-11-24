@@ -116,3 +116,38 @@ describe("flights page", () => {
     expect(within(dialog).getByRole("button", { name: "save" })).toBeDisabled();
   });
 });
+
+describe("flight status", () => {
+  const list = { ...base, "GET /admin/flights?page=1&page_size=15": () => page([{ ...ROW, status: "scheduled", delay_minutes: 0 }]) };
+
+  it("asks for minutes and a reason before a delay, then sends them", async () => {
+    const { calls } = mock_api({ ...list, "PUT /admin/flights/7/status": () => ok(detail()) });
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: "change status of PR101" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "change status" }));
+    expect(await within(dialog).findByText("enter whole minutes, 1 to 1440")).toBeInTheDocument();
+    expect(calls.some((call) => call.method === "PUT")).toBe(false);
+    await userEvent.type(within(dialog).getByLabelText("delay (minutes)"), "45");
+    await userEvent.type(within(dialog).getByLabelText("reason"), "weather");
+    await userEvent.click(within(dialog).getByRole("button", { name: "change status" }));
+    await vi.waitFor(() => expect(calls.some((call) => call.method === "PUT")).toBe(true));
+    expect(calls.find((call) => call.method === "PUT")!.body).toEqual({ status: "delayed", delay_minutes: 45, reason: "weather" });
+  });
+
+  it("warns that cancelling refunds everyone", async () => {
+    mock_api(list);
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: "change status of PR101" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.selectOptions(within(dialog).getByLabelText("new status"), "cancelled");
+    expect(within(dialog).getByText(/refunds every ticket/)).toBeInTheDocument();
+  });
+
+  it("has no options for a final status", async () => {
+    mock_api({ ...base, "GET /admin/flights?page=1&page_size=15": () => page([{ ...ROW, status: "arrived", delay_minutes: 0 }]) });
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: "change status of PR101" }));
+    expect(await screen.findByText(/cannot change status any more/)).toBeInTheDocument();
+  });
+});

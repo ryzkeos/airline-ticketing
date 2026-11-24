@@ -23,6 +23,8 @@ export const admin_service = {
     create: (input: FlightInput) => api.post<FlightDetail>("/admin/flights", input),
     update: (id: number, input: FlightInput) => api_request<FlightDetail>("PUT", `/admin/flights/${id}`, input),
     remove: (id: number) => api_request<{ deleted: boolean }>("DELETE", `/admin/flights/${id}`),
+    change_status: (id: number, change: { status: string; delay_minutes?: number; reason?: string }) =>
+      api_request<FlightDetail>("PUT", `/admin/flights/${id}/status`, change),
   },
   tax_fees: {
     list: () => api.get<TaxFee[]>("/admin/tax_fees"),
