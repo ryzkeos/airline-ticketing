@@ -42,7 +42,7 @@ const seats_body = z.object({ seats: z.array(z.string().trim().toUpperCase().min
 const add_days = (date: string, days: number) => new Date(new Date(`${date}T00:00:00.000Z`).getTime() + days * 86_400_000).toISOString().slice(0, 10);
 
 /** the seat in the array for a label like "12A", or undefined. */
-function find_ref(map: SeatMap, label: string): SeatRef | undefined {
+export function find_ref(map: SeatMap, label: string): SeatRef | undefined {
   for (const row of map.grid) {
     for (const cell of row) if (cell.kind === "seat" && cell.label === label) return { row: cell.row, col: cell.col };
   }
