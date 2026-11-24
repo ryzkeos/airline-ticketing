@@ -332,3 +332,33 @@
   .page { padding-inline: var(--space_6); }
   .toast_region { left: auto; }
 }
+
+/* admin */
+.admin_nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space_1);
+  padding-bottom: var(--space_2);
+  border-bottom: var(--border_width) solid var(--color_border);
+}
+.admin_nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch_target);
+  padding-inline: var(--space_3);
+  border-radius: var(--radius_md);
+  color: var(--color_text_muted);
+  text-decoration: none;
+}
+.admin_nav a:hover { background: var(--color_surface_alt); color: var(--color_text); }
+.admin_nav a[aria-current="page"] { background: var(--color_surface_alt); color: var(--color_text); font-weight: var(--weight_medium); }
+.page_header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space_3);
+}
+.page_header h1 { margin: 0; }
+.table_actions { display: flex; gap: var(--space_1); }
+.table_actions .btn { min-height: 2.25rem; min-width: 2.25rem; }

@@ -33,3 +33,10 @@ export async function signed_up_agent(
 export function set_role(db: Db, user_id: number, role: "admin" | "user") {
   db.prepare("UPDATE user SET role = ? WHERE id = ?").run(role, user_id);
 }
+
+/** a logged in admin. */
+export async function admin_agent(ctx: ReturnType<typeof make_app>, email = "boss@example.com") {
+  const result = await signed_up_agent(ctx, { email });
+  set_role(ctx.db, result.user.id, "admin");
+  return result;
+}
