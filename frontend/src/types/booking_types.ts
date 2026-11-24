@@ -147,3 +147,34 @@ export interface BookingListItem {
   passenger_count: number;
   legs: { flight_number: string; origin: string; destination: string; departure_at: string }[];
 }
+
+export interface RefundLine {
+  ticket_id: number;
+  ticket_number: string;
+  passenger_name: string;
+  flight_number: string;
+  /** cents */
+  refund: number;
+  rule: "refundable" | "not_refundable" | "full";
+  fare_refund: number;
+  taxes_refund: number;
+  fee_charged: number;
+}
+
+export interface RefundPreview {
+  lines: RefundLine[];
+  total: number;
+}
+
+export interface CancelResult extends RefundPreview {
+  booking_status: string;
+  booking: BookingDetail;
+}
+
+export interface AppNotification {
+  id: number;
+  type: string;
+  body: string;
+  read: boolean;
+  created_at: string;
+}

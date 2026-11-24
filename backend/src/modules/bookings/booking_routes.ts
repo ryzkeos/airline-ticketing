@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { AppContext } from "../../core/app_context.js";
+import { cancel_tickets, check_in, preview_cancel } from "../cancellations/cancellation_service.js";
 import { create_booking_schema, pay_schema, quote_schema } from "./booking_schemas.js";
 import { create_held_booking, get_booking_detail, list_bookings, pay_booking, quote_trip, throw_if_unpaid } from "./booking_service.js";
 
@@ -41,6 +42,31 @@ export function create_booking_router(context: AppContext): Router {
     const owner = user_id(req);
     const booking = get_booking_detail(db, id, owner);
     throw_if_unpaid(pay_booking(db, owner, id, payment), id, booking.pnr);
+    res.json({ data: get_booking_detail(db, id, owner) });
+  });
+
+  const cancel_body = z.object({ ticket_ids: z.array(z.number().int().positive()).max(18).optional() });
+
+  // what a cancel would refund, so the user can decide first
+  router.post("/:id/cancel_preview", (req, res) => {
+    const { id } = id_param.parse(req.params);
+    const { ticket_ids } = cancel_body.parse(req.body ?? {});
+    res.json({ data: preview_cancel(db, user_id(req), id, ticket_ids) });
+  });
+
+  router.post("/:id/cancel", (req, res) => {
+    const { id } = id_param.parse(req.params);
+    const { ticket_ids } = cancel_body.parse(req.body ?? {});
+    const owner = user_id(req);
+    const result = cancel_tickets(db, owner, id, ticket_ids);
+    res.json({ data: { ...result, booking: get_booking_detail(db, id, owner) } });
+  });
+
+  router.post("/:id/check_in", (req, res) => {
+    const { id } = id_param.parse(req.params);
+    const { flight_id } = z.object({ flight_id: z.number().int().positive() }).parse(req.body);
+    const owner = user_id(req);
+    check_in(db, owner, id, flight_id);
     res.json({ data: get_booking_detail(db, id, owner) });
   });
 
