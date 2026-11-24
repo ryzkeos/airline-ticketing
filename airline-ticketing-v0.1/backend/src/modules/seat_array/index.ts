@@ -14,6 +14,7 @@ export {
   block,
   book,
   DEFAULT_HOLD_MINUTES,
+  MAX_SEATS_PER_REQUEST,
   expire_holds,
   hold,
   release,
