@@ -5,6 +5,7 @@ import { AdminLayout } from "./layouts/admin_layout";
 import { MainLayout } from "./layouts/main_layout";
 import { AircraftPage } from "./pages/admin/aircraft_page";
 import { FlightsPage } from "./pages/admin/flights_page";
+import { PricingPage } from "./pages/admin/pricing_page";
 import { AirportsPage } from "./pages/admin/airports_page";
 import { HomePage } from "./pages/home_page";
 import { LoginPage } from "./pages/login_page";
@@ -38,6 +39,7 @@ export function App() {
                         <Route path="airports" element={<AirportsPage />} />
                         <Route path="aircraft" element={<AircraftPage />} />
                         <Route path="flights" element={<FlightsPage />} />
+                        <Route path="pricing" element={<PricingPage />} />
                       </Route>
                     </Route>
                   </Route>

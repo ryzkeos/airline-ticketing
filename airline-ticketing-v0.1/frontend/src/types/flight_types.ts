@@ -101,3 +101,28 @@ export interface FlightFilters {
   status: string;
   page: number;
 }
+
+export type AmountType = "percent" | "fixed";
+
+export interface TaxFee {
+  id: number;
+  name: string;
+  category: "tax" | "fee";
+  type: AmountType;
+  /** whole percent, or cents when the type is fixed */
+  value: number;
+  applies_to: "fare" | "total" | "per_passenger";
+}
+export type TaxFeeInput = Omit<TaxFee, "id">;
+
+export interface PromoCode {
+  id: number;
+  code: string;
+  discount_type: AmountType;
+  value: number;
+  valid_from: string;
+  valid_to: string;
+  max_uses: number;
+  used_count: number;
+}
+export type PromoInput = Omit<PromoCode, "id" | "used_count">;
