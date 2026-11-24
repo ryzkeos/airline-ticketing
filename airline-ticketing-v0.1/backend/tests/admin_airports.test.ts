@@ -74,7 +74,7 @@ describe("airports", () => {
       .run(a, b);
     const res = await agent.delete(`/api/admin/airports/${a}`);
     expect(res.status).toBe(409);
-    expect(res.body.error.message).toContain("1 flight");
+    expect(res.body.error.message).toContain("1 Flight");
     const list = await agent.get("/api/admin/airports");
     expect(list.body.data.find((x: { id: number }) => x.id === a).flight_count).toBe(1);
   });

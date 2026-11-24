@@ -27,23 +27,23 @@ const RELEASE_SQL = `UPDATE seat_state
                       WHERE flight_id = ? AND row = ? AND col = ?`;
 
 function resolve_seats(db: Db, flight_id: number, refs: readonly SeatRef[]): SeatCell[] {
-  if (refs.length === 0) throw validation_error("choose at least one seat");
+  if (refs.length === 0) throw validation_error("Choose at Least One Seat");
   if (refs.length > MAX_SEATS_PER_REQUEST) {
-    throw validation_error(`choose at most ${MAX_SEATS_PER_REQUEST} seats at a time`);
+    throw validation_error(`Choose at Most ${MAX_SEATS_PER_REQUEST} Seats at a Time`);
   }
   const map = peek_seat_map(db, flight_id);
   const seen = new Set<string>();
   const seats: SeatCell[] = [];
   for (const ref of refs) {
     if (!Number.isInteger(ref.row) || !Number.isInteger(ref.col)) {
-      throw validation_error("seat row and column must be whole numbers");
+      throw validation_error("Seat Row and Column Must Be Whole Numbers");
     }
     const key = `${ref.row}:${ref.col}`;
-    if (seen.has(key)) throw validation_error("the same seat was chosen twice");
+    if (seen.has(key)) throw validation_error("The Same Seat Was Chosen Twice");
     seen.add(key);
     const cell = map.grid[ref.row]?.[ref.col];
     if (!cell || cell.kind !== "seat") {
-      throw not_found_error(`row ${ref.row} column ${ref.col} is not a seat on this flight`);
+      throw not_found_error(`Row ${ref.row} Column ${ref.col} Is Not a Seat on This Flight`);
     }
     seats.push(cell);
   }
@@ -159,7 +159,7 @@ export function hold(
     for (const seat of seats) {
       const result = take.run(expires_at, user_id, flight_id, seat.row, seat.col, user_id, now_iso);
       if (result.changes !== 1) {
-        throw seat_unavailable_error(`seat ${seat.label} is not available`, { seat: seat.label });
+        throw seat_unavailable_error(`Seat ${seat.label} Is Not Available`, { seat: seat.label });
       }
     }
   });
@@ -198,16 +198,16 @@ export function release(
     let released = 0;
     for (const seat of seats) {
       const stored = current_seat(db, flight_id, seat);
-      if (!stored) throw not_found_error(`seat ${seat.label} not found`);
+      if (!stored) throw not_found_error(`Seat ${seat.label} Not Found`);
       if (stored.state === "available") continue;
       if (stored.state === "blocked") {
-        throw conflict_error(`seat ${seat.label} is blocked, unblock it instead`);
+        throw conflict_error(`Seat ${seat.label} Is Blocked, Unblock It Instead`);
       }
       if (stored.state === "held" && !options.force && stored.held_by !== options.user_id) {
-        throw forbidden_error(`seat ${seat.label} is held by someone else`);
+        throw forbidden_error(`Seat ${seat.label} Is Held by Someone Else`);
       }
       if (stored.state === "booked" && !options.force) {
-        throw forbidden_error(`seat ${seat.label} is booked and can only be released by staff`);
+        throw forbidden_error(`Seat ${seat.label} Is Booked and Can Only Be Released by Staff`);
       }
       free.run(flight_id, seat.row, seat.col);
       released += 1;
@@ -243,7 +243,7 @@ export function book(
       const result = confirm.run(flight_id, seat.row, seat.col, user_id, now_iso);
       if (result.changes !== 1) {
         throw seat_unavailable_error(
-          `seat ${seat.label} is not held by you or the hold has expired`,
+          `Seat ${seat.label} Is Not Held by You or the Hold Has Expired`,
           { seat: seat.label },
         );
       }
@@ -264,7 +264,7 @@ export function block(db: Db, flight_id: number, refs: readonly SeatRef[]): Seat
   run_change(db, flight_id, () => {
     for (const seat of seats) {
       if (lock.run(flight_id, seat.row, seat.col).changes !== 1) {
-        throw conflict_error(`seat ${seat.label} cannot be blocked because it is not available`, {
+        throw conflict_error(`Seat ${seat.label} Cannot Be Blocked Because It Is Not Available`, {
           seat: seat.label,
         });
       }
@@ -284,7 +284,7 @@ export function unblock(db: Db, flight_id: number, refs: readonly SeatRef[]): Se
   run_change(db, flight_id, () => {
     for (const seat of seats) {
       if (open.run(flight_id, seat.row, seat.col).changes !== 1) {
-        throw conflict_error(`seat ${seat.label} is not blocked`, { seat: seat.label });
+        throw conflict_error(`Seat ${seat.label} Is Not Blocked`, { seat: seat.label });
       }
     }
   });

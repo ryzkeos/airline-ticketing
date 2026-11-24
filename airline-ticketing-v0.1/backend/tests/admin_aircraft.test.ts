@@ -64,7 +64,7 @@ describe("aircraft routes", () => {
       ],
     });
     expect(gap.status).toBe(400);
-    expect(gap.body.error.message).toMatch(/continuous/);
+    expect(gap.body.error.message).toMatch(/continuous/i);
   });
 
   it("rejects bad cabins: reversed rows, repeated class, bad pattern, too many seats in a row", async () => {
@@ -124,7 +124,7 @@ describe("aircraft routes", () => {
       cabins: [{ class: "economy", start_row: 1, end_row: 2, columns_layout: "3-3" }],
     });
     expect(relayout.status).toBe(409);
-    expect(relayout.body.error.message).toMatch(/1 flight/);
+    expect(relayout.body.error.message).toMatch(/1 flight/i);
 
     expect((await agent.delete(`/api/admin/aircraft/${id}`)).status).toBe(409);
   });

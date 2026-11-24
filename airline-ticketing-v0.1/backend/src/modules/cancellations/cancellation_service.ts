@@ -4,6 +4,7 @@ import { conflict_error, not_found_error, validation_error } from "../../core/er
 import { drop_cached_seat_map, get_seat_map, release, type SeatRef } from "../seat_array/index.js";
 import { BOOKABLE_STATUSES } from "../flights/flight_search_routes.js";
 import { refund_for_airline_cancel, refund_for_passenger, taxes_share, type RefundResult } from "./refund.js";
+import { title_case } from "../../shared/utils/text_utils.js";
 
 type Db = AppContext["db"];
 
@@ -60,7 +61,7 @@ function load_booking(db: Db, booking_id: number, user_id: number) {
   const booking = db.prepare("SELECT id, pnr, user_id, taxes, status FROM booking WHERE id = ? AND user_id = ?").get(booking_id, user_id) as
     | { id: number; pnr: string; user_id: number; taxes: number; status: string }
     | undefined;
-  if (!booking) throw not_found_error("booking not found");
+  if (!booking) throw not_found_error("Booking Not Found");
   const tickets = db.prepare(`${TICKET_SQL} ORDER BY t.id`).all(booking_id) as TicketRow[];
   return { booking, tickets, all_fares: tickets.reduce((sum, ticket) => sum + ticket.fare, 0) };
 }
@@ -68,13 +69,13 @@ function load_booking(db: Db, booking_id: number, user_id: number) {
 /** the tickets a request really covers: an adult's infant on the same flight goes with the adult. */
 function pick_tickets(tickets: TicketRow[], ticket_ids: number[] | undefined): TicketRow[] {
   const active = tickets.filter((ticket) => CANCELLABLE.includes(ticket.status));
-  if (active.length === 0) throw conflict_error("this booking has no tickets that can be cancelled");
+  if (active.length === 0) throw conflict_error("This Booking Has No Tickets That Can Be Cancelled");
   if (!ticket_ids || ticket_ids.length === 0) return active;
 
   const chosen = new Set<number>();
   for (const id of ticket_ids) {
     const ticket = active.find((item) => item.id === id);
-    if (!ticket) throw validation_error("some fields are missing or invalid", [{ field: "ticket_ids", message: `ticket ${id} is not part of this booking or cannot be cancelled` }]);
+    if (!ticket) throw validation_error("Some Fields Are Missing or Invalid", [{ field: "ticket_ids", message: `Ticket ${id} Is Not Part of This Booking or Cannot Be Cancelled` }]);
     chosen.add(ticket.id);
     for (const infant of active) {
       if (infant.linked_adult_id === ticket.passenger_id && infant.flight_id === ticket.flight_id) chosen.add(infant.id);
@@ -86,7 +87,7 @@ function pick_tickets(tickets: TicketRow[], ticket_ids: number[] | undefined): T
 function assert_flights_open(chosen: TicketRow[], now: Date) {
   for (const ticket of chosen) {
     if (!BOOKABLE_STATUSES.includes(ticket.flight_status) || ticket.departure_at <= now.toISOString()) {
-      throw conflict_error(`flight ${ticket.flight_number} is closed for changes, so its tickets can no longer be cancelled online`);
+      throw conflict_error(`Flight ${ticket.flight_number} Is Closed for Changes, So Its Tickets Can No Longer Be Cancelled Online`);
     }
   }
 }
@@ -183,20 +184,20 @@ export function check_in(db: Db, user_id: number, booking_id: number, flight_id:
   return db
     .transaction(() => {
       const booking = db.prepare("SELECT id, status FROM booking WHERE id = ? AND user_id = ?").get(booking_id, user_id) as { id: number; status: string } | undefined;
-      if (!booking) throw not_found_error("booking not found");
+      if (!booking) throw not_found_error("Booking Not Found");
       const flight = db.prepare("SELECT id, flight_number, status, checkin_open_at, checkin_close_at FROM flight WHERE id = ? AND deleted_at IS NULL").get(flight_id) as
         | { id: number; flight_number: string; status: string; checkin_open_at: string; checkin_close_at: string }
         | undefined;
       const tickets = db.prepare("SELECT id, status FROM ticket WHERE booking_id = ? AND flight_id = ?").all(booking_id, flight_id) as { id: number; status: string }[];
-      if (!flight || tickets.length === 0) throw not_found_error("no tickets for that flight in this booking");
+      if (!flight || tickets.length === 0) throw not_found_error("No Tickets for That Flight in This Booking");
 
       const iso = now.toISOString();
-      if (!["scheduled", "delayed", "boarding"].includes(flight.status)) throw conflict_error(`check in is closed, flight ${flight.flight_number} is ${flight.status}`);
-      if (iso < flight.checkin_open_at) throw conflict_error(`check in for flight ${flight.flight_number} opens at ${flight.checkin_open_at}`);
-      if (iso > flight.checkin_close_at) throw conflict_error(`check in for flight ${flight.flight_number} closed at ${flight.checkin_close_at}`);
+      if (!["scheduled", "delayed", "boarding"].includes(flight.status)) throw conflict_error(`Check In Is Closed, Flight ${flight.flight_number} Is ${title_case(flight.status)}`);
+      if (iso < flight.checkin_open_at) throw conflict_error(`Check In for Flight ${flight.flight_number} Opens at ${flight.checkin_open_at}`);
+      if (iso > flight.checkin_close_at) throw conflict_error(`Check In for Flight ${flight.flight_number} Closed at ${flight.checkin_close_at}`);
 
       const waiting = tickets.filter((ticket) => ticket.status === "booked");
-      if (waiting.length === 0) throw conflict_error("everyone on this flight is already checked in, or cannot check in");
+      if (waiting.length === 0) throw conflict_error("Everyone on This Flight Is Already Checked In, or Cannot Check In");
       const mark = db.prepare("UPDATE ticket SET status = 'checked_in', checked_in_at = ? WHERE id = ?");
       for (const ticket of waiting) mark.run(iso, ticket.id);
       return { checked_in: waiting.length };

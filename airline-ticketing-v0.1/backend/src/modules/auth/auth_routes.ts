@@ -38,7 +38,7 @@ export function create_auth_router(context: AppContext): Router {
   router.post("/signup", async (req, res) => {
     const input = signup_schema.parse(req.body);
     if (find_user_by_email(db, input.email)) {
-      throw conflict_error("an account with this email already exists");
+      throw conflict_error("An Account With This Email Already Exists");
     }
     const password_hash = await hash_password(input.password);
     // signup can only ever create a normal user. admins come from the seed script or a promotion.
@@ -96,7 +96,7 @@ export function create_auth_router(context: AppContext): Router {
     const user = find_user_by_id(db, user_id);
     if (!user || !(await verify_password(input.current_password, user.password_hash))) {
       throw new AppError(400, "validation_failed", "current password is wrong", [
-        { field: "current_password", message: "is wrong" },
+        { field: "current_password", message: "Is Wrong" },
       ]);
     }
     update_user_password(db, user_id, await hash_password(input.new_password));

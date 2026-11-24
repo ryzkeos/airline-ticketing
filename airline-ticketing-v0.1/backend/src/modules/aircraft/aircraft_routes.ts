@@ -29,7 +29,7 @@ const cabin_schema = z
       .transform((value) => value.trim())
       .pipe(z.string().regex(/^\d{1,2}(-\d{1,2})*$/, "use a form like 3-3 or 2-4-2")),
   })
-  .refine((cabin) => cabin.end_row >= cabin.start_row, { message: "end row must not be before start row", path: ["end_row"] });
+  .refine((cabin) => cabin.end_row >= cabin.start_row, { message: "End Row Must Not Be Before Start Row", path: ["end_row"] });
 
 const cabins_schema = z
   .array(cabin_schema)
@@ -82,7 +82,7 @@ export function parse_exit_rows(text: string): number[] {
 function checked_exit_rows(text: string, rows: number): string {
   const numbers = parse_exit_rows(text);
   const bad = numbers.find((row) => row < 1 || row > rows);
-  if (bad !== undefined) throw validation_error("some fields are missing or invalid", [{ field: "exit_rows", message: `row ${bad} is not in the layout (1 to ${rows})` }]);
+  if (bad !== undefined) throw validation_error("Some Fields Are Missing or Invalid", [{ field: "exit_rows", message: `Row ${bad} Is Not in the Layout (1 To ${rows})` }]);
   return numbers.join(",");
 }
 
@@ -117,7 +117,7 @@ export function create_admin_aircraft_router(context: AppContext): Router {
   router.get("/aircraft/:id", (req, res) => {
     const { id } = id_param.parse(req.params);
     const aircraft = find_aircraft(db, id);
-    if (!aircraft) throw not_found_error("aircraft not found");
+    if (!aircraft) throw not_found_error("Aircraft Not Found");
     const detail = describe(db, aircraft);
     res.json({ data: { ...detail, ...preview_layout(detail.cabins) } });
   });
@@ -131,7 +131,7 @@ export function create_admin_aircraft_router(context: AppContext): Router {
     const id = db
       .transaction(() => {
         if (db.prepare("SELECT 1 FROM aircraft WHERE registration = ?").get(input.registration)) {
-          throw conflict_error(`an aircraft with registration ${input.registration} already exists`);
+          throw conflict_error(`An Aircraft With Registration ${input.registration} Already Exists`);
         }
         const result = db
           .prepare("INSERT INTO aircraft (model, registration, total_seats, rows, columns, exit_rows) VALUES (?, ?, ?, ?, ?, ?)")
@@ -159,15 +159,15 @@ export function create_admin_aircraft_router(context: AppContext): Router {
 
     db.transaction(() => {
       const before = find_aircraft(db, id);
-      if (!before) throw not_found_error("aircraft not found");
+      if (!before) throw not_found_error("Aircraft Not Found");
       const clash = db.prepare("SELECT id FROM aircraft WHERE registration = ? AND id <> ?").get(input.registration, id);
-      if (clash) throw conflict_error(`an aircraft with registration ${input.registration} already exists`);
+      if (clash) throw conflict_error(`An Aircraft With Registration ${input.registration} Already Exists`);
 
       const layout_changed = !same_cabins(load_cabins(db, id), input.cabins);
       const used_by = flight_count(db, id);
       if (layout_changed && used_by > 0) {
         // flights copy the layout into their seat rows, so it cannot change underneath them
-        throw conflict_error(`the cabin layout cannot change because ${used_by} flight(s) use this aircraft`);
+        throw conflict_error(`The Cabin Layout Cannot Change Because ${used_by} Flight(s) Use This Aircraft`);
       }
 
       db.prepare("UPDATE aircraft SET model = ?, registration = ?, total_seats = ?, rows = ?, columns = ?, exit_rows = ? WHERE id = ?").run(
@@ -199,9 +199,9 @@ export function create_admin_aircraft_router(context: AppContext): Router {
     const actor_id = (req.user as { id: number }).id;
     db.transaction(() => {
       const aircraft = find_aircraft(db, id);
-      if (!aircraft) throw not_found_error("aircraft not found");
+      if (!aircraft) throw not_found_error("Aircraft Not Found");
       const used_by = flight_count(db, id);
-      if (used_by > 0) throw conflict_error(`aircraft ${aircraft.registration} is used by ${used_by} flight(s) and cannot be deleted`);
+      if (used_by > 0) throw conflict_error(`Aircraft ${aircraft.registration} Is Used By ${used_by} Flight(s) and Cannot Be Deleted`);
       db.prepare("DELETE FROM aircraft WHERE id = ?").run(id);
       write_audit_log(db, { actor_id, action: "aircraft.delete", target_type: "aircraft", target_id: id, details: { registration: aircraft.registration } });
     }).immediate();

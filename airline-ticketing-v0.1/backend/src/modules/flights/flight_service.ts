@@ -89,7 +89,7 @@ export function flight_usage(db: Db, flight_id: number) {
  */
 export function get_flight_detail(db: Db, id: number) {
   const flight = find_flight(db, id);
-  if (!flight) throw not_found_error("flight not found");
+  if (!flight) throw not_found_error("Flight Not Found");
 
   const airport = db.prepare(`SELECT ${AIRPORT_COLUMNS} FROM airport WHERE id = ?`);
   const aircraft = db.prepare("SELECT id, model, registration, total_seats FROM aircraft WHERE id = ?").get(flight.aircraft_id);

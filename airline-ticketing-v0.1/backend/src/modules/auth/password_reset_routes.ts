@@ -33,7 +33,7 @@ export function create_password_reset_router(context: AppContext): Router {
   const router = Router();
 
   const require_flag: RequestHandler = (_req, _res, next) => {
-    if (!env.FEATURE_PASSWORD_RESET) return next(feature_disabled_error("password reset"));
+    if (!env.FEATURE_PASSWORD_RESET) return next(feature_disabled_error("Password Reset"));
     next();
   };
   router.use(require_flag);

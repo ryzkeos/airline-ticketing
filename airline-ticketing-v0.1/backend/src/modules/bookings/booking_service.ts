@@ -51,7 +51,7 @@ const INFANT_BAGGAGE_KG = 10;
 
 const problem = (field: string, message: string) => ({ field, message });
 function fail_fields(problems: { field: string; message: string }[]): never {
-  throw validation_error("some fields are missing or invalid", problems);
+  throw validation_error("Some Fields Are Missing or Invalid", problems);
 }
 
 function find_seat(map: SeatMap, label: string): { ref: SeatRef; class: SeatClass; row: number; is_window: boolean; is_aisle: boolean; held_by: number | null; state: string; hold_expires_at: string | null } | undefined {
@@ -79,9 +79,9 @@ export function plan_legs(db: Db, legs: readonly LegInput[], seated_count: numbe
     const flight = db
       .prepare("SELECT id, flight_number, origin_airport_id, destination_airport_id, departure_at, arrival_at, status FROM flight WHERE id = ? AND deleted_at IS NULL")
       .get(leg.flight_id) as FlightRow | undefined;
-    if (!flight) throw not_found_error(`flight ${leg.flight_id} not found`);
+    if (!flight) throw not_found_error(`Flight ${leg.flight_id} Not Found`);
     if (!BOOKABLE_STATUSES.includes(flight.status) || flight.departure_at <= now.toISOString()) {
-      throw conflict_error(`flight ${flight.flight_number} is no longer open for booking`);
+      throw conflict_error(`Flight ${flight.flight_number} Is No Longer Open for Booking`);
     }
     const labels = [...new Set(leg.seats)];
     if (labels.length !== seated_count || leg.seats.length !== seated_count) {
@@ -91,9 +91,9 @@ export function plan_legs(db: Db, legs: readonly LegInput[], seated_count: numbe
     const fee_for = make_seat_fee(db, flight.id);
     const seats: SeatInfo[] = labels.map((label) => {
       const seat = find_seat(map, label);
-      if (!seat) throw not_found_error(`seat ${label} not found on flight ${flight.flight_number}`);
+      if (!seat) throw not_found_error(`Seat ${label} Not Found on Flight ${flight.flight_number}`);
       const held_by_me = seat.state === "held" && seat.held_by === user_id && seat.hold_expires_at !== null && seat.hold_expires_at > now.toISOString();
-      if (!held_by_me) throw seat_unavailable_error(`seat ${label} on flight ${flight.flight_number} is not held for you. it may have expired, please pick it again`);
+      if (!held_by_me) throw seat_unavailable_error(`Seat ${label} on Flight ${flight.flight_number} Is Not Held for You. It May Have Expired, Please Pick It Again`);
       return { label, ref: seat.ref, class: seat.class, fee: fee_for({ row: seat.row, class: seat.class, is_window: seat.is_window, is_aisle: seat.is_aisle }) };
     });
     plans.push({ flight, seats });
@@ -224,8 +224,8 @@ export function simulate_payment(payment: PaymentInput, amount: number, now = ne
   const method = `card ending ${last4}`;
   const [month, year] = payment.card_expiry.split("/").map(Number) as [number, number];
   const expired = 2000 + year < now.getUTCFullYear() || (2000 + year === now.getUTCFullYear() && month < now.getUTCMonth() + 1);
-  if (expired) return { ok: false, method, reference, message: "the card has expired" };
-  if (last4 === "0002") return { ok: false, method, reference, message: "the card was declined" };
+  if (expired) return { ok: false, method, reference, message: "The Card Has Expired" };
+  if (last4 === "0002") return { ok: false, method, reference, message: "The Card Was Declined" };
   void amount;
   return { ok: true, method, reference };
 }
@@ -323,8 +323,8 @@ export type PayOutcome = { paid: true } | { paid: false; reason: "declined" | "s
 export function pay_booking(db: Db, user_id: number, booking_id: number, payment: PaymentInput, now = new Date()): PayOutcome {
   cancel_stale_holds(db, user_id, now);
   const booking = db.prepare("SELECT * FROM booking WHERE id = ? AND user_id = ?").get(booking_id, user_id) as BookingRow | undefined;
-  if (!booking) throw not_found_error("booking not found");
-  if (booking.status !== "held") throw conflict_error(booking.status === "cancelled" ? "this booking expired. please search and pick your seats again" : "this booking is already paid");
+  if (!booking) throw not_found_error("Booking Not Found");
+  if (booking.status !== "held") throw conflict_error(booking.status === "cancelled" ? "This Booking Expired. Please Search and Pick Your Seats Again" : "This Booking Is Already Paid");
 
   const legs = (db.prepare("SELECT flight_id, seats FROM booking_leg WHERE booking_id = ? ORDER BY leg_index").all(booking_id) as { flight_id: number; seats: string }[]).map((leg) => ({
     flight_id: leg.flight_id,
@@ -347,11 +347,11 @@ export function pay_booking(db: Db, user_id: number, booking_id: number, payment
           plans = plan_legs(db, legs, people.filter((person) => person.passenger_type !== "infant").length, user_id, booking.trip_type, now);
         } catch (caught) {
           db.prepare("UPDATE booking SET status = 'cancelled' WHERE id = ?").run(booking_id);
-          return { paid: false, reason: "seats", message: caught instanceof Error ? caught.message : "your seats are no longer held" };
+          return { paid: false, reason: "seats", message: caught instanceof Error ? caught.message : "Your Seats Are No Longer Held" };
         }
         if (!result.ok) {
           db.prepare("INSERT INTO payment (booking_id, method, amount, status, reference) VALUES (?, ?, ?, 'failed', ?)").run(booking_id, result.method, booking.total, result.reference);
-          return { paid: false, reason: "declined", message: result.message ?? "the payment failed" };
+          return { paid: false, reason: "declined", message: result.message ?? "The Payment Failed" };
         }
 
         if (booking.promo_code) {
@@ -435,7 +435,7 @@ export function list_bookings(db: Db, user_id: number, now = new Date()) {
 
 export function get_booking_detail(db: Db, booking_id: number, user_id?: number) {
   const booking = db.prepare("SELECT * FROM booking WHERE id = ?").get(booking_id) as BookingRow | undefined;
-  if (!booking || (user_id !== undefined && booking.user_id !== user_id)) throw not_found_error("booking not found");
+  if (!booking || (user_id !== undefined && booking.user_id !== user_id)) throw not_found_error("Booking Not Found");
   const passengers = db.prepare("SELECT * FROM passenger WHERE booking_id = ? ORDER BY id").all(booking_id);
   const tickets = db
     .prepare(

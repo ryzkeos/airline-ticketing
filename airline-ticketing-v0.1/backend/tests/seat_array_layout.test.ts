@@ -78,8 +78,8 @@ describe("build_layout", () => {
         { class: "first", start_row: 1, end_row: 1, columns_layout: "1-2-1" },
         { class: "economy", start_row: 3, end_row: 6, columns_layout: "2-4-2" },
       ]),
-    ).toThrow(/continuous/);
-    expect(() => build_layout(TEST_AIRCRAFT, cabins.slice(0, 3))).toThrow(/cover/);
+    ).toThrow(/continuous/i);
+    expect(() => build_layout(TEST_AIRCRAFT, cabins.slice(0, 3))).toThrow(/cover/i);
     expect(() => build_layout(TEST_AIRCRAFT, [])).toThrow();
   });
 
@@ -88,8 +88,8 @@ describe("build_layout", () => {
       build_layout({ rows: 1, columns: 5, total_seats: 8 }, [
         { class: "economy", start_row: 1, end_row: 1, columns_layout: "2-4-2" },
       ]),
-    ).toThrow(/columns/);
-    expect(() => build_layout({ ...TEST_AIRCRAFT, total_seats: 40 }, cabins)).toThrow(/38 seats/);
+    ).toThrow(/columns/i);
+    expect(() => build_layout({ ...TEST_AIRCRAFT, total_seats: 40 }, cabins)).toThrow(/38 seats/i);
   });
 });
 
