@@ -19,7 +19,7 @@ export async function seed_admin(db: Db, env: Environment): Promise<"created" | 
       last_name: env.SEED_ADMIN_LAST_NAME,
       email,
       phone: "+630000000000",
-      address: "head office",
+      address: "Head Office",
       password_hash,
       role: "admin",
     });
