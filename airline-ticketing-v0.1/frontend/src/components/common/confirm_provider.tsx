@@ -47,10 +47,10 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         footer={
           <>
             <Button variant="secondary" data-autofocus onClick={() => answer(false)}>
-              {pending?.options.cancel_label ?? "cancel"}
+              {pending?.options.cancel_label ?? "Cancel"}
             </Button>
             <Button variant={pending?.options.danger ? "danger" : "primary"} onClick={() => answer(true)}>
-              {pending?.options.confirm_label ?? "confirm"}
+              {pending?.options.confirm_label ?? "Confirm"}
             </Button>
           </>
         }

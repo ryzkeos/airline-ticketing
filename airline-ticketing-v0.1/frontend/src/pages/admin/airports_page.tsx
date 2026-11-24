@@ -14,7 +14,7 @@ import { use_async_data } from "../../shared/hooks/use_async_data";
 import { error_message_from, field_errors_from, required_errors, type FieldErrors } from "../../shared/utils/form_utils";
 import type { AdminAirport, AirportInput } from "../../types/api_types";
 
-const LABELS = { code: "code", name: "name", city: "city", country: "country", timezone: "time zone" };
+const LABELS = { code: "Code", name: "Name", city: "City", country: "Country", timezone: "Time Zone" };
 type FieldName = keyof typeof LABELS;
 
 const EMPTY: Record<FieldName, string> = { code: "", name: "", city: "", country: "", timezone: "" };
@@ -53,7 +53,7 @@ function AirportFormModal({ airport, onClose, onSaved }: AirportFormProps) {
       const input: AirportInput = { ...values };
       if (airport) await admin_service.airports.update(airport.id, input);
       else await admin_service.airports.create(input);
-      toast.show(airport ? "airport saved" : "airport added", "success");
+      toast.show(airport ? "Airport Saved" : "Airport Added", "success");
       onSaved();
     } catch (caught) {
       set_errors(field_errors_from(caught));
@@ -68,26 +68,26 @@ function AirportFormModal({ airport, onClose, onSaved }: AirportFormProps) {
   return (
     <Modal
       open
-      title={airport ? `edit ${airport.code}` : "add airport"}
+      title={airport ? `Edit ${airport.code}` : "Add Airport"}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            cancel
+            Cancel
           </Button>
           <Button type="submit" form="airport_form" loading={saving}>
-            save
+            Save
           </Button>
         </>
       }
     >
       <form id="airport_form" onSubmit={submit} noValidate>
         {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
-        <TextField {...field("code")} data-autofocus maxLength={3} autoCapitalize="characters" hint="3 letters, for example MNL" />
+        <TextField {...field("code")} data-autofocus maxLength={3} autoCapitalize="characters" hint="3 Letters, for Example MNL" />
         <TextField {...field("name")} />
         <TextField {...field("city")} />
         <TextField {...field("country")} />
-        <TextField {...field("timezone")} hint="for example Asia/Manila. times at this airport are shown in this zone." />
+        <TextField {...field("timezone")} hint="For Example Asia/Manila. Times at This Airport Are Shown in This Zone." />
       </form>
     </Modal>
   );
@@ -102,15 +102,15 @@ export function AirportsPage() {
 
   const remove = async (airport: AdminAirport) => {
     const sure = await confirm({
-      title: `delete ${airport.code}?`,
-      message: `${airport.name} will be removed. this cannot be undone.`,
-      confirm_label: "delete",
+      title: `Delete ${airport.code}?`,
+      message: `${airport.name} Will Be Removed. This Cannot Be Undone.`,
+      confirm_label: "Delete",
       danger: true,
     });
     if (!sure) return;
     try {
       await admin_service.airports.remove(airport.id);
-      toast.show(`${airport.code} deleted`, "success");
+      toast.show(`${airport.code} Deleted`, "success");
       reload();
     } catch (caught) {
       toast.show(error_message_from(caught), "error");
@@ -120,30 +120,30 @@ export function AirportsPage() {
   return (
     <div className="stack">
       <div className="page_header">
-        <h1>airports</h1>
+        <h1>Airports</h1>
         <Button onClick={() => set_editing(null)}>
           <Icon name="plane" size={18} />
-          add airport
+          Add Airport
         </Button>
       </div>
 
-      {!data && status === "loading" ? <SkeletonLines lines={5} label="loading airports" /> : null}
-      {!data && status === "error" ? <ErrorState message={error?.message ?? "could not load airports"} on_retry={reload} /> : null}
+      {!data && status === "loading" ? <SkeletonLines lines={5} label="Loading Airports" /> : null}
+      {!data && status === "error" ? <ErrorState message={error?.message ?? "Could Not Load Airports"} on_retry={reload} /> : null}
       {data && data.length === 0 ? (
-        <EmptyState title="no airports yet" description="add the first airport to start building flights." />
+        <EmptyState title="No Airports Yet" description="Add the First Airport to Start Building Flights." />
       ) : null}
       {data && data.length > 0 ? (
-        <TableWrapper label="airports">
+        <TableWrapper label="Airports">
           <table>
             <thead>
               <tr>
-                <th>code</th>
-                <th>name</th>
-                <th>city</th>
-                <th>country</th>
-                <th>time zone</th>
-                <th className="numeric">flights</th>
-                <th>actions</th>
+                <th>Code</th>
+                <th>Name</th>
+                <th>City</th>
+                <th>Country</th>
+                <th>Time Zone</th>
+                <th className="numeric">Flights</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -159,11 +159,11 @@ export function AirportsPage() {
                   <td className="numeric">{airport.flight_count}</td>
                   <td>
                     <div className="table_actions">
-                      <Button variant="secondary" onClick={() => set_editing(airport)} aria-label={`edit ${airport.code}`}>
-                        edit
+                      <Button variant="secondary" onClick={() => set_editing(airport)} aria-label={`Edit ${airport.code}`}>
+                        Edit
                       </Button>
-                      <Button variant="ghost" onClick={() => remove(airport)} aria-label={`delete ${airport.code}`}>
-                        delete
+                      <Button variant="ghost" onClick={() => remove(airport)} aria-label={`Delete ${airport.code}`}>
+                        Delete
                       </Button>
                     </div>
                   </td>

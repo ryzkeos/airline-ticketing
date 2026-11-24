@@ -20,14 +20,14 @@ export function PaymentFields({ value, errors, on_change }: { value: PaymentForm
   );
   return (
     <div className="stack">
-      <p>this is a school project. no real payment is made. use a card like 4242 4242 4242 4242 with any future expiry. a card ending in 0002 is declined, to try the failed path.</p>
-      <SelectField label="payment method" value={value.method} onChange={(event) => on_change({ method: event.target.value as PaymentForm["method"] })} options={[{ value: "card", label: "card" }, { value: "e_wallet", label: "e-wallet (simulated)" }]} />
+      <p>This is a school project. No real payment is made. Use a card like 4242 4242 4242 4242 with any future expiry. A card ending in 0002 is declined, to try the failed path.</p>
+      <SelectField label="Payment Method" value={value.method} onChange={(event) => on_change({ method: event.target.value as PaymentForm["method"] })} options={[{ value: "card", label: "Card" }, { value: "e_wallet", label: "E-Wallet (Simulated)" }]} />
       {value.method === "card" ? (
         <div className="form_grid">
-          {text("card_name", "name on card", { autoComplete: "cc-name" })}
-          {text("card_number", "card number", { inputMode: "numeric", autoComplete: "cc-number" })}
-          {text("card_expiry", "expiry (MM/YY)", { autoComplete: "cc-exp" })}
-          {text("card_cvv", "cvv", { inputMode: "numeric", autoComplete: "cc-csc" })}
+          {text("card_name", "Name on Card", { autoComplete: "cc-name" })}
+          {text("card_number", "Card Number", { inputMode: "numeric", autoComplete: "cc-number" })}
+          {text("card_expiry", "Expiry (MM/YY)", { autoComplete: "cc-exp" })}
+          {text("card_cvv", "CVV", { inputMode: "numeric", autoComplete: "cc-csc" })}
         </div>
       ) : null}
     </div>

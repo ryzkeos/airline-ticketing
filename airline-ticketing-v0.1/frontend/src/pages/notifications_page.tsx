@@ -24,22 +24,22 @@ export function NotificationsPage() {
   return (
     <div className="stack">
       <div className="page_header">
-        <h1>notifications</h1>
+        <h1>Notifications</h1>
         <Button variant="secondary" onClick={read_all} disabled={unread === 0}>
-          mark all as read
+          Mark All as Read
         </Button>
       </div>
-      {!data && status === "loading" ? <SkeletonLines lines={4} label="loading notifications" /> : null}
-      {!data && status === "error" ? <ErrorState message={error?.message ?? "could not load notifications"} on_retry={reload} /> : null}
-      {data && data.length === 0 ? <EmptyState title="no notifications" description="delays, cancellations and booking updates show up here." /> : null}
+      {!data && status === "loading" ? <SkeletonLines lines={4} label="Loading Notifications" /> : null}
+      {!data && status === "error" ? <ErrorState message={error?.message ?? "Could Not Load Notifications"} on_retry={reload} /> : null}
+      {data && data.length === 0 ? <EmptyState title="No Notifications" description="Delays, Cancellations and Booking Updates Show up Here." /> : null}
       {data && data.length > 0 ? (
-        <ul className="stack" aria-label="notifications">
+        <ul className="stack" aria-label="Notifications">
           {data.map((item) => (
             <li key={item.id} className="card">
               <p>
-                {item.read ? null : <span className="status_badge">new</span>} {item.body}
+                {item.read ? null : <span className="status_badge">New</span>} {item.body}
               </p>
-              <small>{format_date_time(item.created_at, "UTC")} (utc)</small>
+              <small>{format_date_time(item.created_at, "UTC")} (UTC)</small>
             </li>
           ))}
         </ul>

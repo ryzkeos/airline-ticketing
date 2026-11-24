@@ -12,12 +12,12 @@ import { SeatMap } from "../../components/seat_map/seat_map";
 import { EXPORT_LINKS, admin_service } from "../../services/admin_service";
 import { use_async_data } from "../../shared/hooks/use_async_data";
 import { error_message_from } from "../../shared/utils/form_utils";
-import { format_date_time, or_dash } from "../../shared/utils/format_utils";
+import { format_date_time, or_dash, title_case } from "../../shared/utils/format_utils";
 import { class_label } from "../../types/seat_types";
 
 const STATUS_OPTIONS = [
-  { value: "", label: "all statuses" },
-  ...["booked", "checked_in", "boarded", "no_show", "cancelled", "refunded"].map((value) => ({ value, label: value.replace("_", " ") })),
+  { value: "", label: "All Statuses" },
+  ...["booked", "checked_in", "boarded", "no_show", "cancelled", "refunded"].map((value) => ({ value, label: title_case(value) })),
 ];
 
 export function FlightTicketsPage() {
@@ -36,7 +36,7 @@ export function FlightTicketsPage() {
     try {
       if (kind === "block") await admin_service.block_seats(flight_id, seats);
       else await admin_service.unblock_seats(flight_id, seats);
-      toast.show(kind === "block" ? "seats blocked" : "seats unblocked", "success");
+      toast.show(kind === "block" ? "Seats Blocked" : "Seats Unblocked", "success");
       set_seat_text("");
       reload();
     } catch (caught) {
@@ -49,43 +49,43 @@ export function FlightTicketsPage() {
   return (
     <div className="stack">
       <div className="page_header">
-        <h1>{data ? `${data.flight.flight_number} tickets` : "flight tickets"}</h1>
+        <h1>{data ? `${data.flight.flight_number} Tickets` : "Flight Tickets"}</h1>
         <div className="row_actions">
-          <Link className="btn btn_secondary" to="/admin/flights">back to flights</Link>
-          <a className="btn btn_secondary" href={EXPORT_LINKS.manifest(flight_id)} download>export csv</a>
+          <Link className="btn btn_secondary" to="/admin/flights">Back to Flights</Link>
+          <a className="btn btn_secondary" href={EXPORT_LINKS.manifest(flight_id)} download>Export CSV</a>
         </div>
       </div>
 
-      {!data && status === "loading" ? <SkeletonLines lines={6} label="loading tickets" /> : null}
-      {!data && status === "error" ? <ErrorState message={error?.message ?? "could not load this flight"} on_retry={reload} /> : null}
+      {!data && status === "loading" ? <SkeletonLines lines={6} label="Loading Tickets" /> : null}
+      {!data && status === "error" ? <ErrorState message={error?.message ?? "Could Not Load This Flight"} on_retry={reload} /> : null}
 
       {data ? (
         <>
           <p className="muted">
-            {data.flight.origin_code} to {data.flight.destination_code}, departs {format_date_time(data.flight.departure_at)},{" "}
+            {data.flight.origin_code} to {data.flight.destination_code}, Departs {format_date_time(data.flight.departure_at)},{" "}
             <span className={`status_badge status_${data.flight.status}`}>{data.flight.status}</span>
           </p>
 
           <div className="filter_row">
-            <SelectField label="ticket status" value={status_filter} onChange={(event) => set_status_filter(event.target.value)} options={STATUS_OPTIONS} />
+            <SelectField label="Ticket Status" value={status_filter} onChange={(event) => set_status_filter(event.target.value)} options={STATUS_OPTIONS} />
           </div>
 
           {data.tickets.length === 0 ? (
-            <EmptyState title="no tickets" description={status_filter ? "no ticket has this status." : "nobody has booked this flight yet."} />
+            <EmptyState title="No Tickets" description={status_filter ? "No Ticket Has This Status." : "Nobody Has Booked This Flight Yet."} />
           ) : (
-            <TableWrapper label="tickets">
+            <TableWrapper label="Tickets">
               <table>
                 <thead>
-                  <tr><th>seat</th><th>passenger</th><th>type</th><th>class</th><th>status</th><th>ticket</th><th>pnr</th><th>meal</th><th>assistance</th></tr>
+                  <tr><th>Seat</th><th>Passenger</th><th>Type</th><th>Class</th><th>Status</th><th>Ticket</th><th>PNR</th><th>Meal</th><th>Assistance</th></tr>
                 </thead>
                 <tbody>
                   {data.tickets.map((ticket) => (
                     <tr key={ticket.id}>
-                      <td><strong>{ticket.seat_label ?? "lap"}</strong></td>
+                      <td><strong>{ticket.seat_label ?? "Lap"}</strong></td>
                       <td>{ticket.first_name} {ticket.last_name}</td>
-                      <td>{ticket.passenger_type}</td>
+                      <td>{title_case(ticket.passenger_type)}</td>
                       <td>{class_label(ticket.class)}</td>
-                      <td><span className="status_badge">{ticket.status.replace("_", " ")}</span></td>
+                      <td><span className="status_badge">{title_case(ticket.status)}</span></td>
                       <td className="truncate" title={ticket.ticket_number}>{ticket.ticket_number}</td>
                       <td>{ticket.pnr}</td>
                       <td>{or_dash(ticket.meal_preference)}</td>
@@ -98,20 +98,20 @@ export function FlightTicketsPage() {
           )}
 
           <section className="card stack" aria-labelledby="blocks_title">
-            <h2 id="blocks_title">block seats</h2>
-            <Banner kind="info">blocked seats cannot be booked. booked seats cannot be blocked. type seat numbers separated by commas.</Banner>
+            <h2 id="blocks_title">Block Seats</h2>
+            <Banner kind="info">Blocked seats cannot be booked. Booked seats cannot be blocked. Type seat numbers separated by commas.</Banner>
             <form className="filter_row" onSubmit={(event) => change_blocks(event, "block")} noValidate>
-              <TextField label="seats" value={seat_text} onChange={(event) => set_seat_text(event.target.value)} hint="for example 12A, 12B" />
+              <TextField label="Seats" value={seat_text} onChange={(event) => set_seat_text(event.target.value)} hint="For Example 12A, 12B" />
               <div className="row_actions">
-                <Button type="submit" loading={busy}>block</Button>
-                <Button type="button" variant="secondary" disabled={busy} onClick={(event) => change_blocks(event, "unblock")}>unblock</Button>
+                <Button type="submit" loading={busy}>Block</Button>
+                <Button type="button" variant="secondary" disabled={busy} onClick={(event) => change_blocks(event, "unblock")}>Unblock</Button>
               </div>
             </form>
           </section>
 
           <section className="stack" aria-labelledby="map_title">
-            <h2 id="map_title">seat map</h2>
-            <SeatMap map={{ ...data.seat_map }} label="seat map with passenger names" />
+            <h2 id="map_title">Seat Map</h2>
+            <SeatMap map={{ ...data.seat_map }} label="Seat Map With Passenger Names" />
           </section>
         </>
       ) : null}

@@ -14,9 +14,9 @@ export function MainLayout() {
   const on_logout = async () => {
     try {
       await logout();
-      toast.show("you are logged out", "info");
+      toast.show("You Are Logged Out", "info");
     } catch {
-      toast.show("could not reach the server, but you are logged out on this device", "error");
+      toast.show("Could Not Reach the Server, but You Are Logged Out on This Device", "error");
     }
     navigate("/");
   };
@@ -24,23 +24,23 @@ export function MainLayout() {
   return (
     <>
       <a href="#main" className="skip_link">
-        skip to content
+        Skip to Content
       </a>
       <header className="app_header">
         <div className="app_header_inner">
           <Link to="/" className="brand_link">
             <Icon name="plane" size={24} />
-            <span>airline-ticketing</span>
+            <span>Airline-Ticketing</span>
           </Link>
-          <nav className="app_nav" aria-label="main">
+          <nav className="app_nav" aria-label="Main">
             <NavLink to="/" end>
-              home
+              Home
             </NavLink>
-            {user ? <NavLink to="/search">search flights</NavLink> : null}
-            {user ? <NavLink to="/bookings">my bookings</NavLink> : null}
-            {user ? <NavLink to="/notifications">notifications</NavLink> : null}
-            {user ? <NavLink to="/profile">profile</NavLink> : null}
-            {user?.role === "admin" ? <NavLink to="/admin">admin</NavLink> : null}
+            {user ? <NavLink to="/search">Search Flights</NavLink> : null}
+            {user ? <NavLink to="/bookings">My Bookings</NavLink> : null}
+            {user ? <NavLink to="/notifications">Notifications</NavLink> : null}
+            {user ? <NavLink to="/profile">Profile</NavLink> : null}
+            {user?.role === "admin" ? <NavLink to="/admin">Admin</NavLink> : null}
           </nav>
           <div className="app_header_actions">
             <ThemeToggle />
@@ -49,18 +49,18 @@ export function MainLayout() {
                 <span className="user_chip" title={user.email}>
                   {full_name(user)}
                 </span>
-                {user.role === "admin" ? <span className="role_badge">admin</span> : null}
+                {user.role === "admin" ? <span className="role_badge">Admin</span> : null}
                 <Button variant="secondary" onClick={on_logout}>
-                  log out
+                  Log Out
                 </Button>
               </>
             ) : (
               <>
                 <Link to="/login" className="btn btn_secondary">
-                  log in
+                  Log In
                 </Link>
                 <Link to="/signup" className="btn btn_primary">
-                  sign up
+                  Sign Up
                 </Link>
               </>
             )}
@@ -70,7 +70,7 @@ export function MainLayout() {
       <main id="main" className="page" tabIndex={-1}>
         <Outlet />
       </main>
-      <footer className="app_footer">airline-ticketing v0.1, a local school project. payments are simulated.</footer>
+      <footer className="app_footer">Airline-Ticketing v0.1, a Local School Project. Payments Are Simulated.</footer>
     </>
   );
 }
