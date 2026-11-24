@@ -1,6 +1,7 @@
 import type { AdminAirport, AirportInput } from "../types/api_types";
 import type { AdminAircraft, AircraftDetail, AircraftInput, Cabin, LayoutPreview } from "../types/seat_types";
 import type { FlightDetail, FlightFilters, FlightInput, FlightListItem, PromoCode, PromoInput, TaxFee, TaxFeeInput } from "../types/flight_types";
+import type { CustomerDetail, CustomerRow, Dashboard, Manifest, TicketHit } from "../types/admin_ops_types";
 import { api, api_page, api_request } from "./api_service";
 
 export const admin_service = {
@@ -44,4 +45,21 @@ export const admin_service = {
     update: (id: number, input: AirportInput) => api_request<AdminAirport>("PUT", `/admin/airports/${id}`, input),
     remove: (id: number) => api_request<{ deleted: boolean }>("DELETE", `/admin/airports/${id}`),
   },
+  dashboard: () => api.get<Dashboard>("/admin/dashboard"),
+  manifest: (flight_id: number, status = "") =>
+    api.get<Manifest>(`/admin/flights/${flight_id}/manifest${status ? `?status=${encodeURIComponent(status)}` : ""}`),
+  block_seats: (flight_id: number, seats: string[]) => api.post<{ blocked: string[] }>(`/admin/flights/${flight_id}/seats/block`, { seats }),
+  unblock_seats: (flight_id: number, seats: string[]) => api.post<{ unblocked: string[] }>(`/admin/flights/${flight_id}/seats/unblock`, { seats }),
+  find_tickets: (q: string) => api.get<TicketHit[]>(`/admin/tickets?q=${encodeURIComponent(q)}`),
+  customers: {
+    list: (q: string, page: number) => api_page<CustomerRow>(`/admin/customers?page=${page}&page_size=15${q ? `&q=${encodeURIComponent(q)}` : ""}`),
+    get: (id: number) => api.get<CustomerDetail>(`/admin/customers/${id}`),
+  },
+};
+
+/** csv downloads are plain links: the browser sends the session cookie and saves the file. */
+export const EXPORT_LINKS = {
+  bookings: "/api/admin/export/bookings.csv",
+  customers: "/api/admin/export/customers.csv",
+  manifest: (flight_id: number) => `/api/admin/flights/${flight_id}/manifest.csv`,
 };
