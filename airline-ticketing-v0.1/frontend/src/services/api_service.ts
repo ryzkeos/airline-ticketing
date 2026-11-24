@@ -32,7 +32,7 @@ function read_field_errors(details: unknown): FieldError[] {
   );
 }
 
-export async function api_request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function send(method: string, path: string, body?: unknown): Promise<{ data?: unknown; meta?: unknown }> {
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
@@ -65,7 +65,23 @@ export async function api_request<T>(method: string, path: string, body?: unknow
         : record.error.message;
     throw new ApiError(response.status, code, message, read_field_errors(record.error?.details));
   }
-  return record.data as T;
+  return record;
+}
+
+export async function api_request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  return (await send(method, path, body)).data as T;
+}
+
+export interface PageMeta {
+  page: number;
+  page_size: number;
+  total: number;
+}
+
+/** for list endpoints, which answer with { data, meta }. */
+export async function api_page<T>(path: string): Promise<{ data: T[]; meta: PageMeta }> {
+  const record = await send("GET", path);
+  return { data: record.data as T[], meta: record.meta as PageMeta };
 }
 
 export const api = {

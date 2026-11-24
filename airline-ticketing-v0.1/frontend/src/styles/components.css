@@ -387,3 +387,20 @@
 .repeat_row_header { display: flex; align-items: center; justify-content: space-between; gap: var(--space_2); }
 .repeat_row_header h3 { margin: 0; }
 .preview_box { margin-top: var(--space_4); display: grid; gap: var(--space_3); }
+
+/* flights */
+.status_badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--color_border);
+  border-radius: var(--radius_pill, 999px);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.status_delayed { border-color: var(--color_warning); color: var(--color_warning); }
+.status_cancelled { border-color: var(--color_danger); color: var(--color_danger); }
+.status_arrived, .status_scheduled { border-color: var(--color_success); color: var(--color_success); }
+.check_row { display: flex; align-items: center; gap: var(--space_2); min-height: 2.75rem; }
+.pager { display: flex; align-items: center; justify-content: center; gap: var(--space_3); }
+fieldset.repeat_row { margin: 0 0 var(--space_3); min-width: 0; }
+.modal_footer { display: flex; justify-content: flex-end; gap: var(--space_2); margin-top: var(--space_4); }

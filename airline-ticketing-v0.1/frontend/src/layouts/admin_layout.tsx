@@ -4,6 +4,7 @@ import { NavLink, Outlet } from "react-router-dom";
 export const ADMIN_NAV = [
   { to: "/admin/airports", label: "airports" },
   { to: "/admin/aircraft", label: "aircraft" },
+  { to: "/admin/flights", label: "flights" },
 ];
 
 export function AdminLayout() {
