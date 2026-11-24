@@ -36,6 +36,7 @@ export function MainLayout() {
             <NavLink to="/" end>
               home
             </NavLink>
+            {user ? <NavLink to="/search">search flights</NavLink> : null}
             {user ? <NavLink to="/profile">profile</NavLink> : null}
             {user?.role === "admin" ? <NavLink to="/admin">admin</NavLink> : null}
           </nav>

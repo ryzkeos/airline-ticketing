@@ -40,3 +40,15 @@ export function format_date(iso: string | null | undefined, time_zone?: string):
 export function full_name(person: { first_name: string; last_name: string }): string {
   return `${person.first_name} ${person.last_name}`.trim();
 }
+
+/** 95 becomes "1h 35m". */
+export function format_duration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return hours > 0 ? `${hours}h ${rest}m` : `${rest}m`;
+}
+
+/** the clock time only, in a time zone. */
+export function format_time(iso: string, time_zone?: string): string {
+  return new Intl.DateTimeFormat("en-GB", { timeStyle: "short", timeZone: time_zone }).format(new Date(iso));
+}

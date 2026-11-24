@@ -404,3 +404,14 @@
 .pager { display: flex; align-items: center; justify-content: center; gap: var(--space_3); }
 fieldset.repeat_row { margin: 0 0 var(--space_3); min-width: 0; }
 .modal_footer { display: flex; justify-content: flex-end; gap: var(--space_2); margin-top: var(--space_4); }
+
+/* search and seat selection */
+.flight_card { display: grid; gap: var(--space_2); }
+.flight_card_times { display: flex; align-items: center; gap: var(--space_3); font-size: 1.125rem; }
+.flight_card_line { flex: 1; display: flex; justify-content: center; border-top: 1px dashed var(--color_border); position: relative; top: 0; color: var(--color_text_muted); }
+.flight_card_meta { margin: 0; color: var(--color_text_muted); display: flex; flex-wrap: wrap; gap: var(--space_2); align-items: center; }
+.flight_card_offers { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space_2) var(--space_4); }
+.flight_card_hint { color: var(--color_text_muted); }
+.flight_card_action { display: flex; justify-content: space-between; align-items: center; gap: var(--space_3); flex-wrap: wrap; }
+.hold_timer { font-weight: 600; margin: 0; }
+.seat_classes { margin: 0; padding-left: var(--space_4); }

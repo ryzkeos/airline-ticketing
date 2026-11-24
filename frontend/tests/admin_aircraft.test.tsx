@@ -7,7 +7,7 @@ import { ANA, fail, mock_api, ok } from "./helpers/mock_api";
 const ADMIN = { ...ANA, role: "admin", first_name: "Boss" };
 const counts = { total: 0, available: 0, held: 0, booked: 0, blocked: 0 };
 const cabins = [{ class: "economy", start_row: 1, end_row: 2, columns_layout: "3-3" }];
-const A320 = { id: 1, model: "Airbus A320", registration: "RP-C1234", total_seats: 12, rows: 2, columns: 7, cabins, flight_count: 1 };
+const A320 = { id: 1, model: "Airbus A320", registration: "RP-C1234", total_seats: 12, rows: 2, columns: 7, cabins, exit_rows: [], flight_count: 1 };
 
 const seat_map = {
   flight_id: 0,
