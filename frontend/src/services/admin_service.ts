@@ -1,6 +1,6 @@
 import type { AdminAirport, AirportInput } from "../types/api_types";
 import type { AdminAircraft, AircraftDetail, AircraftInput, Cabin, LayoutPreview } from "../types/seat_types";
-import type { FlightDetail, FlightFilters, FlightInput, FlightListItem } from "../types/flight_types";
+import type { FlightDetail, FlightFilters, FlightInput, FlightListItem, PromoCode, PromoInput, TaxFee, TaxFeeInput } from "../types/flight_types";
 import { api, api_page, api_request } from "./api_service";
 
 export const admin_service = {
@@ -23,6 +23,18 @@ export const admin_service = {
     create: (input: FlightInput) => api.post<FlightDetail>("/admin/flights", input),
     update: (id: number, input: FlightInput) => api_request<FlightDetail>("PUT", `/admin/flights/${id}`, input),
     remove: (id: number) => api_request<{ deleted: boolean }>("DELETE", `/admin/flights/${id}`),
+  },
+  tax_fees: {
+    list: () => api.get<TaxFee[]>("/admin/tax_fees"),
+    create: (input: TaxFeeInput) => api.post<TaxFee>("/admin/tax_fees", input),
+    update: (id: number, input: TaxFeeInput) => api_request<TaxFee>("PUT", `/admin/tax_fees/${id}`, input),
+    remove: (id: number) => api_request<{ deleted: boolean }>("DELETE", `/admin/tax_fees/${id}`),
+  },
+  promo_codes: {
+    list: () => api.get<PromoCode[]>("/admin/promo_codes"),
+    create: (input: PromoInput) => api.post<PromoCode>("/admin/promo_codes", input),
+    update: (id: number, input: PromoInput) => api_request<PromoCode>("PUT", `/admin/promo_codes/${id}`, input),
+    remove: (id: number) => api_request<{ deleted: boolean }>("DELETE", `/admin/promo_codes/${id}`),
   },
   airports: {
     list: () => api.get<AdminAirport[]>("/admin/airports"),

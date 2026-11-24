@@ -5,6 +5,7 @@ export const ADMIN_NAV = [
   { to: "/admin/airports", label: "airports" },
   { to: "/admin/aircraft", label: "aircraft" },
   { to: "/admin/flights", label: "flights" },
+  { to: "/admin/pricing", label: "taxes and promos" },
 ];
 
 export function AdminLayout() {
