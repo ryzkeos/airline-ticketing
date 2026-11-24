@@ -46,31 +46,31 @@ describe("flights page", () => {
   it("lists flights with a status that has words, not only color", async () => {
     mock_api({ ...base, "GET /admin/flights?page=1&page_size=15": () => page([ROW]) });
     render(<App />);
-    const table = await screen.findByRole("region", { name: "flights" });
+    const table = await screen.findByRole("region", { name: "Flights" });
     expect(within(table).getByText("PR101")).toBeInTheDocument();
-    expect(within(table).getByText("delayed 25 min")).toBeInTheDocument();
+    expect(within(table).getByText("Delayed 25 Min")).toBeInTheDocument();
     expect(within(table).getByText("3 / 12")).toBeInTheDocument();
   });
 
   it("shows an empty state and an error state", async () => {
     mock_api({ ...base, "GET /admin/flights?page=1&page_size=15": () => page([]) });
     const { unmount } = render(<App />);
-    expect(await screen.findByRole("heading", { name: "no flights found" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "No Flights Found" })).toBeInTheDocument();
     unmount();
     mock_api({ ...base, "GET /admin/flights?page=1&page_size=15": () => fail(500, "internal_error", "x") });
     render(<App />);
-    expect(await screen.findByRole("button", { name: "try again" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Try Again" })).toBeInTheDocument();
   });
 
   it("fills the edit form from the flight, with prices in pesos", async () => {
     mock_api({ ...base, "GET /admin/flights?page=1&page_size=15": () => page([ROW]), "GET /admin/flights/7": () => ok(detail()) });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "edit PR101" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Edit PR101" }));
     const dialog = await screen.findByRole("dialog");
-    expect(await within(dialog).findByLabelText("flight number")).toHaveValue("PR101");
-    expect(within(dialog).getByLabelText("base price (PHP)")).toHaveValue("4500.00");
-    expect(within(dialog).getByLabelText("departure")).toHaveValue("2099-03-01T09:00");
-    expect(within(dialog).getByLabelText("window fee (PHP)")).toHaveValue("250.00");
+    expect(await within(dialog).findByLabelText("Flight Number")).toHaveValue("PR101");
+    expect(within(dialog).getByLabelText("Base Price (PHP)")).toHaveValue("4500.00");
+    expect(within(dialog).getByLabelText("Departure")).toHaveValue("2099-03-01T09:00");
+    expect(within(dialog).getByLabelText("Window Fee (PHP)")).toHaveValue("250.00");
   });
 
   it("sends prices as cents when saving", async () => {
@@ -81,12 +81,12 @@ describe("flights page", () => {
       "PUT /admin/flights/7": () => ok(detail()),
     });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "edit PR101" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Edit PR101" }));
     const dialog = await screen.findByRole("dialog");
-    const price = await within(dialog).findByLabelText("base price (PHP)");
+    const price = await within(dialog).findByLabelText("Base Price (PHP)");
     await userEvent.clear(price);
     await userEvent.type(price, "4750.50");
-    await userEvent.click(within(dialog).getByRole("button", { name: "save" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
     await vi.waitFor(() => expect(calls.some((call) => call.method === "PUT")).toBe(true));
     const body = calls.find((call) => call.method === "PUT")!.body as { pricing: { base_price: number }[]; seat_extras: unknown[] };
     expect(body.pricing[0]!.base_price).toBe(475050);
@@ -96,13 +96,13 @@ describe("flights page", () => {
   it("blocks a bad price before calling the server and keeps the input", async () => {
     const { calls } = mock_api({ ...base, "GET /admin/flights?page=1&page_size=15": () => page([ROW]), "GET /admin/flights/7": () => ok(detail()) });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "edit PR101" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Edit PR101" }));
     const dialog = await screen.findByRole("dialog");
-    const price = await within(dialog).findByLabelText("base price (PHP)");
+    const price = await within(dialog).findByLabelText("Base Price (PHP)");
     await userEvent.clear(price);
     await userEvent.type(price, "abc");
-    await userEvent.click(within(dialog).getByRole("button", { name: "save" }));
-    expect(await within(dialog).findByText("enter a price like 4500.00")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(await within(dialog).findByText("Enter a Price Like 4500.00")).toBeInTheDocument();
     expect(price).toHaveValue("abc");
     expect(calls.some((call) => call.method === "PUT")).toBe(false);
   });
@@ -110,10 +110,10 @@ describe("flights page", () => {
   it("shows server problems and locks a departed flight", async () => {
     mock_api({ ...base, "GET /admin/flights?page=1&page_size=15": () => page([ROW]), "GET /admin/flights/7": () => ok(detail({ status: "departed" })) });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "edit PR101" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Edit PR101" }));
     const dialog = await screen.findByRole("dialog");
-    expect(await within(dialog).findByText(/departed flight cannot be edited/)).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: "save" })).toBeDisabled();
+    expect(await within(dialog).findByText(/departed flight cannot be edited/i)).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Save" })).toBeDisabled();
   });
 });
 
@@ -123,14 +123,14 @@ describe("flight status", () => {
   it("asks for minutes and a reason before a delay, then sends them", async () => {
     const { calls } = mock_api({ ...list, "PUT /admin/flights/7/status": () => ok(detail()) });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "change status of PR101" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Change Status of PR101" }));
     const dialog = await screen.findByRole("dialog");
-    await userEvent.click(within(dialog).getByRole("button", { name: "change status" }));
-    expect(await within(dialog).findByText("enter whole minutes, 1 to 1440")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Change Status" }));
+    expect(await within(dialog).findByText("Enter Whole Minutes, 1 to 1440")).toBeInTheDocument();
     expect(calls.some((call) => call.method === "PUT")).toBe(false);
-    await userEvent.type(within(dialog).getByLabelText("delay (minutes)"), "45");
-    await userEvent.type(within(dialog).getByLabelText("reason"), "weather");
-    await userEvent.click(within(dialog).getByRole("button", { name: "change status" }));
+    await userEvent.type(within(dialog).getByLabelText("Delay (Minutes)"), "45");
+    await userEvent.type(within(dialog).getByLabelText("Reason"), "weather");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Change Status" }));
     await vi.waitFor(() => expect(calls.some((call) => call.method === "PUT")).toBe(true));
     expect(calls.find((call) => call.method === "PUT")!.body).toEqual({ status: "delayed", delay_minutes: 45, reason: "weather" });
   });
@@ -138,16 +138,16 @@ describe("flight status", () => {
   it("warns that cancelling refunds everyone", async () => {
     mock_api(list);
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "change status of PR101" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Change Status of PR101" }));
     const dialog = await screen.findByRole("dialog");
-    await userEvent.selectOptions(within(dialog).getByLabelText("new status"), "cancelled");
-    expect(within(dialog).getByText(/refunds every ticket/)).toBeInTheDocument();
+    await userEvent.selectOptions(within(dialog).getByLabelText("New Status"), "Cancelled");
+    expect(within(dialog).getByText(/refunds every ticket/i)).toBeInTheDocument();
   });
 
   it("has no options for a final status", async () => {
     mock_api({ ...base, "GET /admin/flights?page=1&page_size=15": () => page([{ ...ROW, status: "arrived", delay_minutes: 0 }]) });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "change status of PR101" }));
-    expect(await screen.findByText(/cannot change status any more/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Change Status of PR101" }));
+    expect(await screen.findByText(/cannot change status any more/i)).toBeInTheDocument();
   });
 });

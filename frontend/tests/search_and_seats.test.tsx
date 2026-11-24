@@ -44,30 +44,30 @@ describe("search page", () => {
     window.history.pushState({}, "", "/search?origin=MNL&destination=CEB&date=2099-03-01");
     mock_api({ ...base, [SEARCH_PATH]: () => ok([FLIGHT]) });
     render(<App />);
-    const card = await screen.findByRole("article", { name: "flight PR101" });
+    const card = await screen.findByRole("article", { name: "Flight PR101" });
     expect(within(card).getByText("09:00")).toBeInTheDocument();
-    expect(within(card).getByText(/1h 30m/)).toBeInTheDocument();
-    expect(within(card).getByText(/only 3 left/)).toBeInTheDocument();
-    expect(within(card).getByText(/not refundable/)).toBeInTheDocument();
+    expect(within(card).getByText(/1h 30m/i)).toBeInTheDocument();
+    expect(within(card).getByText(/only 3 left/i)).toBeInTheDocument();
+    expect(within(card).getByText(/not refundable/i)).toBeInTheDocument();
   });
 
   it("shows empty and error states", async () => {
     window.history.pushState({}, "", "/search?origin=MNL&destination=CEB&date=2099-03-01");
     mock_api({ ...base, [SEARCH_PATH]: () => ok([]) });
     const { unmount } = render(<App />);
-    expect(await screen.findByRole("heading", { name: "no flights found" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "No Flights Found" })).toBeInTheDocument();
     unmount();
     mock_api({ ...base, [SEARCH_PATH]: () => fail(500, "internal_error", "x") });
     render(<App />);
-    expect(await screen.findByRole("button", { name: "try again" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Try Again" })).toBeInTheDocument();
   });
 
   it("checks the form before searching", async () => {
     window.history.pushState({}, "", "/search");
     const { calls } = mock_api(base);
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "search" }));
-    expect(await screen.findByText(/choose where you fly from and to/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Search" }));
+    expect(await screen.findByText(/choose where you fly from and to/i)).toBeInTheDocument();
     expect(calls.some((call) => call.path.startsWith("/flights/search"))).toBe(false);
   });
 
@@ -75,13 +75,13 @@ describe("search page", () => {
     window.history.pushState({}, "", "/search");
     mock_api(base);
     render(<App />);
-    const form = await screen.findByRole("form", { name: "flight search" });
-    await userEvent.selectOptions(await within(form).findByLabelText("from"), "MNL");
+    const form = await screen.findByRole("form", { name: "Flight Search" });
+    await userEvent.selectOptions(await within(form).findByLabelText("From"), "MNL");
     await userEvent.selectOptions(within(form).getByLabelText("to"), "CEB");
-    await userEvent.type(within(form).getByLabelText("departure date"), "2099-03-01");
-    await userEvent.selectOptions(within(form).getByLabelText("infants (under 2)"), "2");
-    await userEvent.click(within(form).getByRole("button", { name: "search" }));
-    expect(await screen.findByText(/infants cannot be more than adults/)).toBeInTheDocument();
+    await userEvent.type(within(form).getByLabelText("Departure Date"), "2099-03-01");
+    await userEvent.selectOptions(within(form).getByLabelText("Infants (Under 2)"), "2");
+    await userEvent.click(within(form).getByRole("button", { name: "Search" }));
+    expect(await screen.findByText(/infants cannot be more than adults/i)).toBeInTheDocument();
   });
 });
 
@@ -90,7 +90,7 @@ describe("seat selection", () => {
     window.history.pushState({}, "", "/flights/5/seats?leg=0");
     mock_api({ ...base, "GET /flights/5": () => ok(public_flight), "GET /flights/5/seats": () => ok(seats_view()) });
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "start with a search" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Start With a Search" })).toBeInTheDocument();
   });
 
   it("holds a seat after choosing a flight, and enables continue when every seat is picked", async () => {
@@ -103,17 +103,17 @@ describe("seat selection", () => {
       "POST /flights/5/seats/hold": (body) => ok({ held: (body!.seats as string[]).map((label) => ({ label, class: "economy", fee: 20000, hold_expires_at: new Date(Date.now() + 600_000).toISOString() })) }),
     });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "choose flight PR101" }));
-    expect(await screen.findByRole("heading", { name: "choose your seats" })).toBeInTheDocument();
-    const next = await screen.findByRole("button", { name: /continue to passenger details/ });
+    await userEvent.click(await screen.findByRole("button", { name: "Choose Flight PR101" }));
+    expect(await screen.findByRole("heading", { name: "Choose Your Seats" })).toBeInTheDocument();
+    const next = await screen.findByRole("button", { name: /continue to passenger details/i });
     expect(next).toBeDisabled();
 
-    await userEvent.click(await screen.findByRole("button", { name: /seat 1A/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /seat 1A/i }));
     await vi.waitFor(() => expect(calls.some((call) => call.path === "/flights/5/seats/hold")).toBe(true));
     expect(calls.find((call) => call.path === "/flights/5/seats/hold")!.body).toEqual({ seats: ["1A"] });
-    expect(await screen.findByRole("timer")).toHaveTextContent(/seats held for \d+:\d\d/);
-    const mine = within(screen.getByRole("region", { name: "your seats" }));
-    expect(await mine.findByText(/seat 1A, economy/)).toHaveTextContent(/3,200\.00/);
+    expect(await screen.findByRole("timer")).toHaveTextContent(/seats held for \d+:\d\d/i);
+    const mine = within(screen.getByRole("region", { name: "Your Seats" }));
+    expect(await mine.findByText(/seat 1A, economy/i)).toHaveTextContent(/3,200\.00/i);
     await vi.waitFor(() => expect(next).toBeEnabled());
   });
 
@@ -127,9 +127,9 @@ describe("seat selection", () => {
       "POST /flights/5/seats/hold": () => fail(409, "seat_unavailable", "seat 1A is not available"),
     });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "choose flight PR101" }));
-    await userEvent.click(await screen.findByRole("button", { name: /seat 1A/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Choose Flight PR101" }));
+    await userEvent.click(await screen.findByRole("button", { name: /seat 1A/i }));
     expect(await screen.findByText("seat 1A is not available")).toBeInTheDocument();
-    expect(screen.getByText("no seats picked yet.")).toBeInTheDocument();
+    expect(screen.getByText("No Seats Picked Yet.")).toBeInTheDocument();
   });
 });

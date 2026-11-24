@@ -39,21 +39,21 @@ describe("check in", () => {
       "POST /bookings/9/check_in": () => ok(booking([ticket({ status: "checked_in", checked_in_at: hours(0) })])),
     });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "check in for PR101" }));
-    expect(await screen.findByText("boarding pass ready")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "check in for PR101" })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Check in for PR101" }));
+    expect(await screen.findByText("Boarding Pass Ready")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Check in for PR101" })).not.toBeInTheDocument();
   });
 
   it("is disabled before the window opens", async () => {
     mock_api({ ...auth, "GET /bookings/9": () => ok(booking([ticket({ checkin_open_at: hours(5) })])) });
     render(<App />);
-    expect(await screen.findByRole("button", { name: "check in for PR101" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Check in for PR101" })).toBeDisabled();
   });
 
   it("shows delays and cancellations on the ticket", async () => {
     mock_api({ ...auth, "GET /bookings/9": () => ok(booking([ticket({ flight_status: "delayed", delay_minutes: 45 })])) });
     render(<App />);
-    expect(await screen.findByText("flight delayed by 45 minutes")).toBeInTheDocument();
+    expect(await screen.findByText("Flight Delayed by 45 Minutes")).toBeInTheDocument();
   });
 });
 
@@ -68,14 +68,14 @@ describe("cancel", () => {
       "POST /bookings/9/cancel": () => ok({ total: 110000, lines: [], booking_status: "refunded", booking: after }),
     });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "cancel tickets" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel Tickets" }));
     const dialog = await screen.findByRole("dialog");
-    const preview = await within(dialog).findByRole("region", { name: "refund preview" });
-    expect(within(preview).getAllByText(/1,100\.00/).length).toBeGreaterThan(0);
+    const preview = await within(dialog).findByRole("region", { name: "Refund Preview" });
+    expect(within(preview).getAllByText(/1,100\.00/i).length).toBeGreaterThan(0);
     expect(calls.some((call) => call.path === "/bookings/9/cancel")).toBe(false);
 
-    await userEvent.click(within(dialog).getByRole("button", { name: "confirm cancellation" }));
-    expect(await screen.findByText("this booking is refunded.")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Confirm Cancellation" }));
+    expect(await screen.findByText("This Booking Is Refunded.")).toBeInTheDocument();
     expect(calls.find((call) => call.path === "/bookings/9/cancel")!.body).toEqual({ ticket_ids: [1] });
   });
 
@@ -86,9 +86,9 @@ describe("cancel", () => {
       "POST /bookings/9/cancel_preview": () => fail(409, "conflict", "flight PR101 is closed for changes, so its tickets can no longer be cancelled online"),
     });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "cancel tickets" }));
-    expect(await screen.findByText(/closed for changes/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "confirm cancellation" })).toBeDisabled();
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel Tickets" }));
+    expect(await screen.findByText(/closed for changes/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Confirm Cancellation" })).toBeDisabled();
   });
 });
 
@@ -101,8 +101,8 @@ describe("notifications", () => {
       "POST /notifications/read_all": () => ok({ updated: 1 }),
     });
     render(<App />);
-    expect(await screen.findByText(/delayed by 45 minutes/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "mark all as read" }));
+    expect(await screen.findByText(/delayed by 45 minutes/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Mark All as Read" }));
     await vi.waitFor(() => expect(calls.some((call) => call.path === "/notifications/read_all")).toBe(true));
   });
 
@@ -110,6 +110,6 @@ describe("notifications", () => {
     window.history.pushState({}, "", "/notifications");
     mock_api({ ...auth, "GET /notifications": () => ok([]) });
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "no notifications" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "No Notifications" })).toBeInTheDocument();
   });
 });
