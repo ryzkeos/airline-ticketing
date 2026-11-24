@@ -13,6 +13,6 @@ start_hold_sweeper(db, env.HOLD_SWEEP_SECONDS * 1000);
 
 const app = create_app({ db, env });
 
-app.listen(env.PORT, () => {
-  console.log(`airline-ticketing backend listening on http://localhost:${env.PORT}`);
+app.listen(env.PORT, env.HOST, () => {
+  console.log(`airline-ticketing backend listening on http://${env.HOST}:${env.PORT}`);
 });

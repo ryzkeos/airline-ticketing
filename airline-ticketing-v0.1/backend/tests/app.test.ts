@@ -37,3 +37,16 @@ describe("app skeleton", () => {
     expect(res.body.error.code).toBe("validation_failed");
   });
 });
+
+describe("origin rule", () => {
+  it("allows the configured origin and the same host the request was sent to", async () => {
+    const configured = await request(app).post("/api/health").set("Origin", "http://localhost:6002").send({});
+    expect(configured.status).not.toBe(403);
+    const same_host = await request(app).post("/api/health").set("Host", "10.0.0.5:6002").set("Origin", "http://10.0.0.5:6002").send({});
+    expect(same_host.status).not.toBe(403);
+    const other_host = await request(app).post("/api/health").set("Host", "10.0.0.5:6002").set("Origin", "http://10.0.0.9:6002").send({});
+    expect(other_host.status).toBe(403);
+    const not_a_url = await request(app).post("/api/health").set("Origin", "nonsense").send({});
+    expect(not_a_url.status).toBe(403);
+  });
+});
