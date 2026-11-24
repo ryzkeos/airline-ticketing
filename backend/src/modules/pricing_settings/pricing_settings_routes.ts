@@ -13,8 +13,8 @@ const date_only = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use the form 2027-03-
 
 /** percent values are whole numbers from 0 to 100. fixed values are whole cents. */
 function check_value(value: { type: string; value: number }, ctx: z.RefinementCtx, minimum: number) {
-  if (value.value < minimum) ctx.addIssue({ code: "custom", path: ["value"], message: `must be at least ${minimum}` });
-  if (value.type === "percent" && value.value > 100) ctx.addIssue({ code: "custom", path: ["value"], message: "a percent cannot be more than 100" });
+  if (value.value < minimum) ctx.addIssue({ code: "custom", path: ["value"], message: `Must Be at Least ${minimum}` });
+  if (value.type === "percent" && value.value > 100) ctx.addIssue({ code: "custom", path: ["value"], message: "A Percent Cannot Be More Than 100" });
 }
 
 export const tax_fee_schema = z
@@ -41,7 +41,7 @@ export const promo_schema = z
   })
   .superRefine((input, ctx) => {
     check_value({ type: input.discount_type, value: input.value }, ctx, 1);
-    if (input.valid_to < input.valid_from) ctx.addIssue({ code: "custom", path: ["valid_to"], message: "must not be before the start date" });
+    if (input.valid_to < input.valid_from) ctx.addIssue({ code: "custom", path: ["valid_to"], message: "Must Not Be Before the Start Date" });
   });
 
 /** a promo covers whole days, utc. */
@@ -79,7 +79,7 @@ export function create_admin_pricing_settings_router(context: AppContext): Route
     const input = tax_fee_schema.parse(req.body);
     const id = db
       .transaction(() => {
-        if (db.prepare("SELECT 1 FROM tax_fee_config WHERE name = ?").get(input.name)) throw conflict_error(`${input.name} already exists`);
+        if (db.prepare("SELECT 1 FROM tax_fee_config WHERE name = ?").get(input.name)) throw conflict_error(`${input.name} Already Exists`);
         const result = db
           .prepare("INSERT INTO tax_fee_config (name, category, type, value, applies_to) VALUES (?, ?, ?, ?, ?)")
           .run(input.name, input.category, input.type, input.value, input.applies_to);
@@ -96,8 +96,8 @@ export function create_admin_pricing_settings_router(context: AppContext): Route
     const input = tax_fee_schema.parse(req.body);
     db.transaction(() => {
       const before = find_tax(db, id);
-      if (!before) throw not_found_error("tax or fee not found");
-      if (db.prepare("SELECT 1 FROM tax_fee_config WHERE name = ? AND id <> ?").get(input.name, id)) throw conflict_error(`${input.name} already exists`);
+      if (!before) throw not_found_error("Tax or Fee Not Found");
+      if (db.prepare("SELECT 1 FROM tax_fee_config WHERE name = ? AND id <> ?").get(input.name, id)) throw conflict_error(`${input.name} Already Exists`);
       db.prepare("UPDATE tax_fee_config SET name = ?, category = ?, type = ?, value = ?, applies_to = ? WHERE id = ?").run(
         input.name, input.category, input.type, input.value, input.applies_to, id,
       );
@@ -111,7 +111,7 @@ export function create_admin_pricing_settings_router(context: AppContext): Route
     const { id } = id_param.parse(req.params);
     db.transaction(() => {
       const before = find_tax(db, id) as { name: string } | undefined;
-      if (!before) throw not_found_error("tax or fee not found");
+      if (!before) throw not_found_error("Tax or Fee Not Found");
       db.prepare("DELETE FROM tax_fee_config WHERE id = ?").run(id);
       write_audit_log(db, { actor_id: actor(req), action: "tax_fee.delete", target_type: "tax_fee_config", target_id: id, details: { name: before.name } });
     }).immediate();
@@ -129,7 +129,7 @@ export function create_admin_pricing_settings_router(context: AppContext): Route
     const input = promo_schema.parse(req.body);
     const id = db
       .transaction(() => {
-        if (db.prepare("SELECT 1 FROM promo_code WHERE code = ?").get(input.code)) throw conflict_error(`code ${input.code} already exists`);
+        if (db.prepare("SELECT 1 FROM promo_code WHERE code = ?").get(input.code)) throw conflict_error(`Code ${input.code} Already Exists`);
         const result = db
           .prepare("INSERT INTO promo_code (code, discount_type, value, valid_from, valid_to, max_uses) VALUES (?, ?, ?, ?, ?, ?)")
           .run(input.code, input.discount_type, input.value, day_start(input.valid_from), day_end(input.valid_to), input.max_uses);
@@ -146,9 +146,9 @@ export function create_admin_pricing_settings_router(context: AppContext): Route
     const input = promo_schema.parse(req.body);
     db.transaction(() => {
       const before = find_promo(db, id);
-      if (!before) throw not_found_error("promo code not found");
-      if (db.prepare("SELECT 1 FROM promo_code WHERE code = ? AND id <> ?").get(input.code, id)) throw conflict_error(`code ${input.code} already exists`);
-      if (input.max_uses < before.used_count) throw conflict_error(`max uses cannot be below the ${before.used_count} uses so far`);
+      if (!before) throw not_found_error("Promo Code Not Found");
+      if (db.prepare("SELECT 1 FROM promo_code WHERE code = ? AND id <> ?").get(input.code, id)) throw conflict_error(`Code ${input.code} Already Exists`);
+      if (input.max_uses < before.used_count) throw conflict_error(`Max Uses Cannot Be Below the ${before.used_count} Uses So Far`);
       db.prepare("UPDATE promo_code SET code = ?, discount_type = ?, value = ?, valid_from = ?, valid_to = ?, max_uses = ? WHERE id = ?").run(
         input.code, input.discount_type, input.value, day_start(input.valid_from), day_end(input.valid_to), input.max_uses, id,
       );
@@ -161,8 +161,8 @@ export function create_admin_pricing_settings_router(context: AppContext): Route
     const { id } = id_param.parse(req.params);
     db.transaction(() => {
       const before = find_promo(db, id);
-      if (!before) throw not_found_error("promo code not found");
-      if (before.used_count > 0) throw conflict_error(`code ${before.code} was used ${before.used_count} time(s) and cannot be deleted`);
+      if (!before) throw not_found_error("Promo Code Not Found");
+      if (before.used_count > 0) throw conflict_error(`Code ${before.code} Was Used ${before.used_count} Time(s) and Cannot Be Deleted`);
       db.prepare("DELETE FROM promo_code WHERE id = ?").run(id);
       write_audit_log(db, { actor_id: actor(req), action: "promo.delete", target_type: "promo_code", target_id: id, details: { code: before.code } });
     }).immediate();

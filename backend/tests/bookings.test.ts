@@ -114,7 +114,7 @@ describe("declined payment", () => {
     const body = { trip_type: "one_way", legs: [{ flight_id: out, seats: ["2A"] }], passengers: [adult()], contact, payment: DECLINED_CARD };
     const res = await user.post("/api/bookings").send(body);
     expect(res.status).toBe(402);
-    expect(res.body.error).toMatchObject({ code: "payment_failed", message: "the card was declined" });
+    expect(res.body.error).toMatchObject({ code: "payment_failed", message: "The Card Was Declined" });
     const { booking_id } = res.body.error.details;
     expect(db.prepare("SELECT status FROM booking WHERE id = ?").get(booking_id)).toEqual({ status: "held" });
     expect(db.prepare("SELECT status FROM payment WHERE booking_id = ?").all(booking_id)).toEqual([{ status: "failed" }]);

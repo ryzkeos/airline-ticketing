@@ -70,7 +70,7 @@ export function create_admin_airport_router(context: AppContext): Router {
     const created = db
       .transaction(() => {
         if (db.prepare("SELECT 1 FROM airport WHERE code = ?").get(input.code)) {
-          throw conflict_error(`airport ${input.code} already exists`);
+          throw conflict_error(`Airport ${input.code} Already Exists`);
         }
         const result = db
           .prepare("INSERT INTO airport (code, name, city, country, timezone) VALUES (?, ?, ?, ?, ?)")
@@ -89,9 +89,9 @@ export function create_admin_airport_router(context: AppContext): Router {
     const actor_id = (req.user as { id: number }).id;
     db.transaction(() => {
       const before = find_airport(db, id);
-      if (!before) throw not_found_error("airport not found");
+      if (!before) throw not_found_error("Airport Not Found");
       const clash = db.prepare("SELECT id FROM airport WHERE code = ? AND id <> ?").get(input.code, id);
-      if (clash) throw conflict_error(`airport ${input.code} already exists`);
+      if (clash) throw conflict_error(`Airport ${input.code} Already Exists`);
       db.prepare("UPDATE airport SET code = ?, name = ?, city = ?, country = ?, timezone = ? WHERE id = ?").run(
         input.code,
         input.name,
@@ -110,10 +110,10 @@ export function create_admin_airport_router(context: AppContext): Router {
     const actor_id = (req.user as { id: number }).id;
     db.transaction(() => {
       const airport = find_airport(db, id);
-      if (!airport) throw not_found_error("airport not found");
+      if (!airport) throw not_found_error("Airport Not Found");
       const usage = with_usage(db, airport);
       if (usage.flight_count > 0) {
-        throw conflict_error(`airport ${airport.code} is used by ${usage.flight_count} flight(s) and cannot be deleted`);
+        throw conflict_error(`Airport ${airport.code} Is Used By ${usage.flight_count} Flight(s) and Cannot Be Deleted`);
       }
       db.prepare("DELETE FROM airport WHERE id = ?").run(id);
       write_audit_log(db, { actor_id, action: "airport.delete", target_type: "airport", target_id: id, details: { code: airport.code } });
