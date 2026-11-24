@@ -98,6 +98,10 @@ csv cells that start with `=`, `+`, `-` or `@` get a leading quote, so a spreads
 
 password reset is a draft and is not secure. it is off by default (`FEATURE_PASSWORD_RESET=false`). keep it off.
 
+### text style
+
+headers, labels, placeholders, buttons and other short ui text (one or two sentences or phrases) use title case, and so does the sample data. longer explanations use normal sentence case. error messages that come from the backend API are shown as they are sent.
+
 ### money
 
 all money is stored as integer cents, so `1250` means 12.50. the frontend formats it for display.

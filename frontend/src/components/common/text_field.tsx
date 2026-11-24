@@ -44,7 +44,7 @@ export function TextField({ label, error, hint, reveal = false, className, id, t
           <button
             type="button"
             className="field_icon_button"
-            aria-label={shown ? "hide password" : "show password"}
+            aria-label={shown ? "Hide Password" : "Show Password"}
             aria-pressed={shown}
             onClick={() => set_shown((value) => !value)}
           >

@@ -24,21 +24,21 @@ const MAP: SeatMapData = {
 describe("seat map", () => {
   it("describes every seat state in words, not by color", () => {
     render(<SeatMap map={MAP} />);
-    expect(screen.getByRole("img", { name: /seat 1A, economy, window, available/ })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /seat 1B, economy, booked/ })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /seat 1C, economy, aisle, blocked/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /seat 1A, economy, window, available/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /seat 1B, economy, booked/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /seat 1C, economy, aisle, blocked/i })).toBeInTheDocument();
   });
 
   it("makes only available seats pickable when a handler is given", async () => {
     const on_seat_select = vi.fn();
     render(<SeatMap map={MAP} on_seat_select={on_seat_select} />);
     expect(screen.getAllByRole("button")).toHaveLength(1);
-    await userEvent.click(screen.getByRole("button", { name: /seat 1A/ }));
+    await userEvent.click(screen.getByRole("button", { name: /seat 1A/i }));
     expect(on_seat_select).toHaveBeenCalledWith(expect.objectContaining({ label: "1A" }));
   });
 
   it("shows a legend", () => {
     render(<SeatLegend />);
-    expect(screen.getByText("booked")).toBeInTheDocument();
+    expect(screen.getByText("Booked")).toBeInTheDocument();
   });
 });

@@ -165,7 +165,7 @@ export function cancel_tickets(db: Db, user_id: number, booking_id: number, tick
         refresh_booking_status(db, booking_id);
         db.prepare("INSERT INTO notification (user_id, type, body) VALUES (?, 'booking_cancelled', ?)").run(
           user_id,
-          `${chosen.length} ticket${chosen.length === 1 ? "" : "s"} on booking ${booking.pnr} cancelled. refund: ${(total / 100).toFixed(2)}`,
+          `${chosen.length} Ticket${chosen.length === 1 ? "" : "s"} on Booking ${booking.pnr} Cancelled. Refund: ${(total / 100).toFixed(2)}`,
         );
         const status = (db.prepare("SELECT status FROM booking WHERE id = ?").get(booking_id) as { status: string }).status;
         return { lines, total, booking_status: status };

@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           set_status("ready");
           return;
         }
-        set_error(caught instanceof ApiError ? caught : new ApiError(0, "network_error", "cannot reach the server."));
+        set_error(caught instanceof ApiError ? caught : new ApiError(0, "network_error", "Cannot Reach the Server."));
         set_status("error");
       });
     return () => {

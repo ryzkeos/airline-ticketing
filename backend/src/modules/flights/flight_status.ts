@@ -99,9 +99,9 @@ export function change_flight_status(db: Db, actor_id: number, flight_id: number
 
         let refunds: { tickets: number; refunded: number } | undefined;
         if (delayed) {
-          notify_passengers(db, flight_id, "flight_delayed", `flight ${flight.flight_number} is delayed by ${change.delay_minutes} minutes. ${change.reason}`);
+          notify_passengers(db, flight_id, "flight_delayed", `Flight ${flight.flight_number} Is Delayed by ${change.delay_minutes} Minutes. ${change.reason}`);
         } else if (change.status === "cancelled") {
-          notify_passengers(db, flight_id, "flight_cancelled", `flight ${flight.flight_number} was cancelled. ${change.reason} your tickets are refunded in full.`);
+          notify_passengers(db, flight_id, "flight_cancelled", `Flight ${flight.flight_number} Was Cancelled. ${change.reason}. Your Tickets Are Refunded in Full.`);
           refunds = refund_all_tickets(db, flight_id);
         } else if (change.status === "departed") {
           db.prepare("UPDATE ticket SET status = 'boarded' WHERE flight_id = ? AND status = 'checked_in'").run(flight_id);

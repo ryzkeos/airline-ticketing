@@ -28,7 +28,7 @@ interface ErrorStateProps {
   on_retry?: () => void;
 }
 
-export function ErrorState({ title = "could not load this", message, on_retry }: ErrorStateProps) {
+export function ErrorState({ title = "Could Not Load This", message, on_retry }: ErrorStateProps) {
   return (
     <section className="state_block state_error" role="alert">
       <Icon name="alert" size={32} className="state_icon" />
@@ -36,7 +36,7 @@ export function ErrorState({ title = "could not load this", message, on_retry }:
       <p>{message}</p>
       {on_retry ? (
         <Button variant="secondary" onClick={on_retry}>
-          try again
+          Try Again
         </Button>
       ) : null}
     </section>

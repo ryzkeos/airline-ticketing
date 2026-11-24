@@ -14,7 +14,7 @@ interface SkeletonLinesProps {
 }
 
 /** a block of placeholder lines that tells screen readers something is loading. */
-export function SkeletonLines({ lines = 3, label = "loading" }: SkeletonLinesProps) {
+export function SkeletonLines({ lines = 3, label = "Loading" }: SkeletonLinesProps) {
   return (
     <div role="status" aria-live="polite" className="stack">
       <span className="visually_hidden">{label}</span>
