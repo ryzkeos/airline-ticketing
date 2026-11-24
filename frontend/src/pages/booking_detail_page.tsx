@@ -46,7 +46,7 @@ export function BookingDetailPage() {
     set_checking_in(flight_id);
     try {
       set_fresh(await booking_service.check_in(Number(id), flight_id));
-      toast.show("Checked in. Your Boarding Pass Is Ready Below.", "success");
+      toast.show("Checked In. Your Boarding Pass Is Ready Below.", "success");
     } catch (caught) {
       toast.show(error_message_from(caught), "error");
     } finally {
@@ -79,10 +79,10 @@ export function BookingDetailPage() {
         return (
           <div key={ticket.flight_id} className="card row_actions">
             <span>
-              {ticket.flight_number}: Check in Opens {format_date_time(ticket.checkin_open_at, ticket.origin_timezone)} and Closes {format_date_time(ticket.checkin_close_at, ticket.origin_timezone)}.
+              {ticket.flight_number}: Check In Opens {format_date_time(ticket.checkin_open_at, ticket.origin_timezone)} and Closes {format_date_time(ticket.checkin_close_at, ticket.origin_timezone)}.
             </span>
             <Button onClick={() => check_in(ticket.flight_id)} loading={checking_in === ticket.flight_id} disabled={!open}>
-              Check in for {ticket.flight_number}
+              Check In for {ticket.flight_number}
             </Button>
           </div>
         );

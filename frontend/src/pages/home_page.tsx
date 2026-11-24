@@ -9,7 +9,7 @@ export function HomePage() {
       <p>Search Flights, Pick Your Seats on a Seat Map, and Keep Your Tickets in One Place.</p>
       <div className="card">
         <h2>{user ? `Hello, ${user.first_name}` : "Get Started"}</h2>
-        <p>{user ? "Search for a Flight and Pick Your Seats." : "Log in to Search for Flights and Pick Your Seats."}</p>
+        <p>{user ? "Search for a Flight and Pick Your Seats." : "Log In to Search for Flights and Pick Your Seats."}</p>
         <div className="row_actions">
           {user ? (
             <>
