@@ -37,6 +37,7 @@ export function MainLayout() {
               home
             </NavLink>
             {user ? <NavLink to="/profile">profile</NavLink> : null}
+            {user?.role === "admin" ? <NavLink to="/admin">admin</NavLink> : null}
           </nav>
           <div className="app_header_actions">
             <ThemeToggle />
