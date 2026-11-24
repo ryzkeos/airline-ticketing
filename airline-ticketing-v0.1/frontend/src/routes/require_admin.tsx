@@ -15,11 +15,11 @@ export function RequireAdmin() {
     return (
       <EmptyState
         icon="alert"
-        title="admins only"
-        description="you do not have access to this page."
+        title="Admins Only"
+        description="You Do Not Have Access to This Page."
         action={
           <Link to="/" className="btn btn_secondary">
-            go home
+            Go Home
           </Link>
         }
       />

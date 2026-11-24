@@ -9,10 +9,10 @@ import { format_date } from "../shared/utils/format_utils";
 import { use_auth } from "../state/auth_context";
 
 const PROFILE_LABELS = {
-  first_name: "first name",
-  last_name: "last name",
-  phone: "phone",
-  address: "address",
+  first_name: "First Name",
+  last_name: "Last Name",
+  phone: "Phone",
+  address: "Address",
 };
 type ProfileField = keyof typeof PROFILE_LABELS;
 
@@ -43,7 +43,7 @@ function ProfileForm() {
     set_saving(true);
     try {
       set_user(await auth_service.update_profile(values));
-      toast.show("profile saved", "success");
+      toast.show("Profile Saved", "success");
     } catch (caught) {
       set_errors(field_errors_from(caught));
       set_form_error(error_message_from(caught));
@@ -62,16 +62,16 @@ function ProfileForm() {
   return (
     <form className="card" onSubmit={submit} noValidate aria-labelledby="profile_title">
       <h2 id="profile_title" className="card_title">
-        your details
+        Your Details
       </h2>
       {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
-      <TextField label="email" value={user?.email ?? ""} readOnly hint="your email is your login and cannot be changed here" />
+      <TextField label="Email" value={user?.email ?? ""} readOnly hint="Your Email Is Your Login and Cannot Be Changed Here" />
       <TextField {...field("first_name")} autoComplete="given-name" />
       <TextField {...field("last_name")} autoComplete="family-name" />
       <TextField {...field("phone")} type="tel" autoComplete="tel" />
       <TextField {...field("address")} autoComplete="street-address" />
       <Button type="submit" loading={saving}>
-        save changes
+        Save Changes
       </Button>
     </form>
   );
@@ -90,7 +90,7 @@ function PasswordForm() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (saving) return;
-    const missing = required_errors(values, { current_password: "current password", new_password: "new password" });
+    const missing = required_errors(values, { current_password: "Current Password", new_password: "New Password" });
     set_errors(missing);
     set_form_error(null);
     if (Object.keys(missing).length > 0) return;
@@ -99,7 +99,7 @@ function PasswordForm() {
     try {
       await auth_service.change_password(values.current_password, values.new_password);
       set_values({ current_password: "", new_password: "" });
-      toast.show("password changed. other devices were logged out.", "success");
+      toast.show("Password Changed. Other Devices Were Logged Out.", "success");
     } catch (caught) {
       set_errors(field_errors_from(caught));
       set_form_error(error_message_from(caught));
@@ -111,13 +111,13 @@ function PasswordForm() {
   return (
     <form className="card" onSubmit={submit} noValidate aria-labelledby="password_title">
       <h2 id="password_title" className="card_title">
-        change password
+        Change Password
       </h2>
       {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
-      <TextField label="current password" reveal autoComplete="current-password" value={values.current_password} onChange={change("current_password")} error={errors.current_password} />
-      <TextField label="new password" reveal autoComplete="new-password" value={values.new_password} onChange={change("new_password")} error={errors.new_password} hint="at least 8 characters, with a letter and a number" />
+      <TextField label="Current Password" reveal autoComplete="current-password" value={values.current_password} onChange={change("current_password")} error={errors.current_password} />
+      <TextField label="New Password" reveal autoComplete="new-password" value={values.new_password} onChange={change("new_password")} error={errors.new_password} hint="At Least 8 Characters, With a Letter and a Number" />
       <Button type="submit" loading={saving}>
-        change password
+        Change Password
       </Button>
     </form>
   );
@@ -128,8 +128,8 @@ export function ProfilePage() {
   return (
     <div className="page_narrow stack" style={{ marginInline: "auto" }}>
       <div>
-        <h1>profile</h1>
-        <p>member since {format_date(user?.created_at)}</p>
+        <h1>Profile</h1>
+        <p>Member Since {format_date(user?.created_at)}</p>
       </div>
       <ProfileForm />
       <PasswordForm />

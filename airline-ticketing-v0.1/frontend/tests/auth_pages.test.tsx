@@ -24,24 +24,24 @@ describe("routing and session", () => {
   it("shows the logged out home page", async () => {
     mock_api(LOGGED_OUT);
     render(<App />);
-    expect(await screen.findByRole("link", { name: "create an account" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Create an Account" })).toBeInTheDocument();
     const header = screen.getByRole("banner");
-    expect(within(header).getByRole("link", { name: "log in" })).toBeInTheDocument();
-    expect(within(header).getByRole("link", { name: "sign up" })).toBeInTheDocument();
+    expect(within(header).getByRole("link", { name: "Log In" })).toBeInTheDocument();
+    expect(within(header).getByRole("link", { name: "Sign Up" })).toBeInTheDocument();
   });
 
   it("sends a logged out visitor from a protected page to the login page", async () => {
     mock_api(LOGGED_OUT);
     go_to("/profile");
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "log in" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Log In" })).toBeInTheDocument();
   });
 
   it("shows the logged in user in the header", async () => {
     mock_api(LOGGED_IN);
     render(<App />);
     expect(await screen.findByText("Ana Cruz")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "log out" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Log Out" })).toBeInTheDocument();
   });
 
   it("shows an error state with retry when the server cannot be reached", async () => {
@@ -55,24 +55,24 @@ describe("routing and session", () => {
     });
     go_to("/profile");
     render(<App />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("could not check your session");
-    await user.click(screen.getByRole("button", { name: "try again" }));
-    expect(await screen.findByRole("heading", { name: "profile" })).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could Not Check Your Session");
+    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    expect(await screen.findByRole("heading", { name: "Profile" })).toBeInTheDocument();
   });
 
   it("shows a page not found state", async () => {
     mock_api(LOGGED_OUT);
     go_to("/nowhere");
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "page not found" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Page Not Found" })).toBeInTheDocument();
   });
 
   it("logs out and shows the logged out header again", async () => {
     const user = userEvent.setup();
     const { calls } = mock_api({ ...LOGGED_IN, "POST /auth/logout": () => ok({ logged_out: true }) });
     render(<App />);
-    await user.click(await screen.findByRole("button", { name: "log out" }));
-    expect(await screen.findByRole("link", { name: "sign up" })).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Log Out" }));
+    expect(await screen.findByRole("link", { name: "Sign Up" })).toBeInTheDocument();
     expect(calls.some((call) => call.method === "POST" && call.path === "/auth/logout")).toBe(true);
   });
 });
@@ -83,9 +83,9 @@ describe("login page", () => {
     const { calls } = mock_api(LOGGED_OUT);
     go_to("/login");
     render(<App />);
-    await user.click(await screen.findByRole("button", { name: "log in" }));
-    expect(screen.getByText("email is required")).toBeInTheDocument();
-    expect(screen.getByText("password is required")).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Log In" }));
+    expect(screen.getByText("Email Is Required")).toBeInTheDocument();
+    expect(screen.getByText("Password Is Required")).toBeInTheDocument();
     expect(calls.some((call) => call.path === "/auth/login")).toBe(false);
   });
 
@@ -94,13 +94,13 @@ describe("login page", () => {
     mock_api({ ...LOGGED_OUT, "POST /auth/login": () => fail(401, "unauthenticated", "email or password is wrong") });
     go_to("/login");
     render(<App />);
-    await user.type(await screen.findByLabelText("email"), "ana@example.com");
-    await user.type(screen.getByLabelText("password"), "wrongpass1");
-    expect(screen.getByLabelText("password")).toHaveAttribute("type", "password");
-    await user.click(screen.getByRole("button", { name: "log in" }));
+    await user.type(await screen.findByLabelText("Email"), "ana@example.com");
+    await user.type(screen.getByLabelText("Password"), "wrongpass1");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
+    await user.click(screen.getByRole("button", { name: "Log In" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("email or password is wrong");
-    expect(screen.getByLabelText("email")).toHaveValue("ana@example.com");
-    expect(screen.getByLabelText("password")).toHaveValue("wrongpass1");
+    expect(screen.getByLabelText("Email")).toHaveValue("ana@example.com");
+    expect(screen.getByLabelText("Password")).toHaveValue("wrongpass1");
   });
 
   it("logs in, greets the user with a toast and leaves the login page", async () => {
@@ -108,11 +108,11 @@ describe("login page", () => {
     const { calls } = mock_api({ ...LOGGED_OUT, "POST /auth/login": () => ok(ANA) });
     go_to("/login");
     render(<App />);
-    await user.type(await screen.findByLabelText("email"), "ana@example.com");
-    await user.type(screen.getByLabelText("password"), "secret123");
-    await user.click(screen.getByRole("button", { name: "log in" }));
-    expect(await screen.findByText("welcome back, Ana")).toBeInTheDocument();
-    expect(await screen.findByRole("heading", { name: "airline-ticketing" })).toBeInTheDocument();
+    await user.type(await screen.findByLabelText("Email"), "ana@example.com");
+    await user.type(screen.getByLabelText("Password"), "secret123");
+    await user.click(screen.getByRole("button", { name: "Log In" }));
+    expect(await screen.findByText("Welcome Back, Ana")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Airline-Ticketing" })).toBeInTheDocument();
     expect(calls.find((call) => call.path === "/auth/login")?.body).toEqual({ email: "ana@example.com", password: "secret123" });
   });
 
@@ -128,10 +128,10 @@ describe("login page", () => {
     });
     go_to("/profile");
     render(<App />);
-    await user.type(await screen.findByLabelText("email"), "ana@example.com");
-    await user.type(screen.getByLabelText("password"), "secret123");
-    await user.click(screen.getByRole("button", { name: "log in" }));
-    expect(await screen.findByRole("heading", { name: "profile" })).toBeInTheDocument();
+    await user.type(await screen.findByLabelText("Email"), "ana@example.com");
+    await user.type(screen.getByLabelText("Password"), "secret123");
+    await user.click(screen.getByRole("button", { name: "Log In" }));
+    expect(await screen.findByRole("heading", { name: "Profile" })).toBeInTheDocument();
   });
 });
 
@@ -148,21 +148,21 @@ describe("signup page", () => {
     });
     go_to("/signup");
     render(<App />);
-    await screen.findByRole("heading", { name: "create an account" });
+    await screen.findByRole("heading", { name: "Create an Account" });
     for (const [label, value] of [
-      ["first name", "Ana"],
-      ["last name", "Cruz"],
-      ["email", "ana@example.com"],
-      ["phone", "x"],
-      ["address", "12 Rizal St"],
-      ["password", "onlyletters"],
+      ["First Name", "Ana"],
+      ["Last Name", "Cruz"],
+      ["Email", "ana@example.com"],
+      ["Phone", "x"],
+      ["Address", "12 Rizal St"],
+      ["Password", "onlyletters"],
     ] as const) {
       await user.type(screen.getByLabelText(label), value);
     }
-    await user.click(screen.getByRole("button", { name: "sign up" }));
+    await user.click(screen.getByRole("button", { name: "Sign Up" }));
     expect(await screen.findByText("must contain a letter and a number")).toBeInTheDocument();
     expect(screen.getByText("must be a valid phone number")).toBeInTheDocument();
-    expect(screen.getByLabelText("phone")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Phone")).toHaveAttribute("aria-invalid", "true");
   });
 
   it("creates the account and greets the user", async () => {
@@ -170,19 +170,19 @@ describe("signup page", () => {
     const { calls } = mock_api({ ...LOGGED_OUT, "POST /auth/signup": () => ok(ANA, 201) });
     go_to("/signup");
     render(<App />);
-    await screen.findByRole("heading", { name: "create an account" });
+    await screen.findByRole("heading", { name: "Create an Account" });
     for (const [label, value] of [
-      ["first name", "Ana"],
-      ["last name", "Cruz"],
-      ["email", "ana@example.com"],
-      ["phone", "+63 917 123 4567"],
-      ["address", "12 Rizal St"],
-      ["password", "secret123"],
+      ["First Name", "Ana"],
+      ["Last Name", "Cruz"],
+      ["Email", "ana@example.com"],
+      ["Phone", "+63 917 123 4567"],
+      ["Address", "12 Rizal St"],
+      ["Password", "secret123"],
     ] as const) {
       await user.type(screen.getByLabelText(label), value);
     }
-    await user.click(screen.getByRole("button", { name: "sign up" }));
-    expect(await screen.findByText(/welcome, Ana/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Sign Up" }));
+    expect(await screen.findByText(/welcome, Ana/i)).toBeInTheDocument();
     expect(calls.find((call) => call.path === "/auth/signup")?.body).toMatchObject({ email: "ana@example.com", password: "secret123" });
   });
 });
@@ -196,11 +196,11 @@ describe("profile page", () => {
     });
     go_to("/profile");
     render(<App />);
-    const phone = await screen.findByLabelText("phone");
+    const phone = await screen.findByLabelText("Phone");
     await user.clear(phone);
     await user.type(phone, "09171112222");
-    await user.click(screen.getByRole("button", { name: "save changes" }));
-    expect(await screen.findByText("profile saved")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+    expect(await screen.findByText("Profile Saved")).toBeInTheDocument();
     expect(calls.find((call) => call.method === "PATCH")?.body).toMatchObject({ phone: "09171112222", first_name: "Ana" });
   });
 
@@ -213,9 +213,9 @@ describe("profile page", () => {
     });
     go_to("/profile");
     render(<App />);
-    await user.type(await screen.findByLabelText("current password"), "nope");
-    await user.type(screen.getByLabelText("new password"), "newpass456");
-    await user.click(screen.getByRole("button", { name: "change password" }));
+    await user.type(await screen.findByLabelText("Current Password"), "nope");
+    await user.type(screen.getByLabelText("New Password"), "newpass456");
+    await user.click(screen.getByRole("button", { name: "Change Password" }));
     expect(await screen.findByText("is wrong")).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("current password is wrong");
   });
@@ -226,17 +226,17 @@ describe("password reset draft", () => {
     mock_api({ ...LOGGED_OUT, "GET /auth/features": () => ok({ password_reset: false }) });
     go_to("/password_reset");
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "password reset is not available" })).toBeInTheDocument();
-    expect(screen.queryByLabelText("reset token")).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Password Reset Is Not Available" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Reset Token")).not.toBeInTheDocument();
   });
 
   it("warns clearly that it is not secure when the flag is on", async () => {
     mock_api({ ...LOGGED_OUT, "GET /auth/features": () => ok({ password_reset: true }) });
     go_to("/password_reset");
     render(<App />);
-    const warning = await screen.findByText(/NOT secure/);
+    const warning = await screen.findByText(/NOT secure/i);
     expect(warning).toBeInTheDocument();
-    expect(screen.getByLabelText("reset token")).toBeInTheDocument();
+    expect(screen.getByLabelText("Reset Token")).toBeInTheDocument();
   });
 
   it("offers a retry when the feature check fails", async () => {
@@ -251,8 +251,8 @@ describe("password reset draft", () => {
     });
     go_to("/password_reset");
     render(<App />);
-    await user.click(await screen.findByRole("button", { name: "try again" }));
-    expect(await screen.findByRole("heading", { name: "password reset is not available" })).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Try Again" }));
+    expect(await screen.findByRole("heading", { name: "Password Reset Is Not Available" })).toBeInTheDocument();
   });
 });
 
@@ -261,12 +261,12 @@ describe("theme", () => {
     const user = userEvent.setup();
     mock_api(LOGGED_OUT);
     render(<App />);
-    const toggle = await screen.findByRole("button", { name: "switch to light theme" });
+    const toggle = await screen.findByRole("button", { name: "Switch to Light Theme" });
     await user.click(toggle);
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
     expect(localStorage.getItem("theme")).toBe("light");
     const header = screen.getByRole("banner");
-    expect(within(header).getByRole("button", { name: "switch to dark theme" })).toBeInTheDocument();
+    expect(within(header).getByRole("button", { name: "Switch to Dark Theme" })).toBeInTheDocument();
     await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme", "light"));
   });
 });

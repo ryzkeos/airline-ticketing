@@ -102,7 +102,7 @@ describe("flight status changes", () => {
     expect(res.body.data).toMatchObject({ status: "delayed", delay_minutes: 45, delay_reason: "weather" });
     const notes = db.prepare("SELECT type, body FROM notification WHERE user_id = ? AND type = 'flight_delayed'").all(me.id) as { body: string }[];
     expect(notes).toHaveLength(1);
-    expect(notes[0]!.body).toContain("45 minutes");
+    expect(notes[0]!.body).toContain("45 Minutes");
     expect((await user.get("/api/notifications")).body.data.map((n: { type: string }) => n.type)).toContain("flight_delayed");
     // a delayed flight can go back on time
     const back = await admin.put(`/api/admin/flights/${out}/status`).send({ status: "scheduled" });

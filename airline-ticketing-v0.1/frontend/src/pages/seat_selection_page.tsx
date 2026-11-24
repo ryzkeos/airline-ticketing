@@ -63,7 +63,7 @@ export function SeatSelectionPage() {
       set_selected([]);
       set_expires_at(null);
       set_leg_seats(leg, []);
-      toast.show("your seat hold expired. please pick your seats again.", "info");
+      toast.show("Your Seat Hold Expired. Please Pick Your Seats Again.", "info");
       reload_seats();
     }
   }, [expires_at, selected.length, seconds_left, leg, set_leg_seats, toast, reload_seats]);
@@ -98,7 +98,7 @@ export function SeatSelectionPage() {
     const label = cell.label;
     if (selected.includes(label)) return void change_selection(selected.filter((item) => item !== label));
     if (selected.length >= need) {
-      toast.show(`you need ${need} seat${need === 1 ? "" : "s"}. tap a selected seat to give it up first.`, "info");
+      toast.show(`You Need ${need} Seat${need === 1 ? "" : "s"}. Tap a Selected Seat to Give It up First.`, "info");
       return;
     }
     void change_selection([...selected, label]);
@@ -113,9 +113,9 @@ export function SeatSelectionPage() {
   if (!draft || !draft_leg || draft_leg.flight.id !== flight_id) {
     return (
       <EmptyState
-        title="start with a search"
-        description="choose a flight from the search results first, so we know how many seats you need."
-        action={<Link to="/search" className="btn btn_primary">search flights</Link>}
+        title="Start With a Search"
+        description="Choose a Flight From the Search Results First, So We Know How Many Seats You Need."
+        action={<Link to="/search" className="btn btn_primary">Search Flights</Link>}
       />
     );
   }
@@ -126,66 +126,66 @@ export function SeatSelectionPage() {
 
   return (
     <div className="stack">
-      <h1>choose your seats</h1>
-      {!flight && info.status === "loading" ? <SkeletonLines lines={2} label="loading the flight" /> : null}
-      {!flight && info.status === "error" ? <ErrorState message={info.error?.message ?? "could not load the flight"} on_retry={info.reload} /> : null}
+      <h1>Choose Your Seats</h1>
+      {!flight && info.status === "loading" ? <SkeletonLines lines={2} label="Loading the Flight" /> : null}
+      {!flight && info.status === "error" ? <ErrorState message={info.error?.message ?? "Could Not Load the Flight"} on_retry={info.reload} /> : null}
       {flight ? (
         <p>
-          {flight.airline} {flight.flight_number}, {flight.origin.code} to {flight.destination.code}, departs {format_date_time(flight.departure_at, flight.origin.timezone)}
+          {flight.airline} {flight.flight_number}, {flight.origin.code} to {flight.destination.code}, Departs {format_date_time(flight.departure_at, flight.origin.timezone)}
           {draft.trip_type === "round_trip" ? ` (${leg === 0 ? "outbound" : "return"})` : ""}
         </p>
       ) : null}
 
       <Banner kind="info">
-        pick {need} seat{need === 1 ? "" : "s"}
-        {draft.passengers.infants > 0 ? `. ${draft.passengers.infants} infant${draft.passengers.infants === 1 ? "" : "s"} travel on an adult's lap and need no seat` : ""}. seats are held for {seats.data?.hold_minutes ?? 10} minutes.
+        Pick {need} Seat{need === 1 ? "" : "s"}
+        {draft.passengers.infants > 0 ? `. ${draft.passengers.infants} Infant${draft.passengers.infants === 1 ? "" : "s"} Travel on an Adult's Lap and Need No Seat` : ""}. Seats Are Held for {seats.data?.hold_minutes ?? 10} Minutes.
       </Banner>
 
       {selected.length > 0 ? (
-        <p role="timer" aria-label="time left to hold your seats" className="hold_timer">
-          seats held for {clock(seconds_left)}
+        <p role="timer" aria-label="Time Left to Hold Your Seats" className="hold_timer">
+          Seats Held for {clock(seconds_left)}
         </p>
       ) : null}
 
-      {!seats.data && seats.status === "loading" ? <SkeletonLines lines={6} label="loading the seat map" /> : null}
-      {!seats.data && seats.status === "error" ? <ErrorState message={seats.error?.message ?? "could not load the seat map"} on_retry={seats.reload} /> : null}
+      {!seats.data && seats.status === "loading" ? <SkeletonLines lines={6} label="Loading the Seat Map" /> : null}
+      {!seats.data && seats.status === "error" ? <ErrorState message={seats.error?.message ?? "Could Not Load the Seat Map"} on_retry={seats.reload} /> : null}
       {seats.data ? (
         <>
-          <SeatMap map={seats.data.seat_map} label="seat map" on_seat_select={on_seat} selected={new Set(selected)} />
+          <SeatMap map={seats.data.seat_map} label="Seat Map" on_seat_select={on_seat} selected={new Set(selected)} />
           <SeatLegend show_selected />
-          <ul className="seat_classes" aria-label="class prices">
+          <ul className="seat_classes" aria-label="Class Prices">
             {Object.entries(seats.data.base_prices).map(([seat_class, price]) => (
               <li key={seat_class}>
-                {class_label(seat_class as SeatClass)}: {format_money(price)} per adult, plus seat extras
+                {class_label(seat_class as SeatClass)}: {format_money(price)} per Adult, Plus Seat Extras
               </li>
             ))}
           </ul>
         </>
       ) : null}
 
-      <section className="card stack" aria-label="your seats">
-        <h2>your seats</h2>
-        {selected.length === 0 ? <p>no seats picked yet.</p> : null}
+      <section className="card stack" aria-label="Your Seats">
+        <h2>Your Seats</h2>
+        {selected.length === 0 ? <p>No Seats Picked Yet.</p> : null}
         <ul>
           {selected.map((label) => (
             <li key={label}>
-              seat {label}, {class_label(class_of.get(label))}, {format_money(price_of(label))}
-              {fee_of(label) > 0 ? ` (includes ${format_money(fee_of(label))} seat extra)` : ""}
+              Seat {label}, {class_label(class_of.get(label))}, {format_money(price_of(label))}
+              {fee_of(label) > 0 ? ` (Includes ${format_money(fee_of(label))} Seat Extra)` : ""}
             </li>
           ))}
         </ul>
         <p>
-          seats subtotal for adults: <strong>{format_money(total)}</strong>. children pay 75% and infants 10% of the fare, which the booking step works out.
+          Seats Subtotal for Adults: <strong>{format_money(total)}</strong>. Children Pay 75% and Infants 10% of the Fare, Which the Booking Step Works Out.
         </p>
         <div className="row_actions">
           <Link to="/search" className="btn btn_secondary">
-            back to search
+            Back to Search
           </Link>
           <Button onClick={proceed} disabled={!ready || busy}>
-            {next_leg ? "next: choose seats for the return flight" : "continue to passenger details"}
+            {next_leg ? "Next: Choose Seats for the Return Flight" : "Continue to Passenger Details"}
           </Button>
         </div>
-        {!ready ? <p>pick {need - selected.length} more seat{need - selected.length === 1 ? "" : "s"} to continue.</p> : null}
+        {!ready ? <p>Pick {need - selected.length} More Seat{need - selected.length === 1 ? "" : "s"} to Continue.</p> : null}
       </section>
     </div>
   );

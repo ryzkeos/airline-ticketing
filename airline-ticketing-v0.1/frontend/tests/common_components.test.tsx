@@ -115,8 +115,8 @@ describe("ConfirmProvider", () => {
       </ConfirmProvider>,
     );
     await user.click(screen.getByRole("button", { name: "ask" }));
-    expect(screen.getByRole("button", { name: "cancel" })).toHaveFocus();
-    await user.click(screen.getByRole("button", { name: "cancel" }));
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.getByText("answer: no")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "ask" }));
@@ -146,7 +146,7 @@ describe("toasts", () => {
     );
     await user.click(screen.getByRole("button", { name: "good" }));
     expect(screen.getByRole("status")).toHaveTextContent("seat saved");
-    await user.click(screen.getByRole("button", { name: "dismiss notification" }));
+    await user.click(screen.getByRole("button", { name: "Dismiss Notification" }));
     expect(screen.queryByText("seat saved")).not.toBeInTheDocument();
   });
 
@@ -182,9 +182,9 @@ describe("TextField", () => {
     render(<TextField label="password" reveal defaultValue="secret123" />);
     const input = screen.getByLabelText("password");
     expect(input).toHaveAttribute("type", "password");
-    await user.click(screen.getByRole("button", { name: "show password" }));
+    await user.click(screen.getByRole("button", { name: "Show Password" }));
     expect(input).toHaveAttribute("type", "text");
-    expect(screen.getByRole("button", { name: "hide password" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Hide Password" })).toHaveAttribute("aria-pressed", "true");
   });
 });
 
@@ -217,7 +217,7 @@ describe("state blocks", () => {
     const on_retry = vi.fn();
     render(<ErrorState message="cannot reach the server." on_retry={on_retry} />);
     expect(screen.getByRole("alert")).toHaveTextContent("cannot reach the server.");
-    await user.click(screen.getByRole("button", { name: "try again" }));
+    await user.click(screen.getByRole("button", { name: "Try Again" }));
     expect(on_retry).toHaveBeenCalledTimes(1);
   });
 });

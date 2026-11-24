@@ -45,7 +45,7 @@ async function send(method: string, path: string, body?: unknown): Promise<{ dat
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(0, "network_error", "cannot reach the server. check your connection and try again.");
+    throw new ApiError(0, "network_error", "Cannot Reach the Server. Check Your Connection and Try Again.");
   }
 
   let payload: unknown = null;
@@ -64,7 +64,7 @@ async function send(method: string, path: string, body?: unknown): Promise<{ dat
     // the backend only sends safe messages, but a server fault never shows its own text
     const message =
       response.status >= 500 || typeof record.error?.message !== "string"
-        ? "something went wrong on our side. please try again."
+        ? "Something Went Wrong on Our Side. Please Try Again."
         : record.error.message;
     throw new ApiError(response.status, code, message, read_field_errors(record.error?.details), record.error?.details);
   }

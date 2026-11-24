@@ -26,7 +26,7 @@ export function use_async_data<T>(loader: () => Promise<T>, deps: readonly unkno
       })
       .catch((caught: unknown) => {
         if (cancelled) return;
-        const error = caught instanceof ApiError ? caught : new ApiError(0, "network_error", "something went wrong. please try again.");
+        const error = caught instanceof ApiError ? caught : new ApiError(0, "network_error", "Something Went Wrong. Please Try Again.");
         set_state((current) => ({ ...current, status: "error", error }));
       });
     return () => {

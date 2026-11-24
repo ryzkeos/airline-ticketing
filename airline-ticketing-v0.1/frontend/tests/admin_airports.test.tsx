@@ -21,21 +21,21 @@ describe("admin access", () => {
   it("shows an admins only message to a normal user and never calls the admin api", async () => {
     const { calls } = mock_api({ "GET /auth/me": () => ok(ANA) });
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "admins only" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Admins Only" })).toBeInTheDocument();
     expect(calls.some((call) => call.path.startsWith("/admin"))).toBe(false);
-    expect(screen.queryByRole("link", { name: "admin" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
   });
 
   it("sends a visitor to the login page", async () => {
     mock_api({ "GET /auth/me": () => fail(401, "unauthenticated", "login required") });
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "log in" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Log In" })).toBeInTheDocument();
   });
 
   it("shows the admin link to admins", async () => {
     mock_api({ "GET /auth/me": () => ok(ADMIN), "GET /admin/airports": () => ok([]) });
     render(<App />);
-    expect(await screen.findByRole("link", { name: "admin" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Admin" })).toBeInTheDocument();
   });
 });
 
@@ -56,10 +56,10 @@ describe("airports page", () => {
       },
     });
     render(<App />);
-    expect(await screen.findByText("loading airports")).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "airports" })).not.toBeInTheDocument();
+    expect(await screen.findByText("Loading Airports")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Airports" })).not.toBeInTheDocument();
     release();
-    const table = await screen.findByRole("region", { name: "airports" });
+    const table = await screen.findByRole("region", { name: "Airports" });
     expect(within(table).getByText("MNL")).toBeInTheDocument();
     expect(within(table).getByText("Mactan Cebu International")).toBeInTheDocument();
   });
@@ -67,7 +67,7 @@ describe("airports page", () => {
   it("shows an empty state, not an empty table", async () => {
     mock_api({ ...base, "GET /admin/airports": () => ok([]) });
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "no airports yet" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "No Airports Yet" })).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
@@ -82,8 +82,8 @@ describe("airports page", () => {
       },
     });
     render(<App />);
-    await user.click(await screen.findByRole("button", { name: "try again" }));
-    expect(await screen.findByRole("region", { name: "airports" })).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Try Again" }));
+    expect(await screen.findByRole("region", { name: "Airports" })).toBeInTheDocument();
   });
 
   it("adds an airport through the dialog and reloads the list", async () => {
@@ -98,19 +98,19 @@ describe("airports page", () => {
       },
     });
     render(<App />);
-    await user.click(await screen.findByRole("button", { name: "add airport" }));
-    const dialog = screen.getByRole("dialog", { name: "add airport" });
+    await user.click(await screen.findByRole("button", { name: "Add Airport" }));
+    const dialog = screen.getByRole("dialog", { name: "Add Airport" });
     for (const [label, value] of [
-      ["code", "CEB"],
-      ["name", "Mactan Cebu International"],
-      ["city", "Cebu"],
-      ["country", "Philippines"],
-      ["time zone", "Asia/Manila"],
+      ["Code", "CEB"],
+      ["Name", "Mactan Cebu International"],
+      ["City", "Cebu"],
+      ["Country", "Philippines"],
+      ["Time Zone", "Asia/Manila"],
     ] as const) {
       await user.type(within(dialog).getByLabelText(label), value);
     }
-    await user.click(within(dialog).getByRole("button", { name: "save" }));
-    expect(await screen.findByText("airport added")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Airport Added")).toBeInTheDocument();
     expect(calls.find((call) => call.method === "POST")?.body).toMatchObject({ code: "CEB", timezone: "Asia/Manila" });
     expect(await screen.findByText("Mactan Cebu International")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -124,23 +124,23 @@ describe("airports page", () => {
       "POST /admin/airports": () => fail(409, "conflict", "airport MNL already exists"),
     });
     render(<App />);
-    await user.click(await screen.findByRole("button", { name: "add airport" }));
-    const dialog = screen.getByRole("dialog", { name: "add airport" });
-    await user.click(within(dialog).getByRole("button", { name: "save" }));
-    expect(within(dialog).getByText("code is required")).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Add Airport" }));
+    const dialog = screen.getByRole("dialog", { name: "Add Airport" });
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(within(dialog).getByText("Code Is Required")).toBeInTheDocument();
 
     for (const [label, value] of [
-      ["code", "MNL"],
-      ["name", "Dup"],
-      ["city", "Manila"],
-      ["country", "Philippines"],
-      ["time zone", "Asia/Manila"],
+      ["Code", "MNL"],
+      ["Name", "Dup"],
+      ["City", "Manila"],
+      ["Country", "Philippines"],
+      ["Time Zone", "Asia/Manila"],
     ] as const) {
       await user.type(within(dialog).getByLabelText(label), value);
     }
-    await user.click(within(dialog).getByRole("button", { name: "save" }));
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("airport MNL already exists");
-    expect(within(dialog).getByLabelText("name")).toHaveValue("Dup");
+    expect(within(dialog).getByLabelText("Name")).toHaveValue("Dup");
   });
 
   it("edits an airport with its current values filled in", async () => {
@@ -151,13 +151,13 @@ describe("airports page", () => {
       "PUT /admin/airports/1": (body) => ok({ ...MNL, ...(body as object) }),
     });
     render(<App />);
-    await user.click(await screen.findByRole("button", { name: "edit MNL" }));
-    const dialog = screen.getByRole("dialog", { name: "edit MNL" });
-    expect(within(dialog).getByLabelText("city")).toHaveValue("Manila");
-    await user.clear(within(dialog).getByLabelText("city"));
-    await user.type(within(dialog).getByLabelText("city"), "Pasay");
-    await user.click(within(dialog).getByRole("button", { name: "save" }));
-    expect(await screen.findByText("airport saved")).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Edit MNL" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit MNL" });
+    expect(within(dialog).getByLabelText("City")).toHaveValue("Manila");
+    await user.clear(within(dialog).getByLabelText("City"));
+    await user.type(within(dialog).getByLabelText("City"), "Pasay");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Airport Saved")).toBeInTheDocument();
     expect(calls.find((call) => call.method === "PUT")?.body).toMatchObject({ city: "Pasay", code: "MNL" });
   });
 
@@ -169,13 +169,13 @@ describe("airports page", () => {
       "DELETE /admin/airports/1": () => fail(409, "conflict", "airport MNL is used by 2 flight(s) and cannot be deleted"),
     });
     render(<App />);
-    await user.click(await screen.findByRole("button", { name: "delete MNL" }));
-    expect(screen.getByRole("dialog", { name: "delete MNL?" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "cancel" }));
+    await user.click(await screen.findByRole("button", { name: "Delete MNL" }));
+    expect(screen.getByRole("dialog", { name: "Delete MNL?" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(calls.some((call) => call.method === "DELETE")).toBe(false);
 
-    await user.click(screen.getByRole("button", { name: "delete MNL" }));
-    await user.click(screen.getByRole("button", { name: "delete" }));
+    await user.click(screen.getByRole("button", { name: "Delete MNL" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("used by 2 flight(s)");
     expect(screen.getByText("Ninoy Aquino International")).toBeInTheDocument();
   });

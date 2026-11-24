@@ -1,3 +1,4 @@
+import { title_case } from "../shared/utils/format_utils";
 export type SeatClass = "first" | "business" | "premium_economy" | "economy";
 export type SeatState = "available" | "held" | "booked" | "blocked";
 
@@ -70,5 +71,5 @@ export interface LayoutPreview {
 export interface AircraftDetail extends AdminAircraft, LayoutPreview {}
 
 export function class_label(seat_class: SeatClass | undefined): string {
-  return seat_class ? seat_class.replace("_", " ") : "";
+  return seat_class ? title_case(seat_class) : "";
 }

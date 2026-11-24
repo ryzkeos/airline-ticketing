@@ -7,7 +7,7 @@ import { TextField } from "../../components/common/text_field";
 import { admin_service } from "../../services/admin_service";
 import { use_async_data } from "../../shared/hooks/use_async_data";
 import { use_debounced_value } from "../../shared/hooks/use_debounced_value";
-import { format_date_time, or_dash } from "../../shared/utils/format_utils";
+import { format_date_time, or_dash, title_case } from "../../shared/utils/format_utils";
 import { class_label } from "../../types/seat_types";
 
 export function TicketSearchPage() {
@@ -18,18 +18,18 @@ export function TicketSearchPage() {
 
   return (
     <div className="stack">
-      <div className="page_header"><h1>find tickets</h1></div>
-      <TextField label="ticket number, pnr or passenger name" value={search} onChange={(event) => set_search(event.target.value)} hint="type at least 2 characters" />
+      <div className="page_header"><h1>Find Tickets</h1></div>
+      <TextField label="Ticket Number, PNR or Passenger Name" value={search} onChange={(event) => set_search(event.target.value)} hint="Type at Least 2 Characters" />
 
-      {!enabled ? <EmptyState icon="search" title="search for a ticket" description="find a passenger by ticket number, booking code (pnr) or name." /> : null}
-      {enabled && !data && status === "loading" ? <SkeletonLines lines={4} label="searching tickets" /> : null}
-      {enabled && !data && status === "error" ? <ErrorState message={error?.message ?? "search failed"} on_retry={reload} /> : null}
-      {enabled && data && data.length === 0 ? <EmptyState title="no tickets found" description="check the spelling or try the pnr." /> : null}
+      {!enabled ? <EmptyState icon="search" title="Search for a Ticket" description="Find a Passenger by Ticket Number, Booking Code (PNR) or Name." /> : null}
+      {enabled && !data && status === "loading" ? <SkeletonLines lines={4} label="Searching Tickets" /> : null}
+      {enabled && !data && status === "error" ? <ErrorState message={error?.message ?? "Search Failed"} on_retry={reload} /> : null}
+      {enabled && data && data.length === 0 ? <EmptyState title="No Tickets Found" description="Check the Spelling or Try the PNR." /> : null}
       {enabled && data && data.length > 0 ? (
-        <TableWrapper label="ticket results">
+        <TableWrapper label="Ticket Results">
           <table>
             <thead>
-              <tr><th>passenger</th><th>pnr</th><th>ticket</th><th>flight</th><th>departs</th><th>seat</th><th>class</th><th>status</th></tr>
+              <tr><th>Passenger</th><th>PNR</th><th>Ticket</th><th>Flight</th><th>Departs</th><th>Seat</th><th>Class</th><th>Status</th></tr>
             </thead>
             <tbody>
               {data.map((ticket) => (
@@ -41,14 +41,14 @@ export function TicketSearchPage() {
                   <td>{format_date_time(ticket.departure_at)}</td>
                   <td>{or_dash(ticket.seat_label)}</td>
                   <td>{class_label(ticket.class)}</td>
-                  <td><span className="status_badge">{ticket.status.replace("_", " ")}</span></td>
+                  <td><span className="status_badge">{title_case(ticket.status)}</span></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </TableWrapper>
       ) : null}
-      <p className="muted"><Link to="/admin/flights">open a flight</Link> to see all of its tickets.</p>
+      <p className="muted"><Link to="/admin/flights">Open a Flight</Link> to See All of Its Tickets.</p>
     </div>
   );
 }

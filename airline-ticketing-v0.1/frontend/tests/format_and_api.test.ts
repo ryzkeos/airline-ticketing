@@ -78,11 +78,11 @@ describe("api service", () => {
 
 describe("form utils", () => {
   it("lists empty required fields", () => {
-    expect(required_errors({ a: " ", b: "x" }, { a: "name", b: "email" })).toEqual({ a: "name is required" });
+    expect(required_errors({ a: " ", b: "x" }, { a: "Name", b: "Email" })).toEqual({ a: "Name Is Required" });
   });
 
   it("gives a safe message for unknown errors", () => {
-    expect(error_message_from(new Error("stack trace here"))).toBe("something went wrong. please try again.");
+    expect(error_message_from(new Error("stack trace here"))).toBe("Something Went Wrong. Please Try Again.");
   });
 });
 

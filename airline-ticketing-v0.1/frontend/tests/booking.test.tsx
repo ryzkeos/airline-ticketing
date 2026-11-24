@@ -54,29 +54,29 @@ const base = {
 async function reach_booking_page() {
   window.history.pushState({}, "", "/search?origin=MNL&destination=CEB&date=2099-03-01");
   render(<App />);
-  await userEvent.click(await screen.findByRole("button", { name: "choose flight PR101" }));
-  await userEvent.click(await screen.findByRole("button", { name: /seat 1A/ }));
-  const next = await screen.findByRole("button", { name: /continue to passenger details/ });
+  await userEvent.click(await screen.findByRole("button", { name: "Choose Flight PR101" }));
+  await userEvent.click(await screen.findByRole("button", { name: /seat 1A/i }));
+  const next = await screen.findByRole("button", { name: /continue to passenger details/i });
   await vi.waitFor(() => expect(next).toBeEnabled());
   await userEvent.click(next);
-  return screen.findByRole("form", { name: "booking" });
+  return screen.findByRole("form", { name: "Booking" });
 }
 
 async function fill_passenger(form: HTMLElement) {
   const q = within(form);
-  await userEvent.selectOptions(q.getByLabelText("passenger 1 title"), "ms");
-  await userEvent.type(q.getByLabelText("passenger 1 date of birth"), "1990-05-05");
-  await userEvent.selectOptions(q.getByLabelText("passenger 1 gender"), "female");
-  await userEvent.type(q.getByLabelText("passenger 1 nationality"), "Filipino");
-  await userEvent.type(q.getByLabelText("passenger 1 id number"), "P1234567");
-  await userEvent.type(q.getByLabelText("passenger 1 id expiry"), "2100-01-01");
-  await userEvent.type(q.getByLabelText("passenger 1 issuing country"), "Philippines");
-  await userEvent.type(q.getByLabelText("passenger 1 emergency contact name"), "Maria Cruz");
-  await userEvent.type(q.getByLabelText("passenger 1 emergency contact phone"), "+63 917 765 4321");
-  await userEvent.type(q.getByLabelText("name on card"), "Ana Cruz");
-  await userEvent.type(q.getByLabelText("card number"), "4242424242424242");
-  await userEvent.type(q.getByLabelText("expiry (MM/YY)"), "12/99");
-  await userEvent.type(q.getByLabelText("cvv"), "123");
+  await userEvent.selectOptions(q.getByLabelText("Passenger 1 Title"), "ms");
+  await userEvent.type(q.getByLabelText("Passenger 1 Date of Birth"), "1990-05-05");
+  await userEvent.selectOptions(q.getByLabelText("Passenger 1 Gender"), "Female");
+  await userEvent.type(q.getByLabelText("Passenger 1 Nationality"), "Filipino");
+  await userEvent.type(q.getByLabelText("Passenger 1 ID Number"), "P1234567");
+  await userEvent.type(q.getByLabelText("Passenger 1 ID Expiry"), "2100-01-01");
+  await userEvent.type(q.getByLabelText("Passenger 1 Issuing Country"), "Philippines");
+  await userEvent.type(q.getByLabelText("Passenger 1 Emergency Contact Name"), "Maria Cruz");
+  await userEvent.type(q.getByLabelText("Passenger 1 Emergency Contact Phone"), "+63 917 765 4321");
+  await userEvent.type(q.getByLabelText("Name on Card"), "Ana Cruz");
+  await userEvent.type(q.getByLabelText("Card Number"), "4242424242424242");
+  await userEvent.type(q.getByLabelText("Expiry (MM/YY)"), "12/99");
+  await userEvent.type(q.getByLabelText("CVV"), "123");
 }
 
 describe("booking page", () => {
@@ -84,40 +84,40 @@ describe("booking page", () => {
     window.history.pushState({}, "", "/booking");
     mock_api(base);
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "no trip to book" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "No Trip to Book" })).toBeInTheDocument();
   });
 
   it("shows the price breakdown and prefills the first passenger from the profile", async () => {
     mock_api(base);
     const form = await reach_booking_page();
-    const price = await within(form).findByLabelText("price summary");
-    expect(within(price).getByText(/VAT \(tax\)/)).toBeInTheDocument();
-    expect(within(price).getByText("total").nextSibling).toHaveTextContent(/3,360\.00/);
-    expect(within(form).getByLabelText("passenger 1 first name")).toHaveValue("Ana");
+    const price = await within(form).findByLabelText("Price Summary");
+    expect(within(price).getByText(/VAT \(tax\)/i)).toBeInTheDocument();
+    expect(within(price).getByText("Total").nextSibling).toHaveTextContent(/3,360\.00/i);
+    expect(within(form).getByLabelText("Passenger 1 First Name")).toHaveValue("Ana");
   });
 
   it("points at empty required fields without calling the server", async () => {
     const { calls } = mock_api(base);
     const form = await reach_booking_page();
-    await within(form).findByLabelText("price summary");
-    await userEvent.click(within(form).getByRole("button", { name: "pay now" }));
-    expect(await within(form).findByText("date of birth is required")).toBeInTheDocument();
-    expect(within(form).getByText("card number is required")).toBeInTheDocument();
+    await within(form).findByLabelText("Price Summary");
+    await userEvent.click(within(form).getByRole("button", { name: "Pay Now" }));
+    expect(await within(form).findByText("Date of Birth Is Required")).toBeInTheDocument();
+    expect(within(form).getByText("Card Number Is Required")).toBeInTheDocument();
     expect(calls.some((call) => call.method === "POST" && call.path === "/bookings")).toBe(false);
   });
 
   it("books, then shows the ticket with a qr code", async () => {
     const { calls } = mock_api({ ...base, "POST /bookings": () => ok(BOOKING, 201) });
     const form = await reach_booking_page();
-    await within(form).findByLabelText("price summary");
+    await within(form).findByLabelText("Price Summary");
     await fill_passenger(form);
-    await userEvent.click(within(form).getByRole("button", { name: "pay now" }));
-    expect(await screen.findByRole("heading", { name: "booking ABC234" })).toBeInTheDocument();
+    await userEvent.click(within(form).getByRole("button", { name: "Pay Now" }));
+    expect(await screen.findByRole("heading", { name: "Booking ABC234" })).toBeInTheDocument();
     const sent = calls.find((call) => call.method === "POST" && call.path === "/bookings")!.body as { legs: unknown; passengers: { passenger_type: string }[]; payment: { method: string } };
     expect(sent.legs).toEqual([{ flight_id: 5, seats: ["1A"] }]);
     expect(sent.passengers[0]!.passenger_type).toBe("adult");
     expect(sent.payment.method).toBe("card");
-    expect(await screen.findByRole("img", { name: "qr code for ticket TK12345678901" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "QR Code for Ticket TK12345678901" })).toBeInTheDocument();
     expect(screen.getByText("TK12345678901")).toBeInTheDocument();
   });
 
@@ -128,13 +128,13 @@ describe("booking page", () => {
       "POST /bookings/9/pay": () => ok(BOOKING),
     });
     const form = await reach_booking_page();
-    await within(form).findByLabelText("price summary");
+    await within(form).findByLabelText("Price Summary");
     await fill_passenger(form);
-    await userEvent.click(within(form).getByRole("button", { name: "pay now" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Pay Now" }));
     expect(await within(form).findByText("the card was declined")).toBeInTheDocument();
-    expect(within(form).getByLabelText("passenger 1 id number")).toHaveValue("P1234567");
-    await userEvent.click(within(form).getByRole("button", { name: "pay now" }));
-    expect(await screen.findByRole("heading", { name: "booking ABC234" })).toBeInTheDocument();
+    expect(within(form).getByLabelText("Passenger 1 ID Number")).toHaveValue("P1234567");
+    await userEvent.click(within(form).getByRole("button", { name: "Pay Now" }));
+    expect(await screen.findByRole("heading", { name: "Booking ABC234" })).toBeInTheDocument();
     expect(calls.filter((call) => call.path === "/bookings")).toHaveLength(1);
     expect(calls.some((call) => call.path === "/bookings/9/pay")).toBe(true);
   });
@@ -147,7 +147,7 @@ describe("my bookings", () => {
     window.history.pushState({}, "", "/bookings");
     mock_api({ ...base, "GET /bookings": () => ok([row]) });
     render(<App />);
-    expect(await screen.findByRole("link", { name: "open booking ABC234" })).toHaveAttribute("href", "/bookings/9");
+    expect(await screen.findByRole("link", { name: "Open Booking ABC234" })).toHaveAttribute("href", "/bookings/9");
     expect(screen.getByText("MNL to CEB")).toBeInTheDocument();
   });
 
@@ -155,10 +155,10 @@ describe("my bookings", () => {
     window.history.pushState({}, "", "/bookings");
     mock_api({ ...base, "GET /bookings": () => ok([]) });
     const { unmount } = render(<App />);
-    expect(await screen.findByRole("heading", { name: "no bookings yet" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "No Bookings Yet" })).toBeInTheDocument();
     unmount();
     mock_api({ ...base, "GET /bookings": () => fail(500, "internal_error", "x") });
     render(<App />);
-    expect(await screen.findByRole("button", { name: "try again" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Try Again" })).toBeInTheDocument();
   });
 });
