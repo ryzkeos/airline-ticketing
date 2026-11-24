@@ -1,8 +1,9 @@
 import type { Db } from "../../infrastructure/database/connection.js";
 import { SEAT_CLASSES, type SeatClass, type SeatStateName } from "../../shared/constants/domain.js";
+import { build_layout, derive_dimensions } from "./layout.js";
 import { expire_holds } from "./operations.js";
 import { peek_seat_map } from "./store.js";
-import type { SeatCell, SeatCounts, SeatMap } from "./types.js";
+import type { AircraftLayoutInput, CabinInput, SeatCell, SeatCounts, SeatMap } from "./types.js";
 
 /**
  * the loaded 2d array for a flight. expired holds are released first, so the
@@ -103,6 +104,18 @@ export interface SeatMapViewOptions {
   viewer_id?: number;
   /** seat label to passenger name, for the admin seat map */
   passenger_by_label?: ReadonlyMap<string, string>;
+}
+
+/**
+ * the seat map an aircraft would have, without saving anything. it runs the same
+ * build_layout that real flights use, so what an admin previews is what passengers get.
+ * throws a validation error when the cabins do not make a valid layout.
+ */
+export function preview_layout(cabins: readonly CabinInput[]): { dimensions: AircraftLayoutInput; seat_map: SeatMapView } {
+  const dimensions = derive_dimensions(cabins);
+  const grid = build_layout(dimensions, cabins);
+  const map: SeatMap = { flight_id: 0, rows: grid.length, columns: dimensions.columns, grid };
+  return { dimensions, seat_map: to_seat_map(map) };
 }
 
 /**

@@ -1,7 +1,10 @@
 import { NavLink, Outlet } from "react-router-dom";
 
 // each admin screen adds its link here.
-export const ADMIN_NAV = [{ to: "/admin/airports", label: "airports" }];
+export const ADMIN_NAV = [
+  { to: "/admin/airports", label: "airports" },
+  { to: "/admin/aircraft", label: "aircraft" },
+];
 
 export function AdminLayout() {
   return (
