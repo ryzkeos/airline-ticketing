@@ -1,6 +1,7 @@
 import { validation_error } from "../../core/errors/app_error.js";
 import { format_seat_label } from "./seat_label.js";
 import type { AircraftLayoutInput, Cell, CabinInput } from "./types.js";
+import { title_case } from "../../shared/utils/text_utils.js";
 
 export const SEAT_LETTERS = "ABCDEFGHIJKL";
 
@@ -8,11 +9,11 @@ export const SEAT_LETTERS = "ABCDEFGHIJKL";
 export function parse_columns_layout(columns_layout: string): number[] {
   const groups = columns_layout.split("-").map((part) => Number(part));
   if (groups.length === 0 || groups.some((size) => !Number.isInteger(size) || size < 1)) {
-    throw validation_error(`columns layout "${columns_layout}" is not valid, use a form like 3-3 or 2-4-2`);
+    throw validation_error(`Columns Layout "${columns_layout}" Is Not Valid, Use a Form Like 3-3 or 2-4-2`);
   }
   const seats = groups.reduce((sum, size) => sum + size, 0);
   if (seats > SEAT_LETTERS.length) {
-    throw validation_error(`columns layout "${columns_layout}" has more than ${SEAT_LETTERS.length} seats in a row`);
+    throw validation_error(`Columns Layout "${columns_layout}" Has More Than ${SEAT_LETTERS.length} Seats in a Row`);
   }
   return groups;
 }
@@ -46,20 +47,20 @@ export function derive_dimensions(cabins: readonly CabinInput[]): AircraftLayout
  * a cabin narrower than the aircraft is centered, extra padding goes on the right.
  */
 export function build_layout(aircraft: AircraftLayoutInput, cabins: readonly CabinInput[]): Cell[][] {
-  if (cabins.length === 0) throw validation_error("an aircraft needs at least one cabin");
+  if (cabins.length === 0) throw validation_error("An Aircraft Needs at Least One Cabin");
 
   const ordered = [...cabins].sort((a, b) => a.start_row - b.start_row);
   let next_row = 1;
   for (const cabin of ordered) {
     if (cabin.start_row !== next_row) {
       throw validation_error(
-        `cabin rows must be continuous, expected ${cabin.class} to start at row ${next_row} but it starts at ${cabin.start_row}`,
+        `Cabin Rows Must Be Continuous, Expected ${title_case(cabin.class)} to Start at Row ${next_row} but It Starts at ${cabin.start_row}`,
       );
     }
     next_row = cabin.end_row + 1;
   }
   if (next_row - 1 !== aircraft.rows) {
-    throw validation_error(`cabins cover ${next_row - 1} rows but the aircraft has ${aircraft.rows}`);
+    throw validation_error(`Cabins Cover ${next_row - 1} Rows but the Aircraft Has ${aircraft.rows}`);
   }
 
   const grid: Cell[][] = [];
@@ -70,7 +71,7 @@ export function build_layout(aircraft: AircraftLayoutInput, cabins: readonly Cab
     const width = cabin_width(cabin.columns_layout);
     if (width > aircraft.columns) {
       throw validation_error(
-        `${cabin.class} layout ${cabin.columns_layout} needs ${width} columns but the aircraft has ${aircraft.columns}`,
+        `${title_case(cabin.class)} Layout ${cabin.columns_layout} Needs ${width} Columns but the Aircraft Has ${aircraft.columns}`,
       );
     }
     const pad_left = Math.floor((aircraft.columns - width) / 2);
@@ -113,7 +114,7 @@ export function build_layout(aircraft: AircraftLayoutInput, cabins: readonly Cab
   }
 
   if (seat_count !== aircraft.total_seats) {
-    throw validation_error(`layout has ${seat_count} seats but the aircraft says ${aircraft.total_seats}`);
+    throw validation_error(`Layout Has ${seat_count} Seats but the Aircraft Says ${aircraft.total_seats}`);
   }
   return grid;
 }

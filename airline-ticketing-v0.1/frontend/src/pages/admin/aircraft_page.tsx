@@ -80,7 +80,7 @@ function use_layout_preview(drafts: readonly CabinDraft[]): PreviewState {
 
 function LayoutPreviewBox({ preview }: { preview: PreviewState }) {
   if (preview.status === "idle") {
-    return <p>Fill in Every Cabin to See the Seat Map.</p>;
+    return <p>Fill In Every Cabin to See the Seat Map.</p>;
   }
   if (preview.status === "error") return <Banner kind="danger">{preview.message}</Banner>;
   const data = preview.status === "ready" ? preview.data : preview.data;

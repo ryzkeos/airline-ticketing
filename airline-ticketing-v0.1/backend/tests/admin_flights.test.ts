@@ -86,7 +86,7 @@ describe("create flight", () => {
     const { agent } = await setup();
     const res = await agent.post("/api/admin/flights").send(flight_body({ pricing: [rule("first", 900000)] }));
     expect(res.status).toBe(400);
-    expect(res.body.error.details).toContainEqual({ field: "pricing", message: "economy needs a price and fare rule" });
+    expect(res.body.error.details).toContainEqual({ field: "pricing", message: "Economy Needs a Price and Fare Rule" });
   });
 
   it("rejects bad times and reports all of them", async () => {
@@ -107,7 +107,7 @@ describe("create flight", () => {
   it("rejects a departure in the past and a not refundable fare with a refund percent", async () => {
     const { agent } = await setup();
     const past = await agent.post("/api/admin/flights").send(flight_body({ departure_local: "2020-03-01T09:00", boarding_local: "2020-03-01T08:20", checkin_open_local: "2020-02-28T09:00", checkin_close_local: "2020-03-01T08:00", arrival_local: "2020-03-01T10:30" }));
-    expect(past.body.error.details).toContainEqual({ field: "departure_local", message: "must be in the future" });
+    expect(past.body.error.details).toContainEqual({ field: "departure_local", message: "Must Be in the Future" });
     const bad = await agent.post("/api/admin/flights").send(flight_body({ pricing: [rule("first", 1), rule("economy", 1, { is_refundable: false, refund_percent: 50 })] }));
     expect(bad.body.error.details[0].field).toBe("pricing.1.refund_percent");
   });

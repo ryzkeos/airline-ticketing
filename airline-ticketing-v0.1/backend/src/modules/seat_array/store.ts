@@ -25,7 +25,7 @@ export function load_layout_for_flight(db: Db, flight_id: number): Cell[][] {
         WHERE f.id = ?`,
     )
     .get(flight_id) as { id: number; rows: number; columns: number; total_seats: number } | undefined;
-  if (!aircraft) throw not_found_error("flight not found");
+  if (!aircraft) throw not_found_error("Flight Not Found");
 
   const cabins = db
     .prepare("SELECT class, start_row, end_row, columns_layout FROM aircraft_cabin WHERE aircraft_id = ?")

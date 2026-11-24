@@ -53,9 +53,9 @@ function bookable_flight(db: Db, id: number) {
   const flight = db.prepare("SELECT id, status, departure_at FROM flight WHERE id = ? AND deleted_at IS NULL").get(id) as
     | { id: number; status: string; departure_at: string }
     | undefined;
-  if (!flight) throw not_found_error("flight not found");
+  if (!flight) throw not_found_error("Flight Not Found");
   if (!BOOKABLE_STATUSES.includes(flight.status) || flight.departure_at <= new Date().toISOString()) {
-    throw conflict_error("this flight is no longer open for booking");
+    throw conflict_error("This Flight Is No Longer Open for Booking");
   }
   return flight;
 }
@@ -80,13 +80,13 @@ export function create_flight_search_router(context: AppContext): Router {
     }[];
     const origin = airports.find((airport) => airport.code === query.origin);
     const destination = airports.find((airport) => airport.code === query.destination);
-    if (!origin || !destination) throw not_found_error("airport not found");
-    if (origin.id === destination.id) throw validation_error("some fields are missing or invalid", [{ field: "destination", message: "must be different from the origin" }]);
+    if (!origin || !destination) throw not_found_error("Airport Not Found");
+    if (origin.id === destination.id) throw validation_error("Some Fields Are Missing or Invalid", [{ field: "destination", message: "Must Be Different From the Origin" }]);
 
     // the date is a day at the origin airport, so the range starts at local midnight there
     const from = local_to_utc(`${add_days(query.date, -query.flex)}T00:00`, origin.timezone);
     const to = local_to_utc(`${add_days(query.date, query.flex + 1)}T00:00`, origin.timezone);
-    if (!from || !to) throw validation_error("some fields are missing or invalid", [{ field: "date", message: "is not a real date" }]);
+    if (!from || !to) throw validation_error("Some Fields Are Missing or Invalid", [{ field: "date", message: "Is Not a Real Date" }]);
 
     const now = new Date().toISOString();
     // binary search finds the departure window, the filters below only look at that slice
@@ -130,7 +130,7 @@ export function create_flight_search_router(context: AppContext): Router {
     const { id } = id_param.parse(req.params);
     const viewer_id = (req.user as { id: number }).id;
     const flight = db.prepare("SELECT id FROM flight WHERE id = ? AND deleted_at IS NULL").get(id);
-    if (!flight) throw not_found_error("flight not found");
+    if (!flight) throw not_found_error("Flight Not Found");
     const map = get_seat_map(db, id);
     const fee_for = make_seat_fee(db, id);
     const seat_fees: Record<string, number> = {};
@@ -165,7 +165,7 @@ export function create_flight_search_router(context: AppContext): Router {
     const refs: SeatRef[] = [];
     for (const label of wanted) {
       const ref = find_ref(map, label);
-      if (!ref) throw not_found_error(`seat ${label} not found`);
+      if (!ref) throw not_found_error(`Seat ${label} Not Found`);
       refs.push(ref);
     }
 

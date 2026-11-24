@@ -16,8 +16,8 @@ export function create_admin_user_router(context: AppContext): Router {
 
     db.transaction(() => {
       const target = find_user_by_id(db, id);
-      if (!target) throw not_found_error("user not found");
-      if (target.role === "admin") throw conflict_error("this user is already an admin");
+      if (!target) throw not_found_error("User Not Found");
+      if (target.role === "admin") throw conflict_error("This User Is Already an Admin");
       update_user_role(db, id, "admin");
       write_audit_log(db, {
         actor_id,

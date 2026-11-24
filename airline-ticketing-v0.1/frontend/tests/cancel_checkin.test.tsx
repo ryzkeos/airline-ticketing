@@ -39,15 +39,15 @@ describe("check in", () => {
       "POST /bookings/9/check_in": () => ok(booking([ticket({ status: "checked_in", checked_in_at: hours(0) })])),
     });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "Check in for PR101" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Check In for PR101" }));
     expect(await screen.findByText("Boarding Pass Ready")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Check in for PR101" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Check In for PR101" })).not.toBeInTheDocument();
   });
 
   it("is disabled before the window opens", async () => {
     mock_api({ ...auth, "GET /bookings/9": () => ok(booking([ticket({ checkin_open_at: hours(5) })])) });
     render(<App />);
-    expect(await screen.findByRole("button", { name: "Check in for PR101" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Check In for PR101" })).toBeDisabled();
   });
 
   it("shows delays and cancellations on the ticket", async () => {

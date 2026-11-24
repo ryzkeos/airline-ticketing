@@ -4,6 +4,7 @@ import { find_active_session } from "../../modules/auth/session_service.js";
 import type { PublicUser } from "../../modules/auth/user_repository.js";
 import type { UserRole } from "../../shared/constants/domain.js";
 import { forbidden_error, unauthenticated_error } from "../errors/app_error.js";
+import { title_case } from "../../shared/utils/text_utils.js";
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -40,7 +41,7 @@ export const require_auth: RequestHandler = (req, _res, next) => {
 export function require_role(role: UserRole): RequestHandler {
   return (req, _res, next) => {
     if (!req.user) return next(unauthenticated_error());
-    if (req.user.role !== role) return next(forbidden_error("this action needs the " + role + " role"));
+    if (req.user.role !== role) return next(forbidden_error(`This Action Needs the ${title_case(role)} Role`));
     next();
   };
 }
