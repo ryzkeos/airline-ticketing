@@ -80,8 +80,8 @@ export async function seed_sample_data(db: Db, env: Environment, now = new Date(
     const small = (await admin.call("POST", "/api/admin/aircraft", { model: "Airbus A320", registration: "RP-C3202", cabins: SMALL_CABINS, exit_rows: "6,7" })).id;
 
     await admin.call("POST", "/api/admin/tax_fees", { name: "VAT", category: "tax", type: "percent", value: 12, applies_to: "fare" });
-    await admin.call("POST", "/api/admin/tax_fees", { name: "Airport terminal fee", category: "fee", type: "fixed", value: 75000, applies_to: "total" });
-    await admin.call("POST", "/api/admin/tax_fees", { name: "Fuel surcharge", category: "fee", type: "fixed", value: 30000, applies_to: "per_passenger" });
+    await admin.call("POST", "/api/admin/tax_fees", { name: "Airport Terminal Fee", category: "fee", type: "fixed", value: 75000, applies_to: "total" });
+    await admin.call("POST", "/api/admin/tax_fees", { name: "Fuel Surcharge", category: "fee", type: "fixed", value: 30000, applies_to: "per_passenger" });
     const valid_to = new Date(now.getTime() + 365 * 86_400_000).toISOString().slice(0, 10);
     const valid_from = new Date(now.getTime() - 30 * 86_400_000).toISOString().slice(0, 10);
     await admin.call("POST", "/api/admin/promo_codes", { code: "WELCOME10", discount_type: "percent", value: 10, valid_from, valid_to, max_uses: 100 });
@@ -98,7 +98,7 @@ export async function seed_sample_data(db: Db, env: Environment, now = new Date(
         flight_number: `PR${next_number}`, airline: "Sample Air", aircraft_id,
         origin_airport_id: airport_id[from], destination_airport_id: airport_id[to],
         departure_local: at(0, from), boarding_local: at(-40, from), checkin_open_local: at(-24 * 60, from), checkin_close_local: at(-60, from),
-        arrival_local: at(minutes, to), terminal: "3", gate: `B${next_number % 20}`, meal_service: minutes > 150 ? "meal" : "snack",
+        arrival_local: at(minutes, to), terminal: "3", gate: `B${next_number % 20}`, meal_service: minutes > 150 ? "Meal" : "Snack",
         pricing: prices.map(([c, p, r]) => fare(c, p, r ?? true)),
         seat_extras: [{ type: "window", fee: 20000 }, { type: "aisle", fee: 15000 }, { type: "exit_row", fee: 50000 }, { type: "extra_legroom", fee: 60000 }],
         ...extra,
@@ -169,8 +169,8 @@ export async function seed_sample_data(db: Db, env: Environment, now = new Date(
     const to_block = free_economy.slice(0, Math.max(0, free_economy.length - 3));
     for (let i = 0; i < to_block.length; i += 12) await admin.call("POST", `/api/admin/flights/${f_crk_ceb}/seats/block`, { seats: to_block.slice(i, i + 12) });
 
-    await admin.call("PUT", `/api/admin/flights/${f_delayed}/status`, { status: "delayed", delay_minutes: 45, reason: "late arriving aircraft" });
-    await admin.call("PUT", `/api/admin/flights/${f_cancelled}/status`, { status: "cancelled", reason: "aircraft maintenance" });
+    await admin.call("PUT", `/api/admin/flights/${f_delayed}/status`, { status: "delayed", delay_minutes: 45, reason: "Late Arriving Aircraft" });
+    await admin.call("PUT", `/api/admin/flights/${f_cancelled}/status`, { status: "cancelled", reason: "Aircraft Maintenance" });
     void [f_dvo_mnl, f_sin_mnl, f_hkg_mnl, f_ceb_dvo];
 
     return { airports: AIRPORTS.length, flights: next_number - 100, bookings, customers: people.length };

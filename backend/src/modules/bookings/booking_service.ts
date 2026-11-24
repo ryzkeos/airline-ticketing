@@ -388,7 +388,7 @@ export function pay_booking(db: Db, user_id: number, booking_id: number, payment
 
         db.prepare("INSERT INTO payment (booking_id, method, amount, status, reference) VALUES (?, ?, ?, 'paid', ?)").run(booking_id, result.method, booking.total, result.reference);
         db.prepare("UPDATE booking SET status = 'confirmed' WHERE id = ?").run(booking_id);
-        db.prepare("INSERT INTO notification (user_id, type, body) VALUES (?, 'booking_confirmed', ?)").run(user_id, `your booking ${booking.pnr} is confirmed`);
+        db.prepare("INSERT INTO notification (user_id, type, body) VALUES (?, 'booking_confirmed', ?)").run(user_id, `Your Booking ${booking.pnr} Is Confirmed`);
         return { paid: true };
       })
       .immediate();
