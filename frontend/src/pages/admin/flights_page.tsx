@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Banner } from "../../components/common/banner";
 import { Button } from "../../components/common/button";
@@ -464,6 +465,7 @@ export function FlightsPage() {
                   <td>{flight.aircraft_registration}</td>
                   <td>
                     <div className="table_actions">
+                      <Link className="btn btn_secondary" to={`/admin/flights/${flight.id}/tickets`} aria-label={`tickets of ${flight.flight_number}`}>tickets</Link>
                       <Button variant="secondary" onClick={() => set_changing(flight)} aria-label={`change status of ${flight.flight_number}`}>status</Button>
                       <Button variant="secondary" onClick={() => set_editing(flight.id)} aria-label={`edit ${flight.flight_number}`}>edit</Button>
                       <Button variant="ghost" onClick={() => remove(flight)} aria-label={`delete ${flight.flight_number}`}>delete</Button>
