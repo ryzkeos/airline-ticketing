@@ -22,26 +22,26 @@ describe("taxes and promos page", () => {
     mock_api(base);
     render(<App />);
     expect(await screen.findByText("12%")).toBeInTheDocument();
-    expect(screen.getByText(/750\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/750\.00/i)).toBeInTheDocument();
     expect(screen.getByText("4 / 100")).toBeInTheDocument();
   });
 
   it("shows an empty state and an error state for each section", async () => {
     mock_api({ ...base, "GET /admin/tax_fees": () => ok([]), "GET /admin/promo_codes": () => fail(500, "internal_error", "x") });
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "no taxes or fees yet" })).toBeInTheDocument();
-    expect(await screen.findByRole("button", { name: "try again" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "No Taxes or Fees Yet" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Try Again" })).toBeInTheDocument();
   });
 
   it("sends a fixed fee in cents", async () => {
     const { calls } = mock_api({ ...base, "POST /admin/tax_fees": () => ok(TERMINAL, 201) });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "add tax or fee" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Add Tax or Fee" }));
     const dialog = await screen.findByRole("dialog");
-    await userEvent.type(within(dialog).getByLabelText("name"), "security fee");
-    await userEvent.selectOptions(within(dialog).getByLabelText("type"), "fixed");
-    await userEvent.type(within(dialog).getByLabelText("amount (PHP)"), "125.50");
-    await userEvent.click(within(dialog).getByRole("button", { name: "save" }));
+    await userEvent.type(within(dialog).getByLabelText("Name"), "security fee");
+    await userEvent.selectOptions(within(dialog).getByLabelText("Type"), "fixed");
+    await userEvent.type(within(dialog).getByLabelText("Amount (PHP)"), "125.50");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
     await vi.waitFor(() => expect(calls.some((call) => call.method === "POST" && call.path === "/admin/tax_fees")).toBe(true));
     expect(calls.find((call) => call.method === "POST")!.body).toMatchObject({ name: "security fee", type: "fixed", value: 12550 });
   });
@@ -49,18 +49,18 @@ describe("taxes and promos page", () => {
   it("checks promo fields before calling the server", async () => {
     const { calls } = mock_api(base);
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "add promo code" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Add Promo Code" }));
     const dialog = await screen.findByRole("dialog");
-    await userEvent.click(within(dialog).getByRole("button", { name: "save" }));
-    expect(await within(dialog).findByText("enter a whole number, 1 or more")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(await within(dialog).findByText("Enter a Whole Number, 1 or More")).toBeInTheDocument();
     expect(calls.some((call) => call.method === "POST")).toBe(false);
   });
 
   it("shows the server message when a used code cannot be deleted", async () => {
     mock_api({ ...base, "DELETE /admin/promo_codes/1": () => fail(409, "conflict", "code WELCOME10 was used 4 time(s) and cannot be deleted") });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "delete WELCOME10" }));
-    await userEvent.click(await screen.findByRole("button", { name: "delete" }));
-    expect(await screen.findByText(/cannot be deleted/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Delete WELCOME10" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    expect(await screen.findByText(/cannot be deleted/i)).toBeInTheDocument();
   });
 });

@@ -26,19 +26,19 @@ describe("admin operations", () => {
     window.history.pushState({}, "", "/admin");
     mock_api({ ...base, "GET /admin/dashboard": () => ok(DASH) });
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "dashboard" })).toBeInTheDocument();
-    expect(await screen.findByText("net revenue")).toBeInTheDocument();
-    const table = screen.getByRole("region", { name: "flight seat use" });
+    expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
+    expect(await screen.findByText("Net Revenue")).toBeInTheDocument();
+    const table = screen.getByRole("region", { name: "Flight Seat Use" });
     expect(within(table).getByText("PR101")).toBeInTheDocument();
-    expect(screen.getByText(/ABC123/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "export bookings" })).toHaveAttribute("href", "/api/admin/export/bookings.csv");
+    expect(screen.getByText(/ABC123/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Export Bookings" })).toHaveAttribute("href", "/api/admin/export/bookings.csv");
   });
 
   it("shows an error with retry when the dashboard fails", async () => {
     window.history.pushState({}, "", "/admin/dashboard");
     mock_api({ ...base, "GET /admin/dashboard": () => fail(500, "internal_error", "boom") });
     render(<App />);
-    expect(await screen.findByRole("button", { name: "try again" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Try Again" })).toBeInTheDocument();
   });
 
   it("lists flight tickets, filters, and blocks seats", async () => {
@@ -56,18 +56,18 @@ describe("admin operations", () => {
       "POST /admin/flights/7/seats/block": () => ok({ blocked: ["2B"] }),
     });
     render(<App />);
-    const table = await screen.findByRole("region", { name: "tickets" });
+    const table = await screen.findByRole("region", { name: "Tickets" });
     expect(within(table).getByText("Juan Dela Cruz")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "export csv" })).toHaveAttribute("href", "/api/admin/flights/7/manifest.csv");
+    expect(screen.getByRole("link", { name: "Export CSV" })).toHaveAttribute("href", "/api/admin/flights/7/manifest.csv");
 
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText("seats"), "2b");
-    await user.click(screen.getByRole("button", { name: "block" }));
-    expect(await screen.findByText("seats blocked")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Seats"), "2b");
+    await user.click(screen.getByRole("button", { name: "Block" }));
+    expect(await screen.findByText("Seats Blocked")).toBeInTheDocument();
     expect(calls.find((c) => c.method === "POST")?.body).toEqual({ seats: ["2B"] });
 
-    await user.selectOptions(screen.getByLabelText("ticket status"), "checked_in");
-    expect(await screen.findByText("no tickets")).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Ticket Status"), "checked_in");
+    expect(await screen.findByText("No Tickets")).toBeInTheDocument();
   });
 
   it("searches customers and opens one", async () => {
@@ -79,10 +79,10 @@ describe("admin operations", () => {
       "GET /admin/customers/5": () => ok({ ...row, address: "Manila", bookings: [{ id: 1, pnr: "XYZ789", trip_type: "one_way", total: 250000, status: "confirmed", created_at: "2099-01-01T00:00:00.000Z" }] }),
     });
     render(<App />);
-    const table = await screen.findByRole("region", { name: "customers" });
+    const table = await screen.findByRole("region", { name: "Customers" });
     expect(within(table).getByText("ben@example.com")).toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole("button", { name: "view Ben Santos" }));
-    expect(await screen.findByText(/XYZ789/)).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: "View Ben Santos" }));
+    expect(await screen.findByText(/XYZ789/i)).toBeInTheDocument();
   });
 
   it("finds tickets only after two characters", async () => {
@@ -90,9 +90,9 @@ describe("admin operations", () => {
     const hit = { id: 1, ticket_number: "T-1", status: "booked", seat_label: "2A", class: "economy", flight_number: "PR101", departure_at: "2099-03-01T01:00:00.000Z", booking_id: 1, pnr: "ABC123", passenger_name: "Juan Dela Cruz" };
     mock_api({ ...base, "GET /admin/tickets?q=ABC": () => ok([hit]) });
     render(<App />);
-    expect(await screen.findByText("search for a ticket")).toBeInTheDocument();
-    await userEvent.setup().type(screen.getByLabelText("ticket number, pnr or passenger name"), "ABC");
-    const table = await screen.findByRole("region", { name: "ticket results" });
+    expect(await screen.findByText("Search for a Ticket")).toBeInTheDocument();
+    await userEvent.setup().type(screen.getByLabelText("Ticket Number, PNR or Passenger Name"), "ABC");
+    const table = await screen.findByRole("region", { name: "Ticket Results" });
     expect(within(table).getByText("Juan Dela Cruz")).toBeInTheDocument();
   });
 });
