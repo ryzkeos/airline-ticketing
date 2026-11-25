@@ -73,13 +73,6 @@
 }
 .page_narrow { max-width: var(--form_width); }
 .page:focus { outline: none; }
-.app_footer {
-  padding: var(--space_4);
-  text-align: center;
-  font-size: var(--text_sm);
-  color: var(--color_text_muted);
-  border-top: var(--border_width) solid var(--color_border);
-}
 
 .stack { display: grid; gap: var(--space_4); }
 .row_actions { display: flex; flex-wrap: wrap; gap: var(--space_2); align-items: center; }
@@ -441,3 +434,36 @@ fieldset.repeat_row { margin: 0 0 var(--space_3); min-width: 0; }
 .filter_row { display: flex; flex-wrap: wrap; gap: var(--space_3); align-items: start; }
 .filter_row > * { flex: 1 1 14rem; }
 td.truncate { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* landing page */
+.page_full { max-width: none; padding: 0; display: flex; flex-direction: column; }
+.landing {
+  position: relative;
+  flex: 1;
+  min-height: 30rem;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: var(--space_6) var(--space_4);
+  background: linear-gradient(180deg, var(--color_surface_alt) 0%, var(--color_bg) 100%);
+}
+.landing_content { position: relative; z-index: 1; display: grid; gap: var(--space_4); justify-items: center; text-align: center; max-width: 36rem; }
+.landing_content h1 { font-size: clamp(2.25rem, 8vw, 4rem); line-height: var(--leading_tight); }
+.landing_content p { margin: 0; font-size: var(--text_lg); color: var(--color_text_muted); }
+.sky { position: absolute; inset: 0; pointer-events: none; color: var(--color_text_muted); }
+.sky_plane, .sky_cloud { position: absolute; left: 0; display: block; will-change: transform; animation-iteration-count: infinite; animation-timing-function: linear; }
+.sky_plane { opacity: 0.55; color: var(--color_primary); animation-name: sky_fly; }
+.sky_cloud { opacity: 0.25; animation-name: sky_drift; }
+.sky svg { display: block; width: 100%; height: auto; }
+@keyframes sky_fly { from { transform: translateX(-20vw); } to { transform: translateX(110vw); } }
+@keyframes sky_drift { from { transform: translateX(110vw); } to { transform: translateX(-30vw); } }
+@media (prefers-reduced-motion: reduce) {
+  .sky_plane, .sky_cloud { animation: none; }
+  .sky_plane { transform: translateX(20vw); }
+  .sky_cloud { transform: translateX(60vw); }
+}
+
+/* dialog over a blurred page, with centered texts */
+.modal_backdrop_blur { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.modal_dialog_centered { text-align: center; }
+.modal_dialog_centered .field { text-align: left; }

@@ -74,6 +74,8 @@ an admin sees an admin link with these screens: airports, aircraft, flights, and
 
 ### user flow
 
+visitors who are not logged in see a landing page with an animated sky of airplanes, the title Airline Ticketing, and a Get Started button. the button opens the login dialog over a blurred page. the address `/login` opens the same page with the dialog already open.
+
 search flights by airport code and date (with a flexible date range), pick seats on the seat map, fill in passengers, then pay. a held seat is kept for 10 minutes. payment is simulated: any valid card is accepted, and card number `4000 0000 0000 0002` is declined so you can test the failure path. a declined payment keeps the booking and seats held, and you can retry. after payment each passenger gets a ticket with a qr code. my bookings lets you cancel (with a refund preview), check in, and read notifications about delays and cancellations.
 
 ### pricing and refund rules

@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../components/common/button";
 import { Icon } from "../components/common/icon";
 import { ThemeToggle } from "../components/common/theme_toggle";
@@ -10,6 +10,9 @@ export function MainLayout() {
   const { user, logout } = use_auth();
   const toast = use_toast();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  // visitors who are not logged in get the full screen landing page
+  const landing = !user && (pathname === "/" || pathname === "/login");
 
   const on_logout = async () => {
     try {
@@ -30,7 +33,7 @@ export function MainLayout() {
         <div className="app_header_inner">
           <Link to="/" className="brand_link">
             <Icon name="plane" size={24} />
-            <span>Airline-Ticketing</span>
+            <span>Airline Ticketing</span>
           </Link>
           <nav className="app_nav" aria-label="Main">
             <NavLink to="/" end>
@@ -67,10 +70,9 @@ export function MainLayout() {
           </div>
         </div>
       </header>
-      <main id="main" className="page" tabIndex={-1}>
+      <main id="main" className={`page${landing ? " page_full" : ""}`} tabIndex={-1}>
         <Outlet />
       </main>
-      <footer className="app_footer">Airline-Ticketing v0.1, a Local School Project. Payments Are Simulated.</footer>
     </>
   );
 }
