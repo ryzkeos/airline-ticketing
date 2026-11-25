@@ -33,7 +33,7 @@ export function NotificationsPage() {
       {!data && status === "error" ? <ErrorState message={error?.message ?? "Could Not Load Notifications"} on_retry={reload} /> : null}
       {data && data.length === 0 ? <EmptyState title="No Notifications" description="Delays, Cancellations and Booking Updates Show up Here." /> : null}
       {data && data.length > 0 ? (
-        <ul className="stack" aria-label="Notifications">
+        <ul className="stack plain_list" aria-label="Notifications">
           {data.map((item) => (
             <li key={item.id} className="card">
               <p>

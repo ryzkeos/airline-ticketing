@@ -418,7 +418,9 @@
   pointer-events: none;
 }
 .modal_dialog_wide { width: min(60rem, 100%); }
-.form_grid { display: grid; gap: 0 var(--space_4); grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+/* fields share each row evenly: one fills the row, two or three split it */
+.form_grid { display: flex; flex-wrap: wrap; gap: 0 var(--space_4); }
+.form_grid > * { flex: 1 1 11rem; min-width: 0; }
 .repeat_row {
   padding: var(--space_3) var(--space_4);
   margin-block: var(--space_3);
@@ -634,3 +636,10 @@ td.truncate { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white
 .auth_switch { margin: var(--space_4) 0 0; }
 .modal_dialog_centered:has(.help_list) h2 { font-size: var(--text_xl); font-weight: var(--weight_bold); }
 .flight_card_hint { color: var(--color_text_muted); }
+
+.plain_list { list-style: none; margin: 0; padding: 0; }
+a.icon_btn { text-decoration: none; }
+a.icon_btn[aria-current="page"] { color: var(--color_text); background: var(--color_surface_alt); }
+.table_wrapper th.actions_col,
+.table_wrapper td.actions_col { text-align: center; }
+.row_buttons { display: inline-flex; justify-content: center; gap: var(--space_2); }

@@ -1,4 +1,10 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { CancelModal } from "../components/booking/cancel_modal";
+import { Button } from "../components/common/button";
+import { use_toast } from "../components/common/toast_provider";
+import { error_message_from } from "../shared/utils/form_utils";
+import type { BookingDetail } from "../types/booking_types";
 import { SkeletonLines } from "../components/common/skeleton";
 import { EmptyState, ErrorState } from "../components/common/state_blocks";
 import { TableWrapper } from "../components/common/table_wrapper";
@@ -8,6 +14,22 @@ import { format_date_time, format_money, title_case } from "../shared/utils/form
 
 export function BookingsPage() {
   const { status, data, error, reload } = use_async_data(booking_service.list);
+  const navigate = useNavigate();
+  const toast = use_toast();
+  const [cancelling, set_cancelling] = useState<BookingDetail | null>(null);
+  const [loading_id, set_loading_id] = useState<number | null>(null);
+
+  // the cancel dialog needs the tickets, so the booking is loaded first
+  const start_cancel = async (id: number) => {
+    set_loading_id(id);
+    try {
+      set_cancelling(await booking_service.get(id));
+    } catch (caught) {
+      toast.show(error_message_from(caught), "error");
+    } finally {
+      set_loading_id(null);
+    }
+  };
   return (
     <div className="stack">
       <h1>My Bookings</h1>
@@ -27,6 +49,7 @@ export function BookingsPage() {
                 <th>Status</th>
                 <th className="numeric">Passengers</th>
                 <th className="numeric">Total</th>
+                <th className="actions_col">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -45,12 +68,39 @@ export function BookingsPage() {
                     <td><span className="status_badge">{title_case(booking.status)}</span></td>
                     <td className="numeric">{booking.passenger_count}</td>
                     <td className="numeric">{format_money(booking.total)}</td>
+                    <td className="actions_col">
+                      <div className="row_buttons">
+                        <Button variant="secondary" onClick={() => navigate(`/bookings/${booking.id}`)} aria-label={`View Booking ${booking.pnr}`}>
+                          View
+                        </Button>
+                        <Button
+                          variant="danger"
+                          onClick={() => start_cancel(booking.id)}
+                          loading={loading_id === booking.id}
+                          disabled={!booking.can_cancel}
+                          title={booking.can_cancel ? undefined : "Departed or Not Refundable"}
+                          aria-label={`Cancel Booking ${booking.pnr}`}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </TableWrapper>
+      ) : null}
+      {cancelling ? (
+        <CancelModal
+          booking={cancelling}
+          onClose={() => set_cancelling(null)}
+          onDone={() => {
+            set_cancelling(null);
+            reload();
+          }}
+        />
       ) : null}
     </div>
   );

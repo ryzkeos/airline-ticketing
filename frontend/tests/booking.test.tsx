@@ -141,7 +141,7 @@ describe("booking page", () => {
 });
 
 describe("my bookings", () => {
-  const row = { id: 9, pnr: "ABC234", trip_type: "one_way", total: 336000, status: "confirmed", created_at: "2099-01-01T00:00:00.000Z", passenger_count: 1, legs: [{ flight_number: "PR101", origin: "MNL", destination: "CEB", departure_at: "2099-03-01T01:00:00.000Z" }] };
+  const row = { id: 9, pnr: "ABC234", trip_type: "one_way", total: 336000, status: "confirmed", created_at: "2099-01-01T00:00:00.000Z", passenger_count: 1, can_cancel: true, legs: [{ flight_number: "PR101", origin: "MNL", destination: "CEB", departure_at: "2099-03-01T01:00:00.000Z" }] };
 
   it("lists bookings with a link to each", async () => {
     window.history.pushState({}, "", "/bookings");
@@ -149,6 +149,15 @@ describe("my bookings", () => {
     render(<App />);
     expect(await screen.findByRole("link", { name: "Open Booking ABC234" })).toHaveAttribute("href", "/bookings/9");
     expect(screen.getByText("MNL to CEB")).toBeInTheDocument();
+  });
+
+  it("has view and cancel actions, with cancel off when it cannot be used", async () => {
+    window.history.pushState({}, "", "/bookings");
+    mock_api({ ...base, "GET /bookings": () => ok([row, { ...row, id: 10, pnr: "XYZ789", can_cancel: false }]) });
+    render(<App />);
+    expect(await screen.findByRole("button", { name: "View Booking ABC234" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Cancel Booking ABC234" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Cancel Booking XYZ789" })).toBeDisabled();
   });
 
   it("shows empty and error states", async () => {
