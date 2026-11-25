@@ -153,7 +153,7 @@ describe("my bookings", () => {
     const id = made.body.data.id;
     const list = await user.get("/api/bookings");
     expect(list.body.data).toHaveLength(1);
-    expect(list.body.data[0]).toMatchObject({ id, status: "confirmed", passenger_count: 1, legs: [{ flight_number: "PR101", origin: "MNL", destination: "CEB" }] });
+    expect(list.body.data[0]).toMatchObject({ id, status: "confirmed", passenger_count: 1, can_cancel: true, legs: [{ flight_number: "PR101", origin: "MNL", destination: "CEB" }] });
     expect((await user.get(`/api/bookings/${id}`)).body.data.tickets[0]).toMatchObject({ flight_number: "PR101", origin_code: "MNL", seat_label: "2A" });
     expect((await admin.get(`/api/bookings/${id}`)).status).toBe(404);
     expect((await admin.get("/api/bookings")).body.data).toEqual([]);

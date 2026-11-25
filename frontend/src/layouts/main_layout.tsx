@@ -35,15 +35,18 @@ export function MainLayout() {
             <Icon name="plane" size={24} />
             <span>Airline Ticketing</span>
           </Link>
-          {user ? (
-            <nav className="app_nav" aria-label="Main">
-              <NavLink to="/bookings">My Bookings</NavLink>
-              <NavLink to="/notifications">Notifications</NavLink>
-            </nav>
-          ) : (
-            <span className="app_nav" />
-          )}
+          <span className="app_nav" />
           <div className="app_header_actions">
+            {user ? (
+              <>
+                <NavLink to="/bookings" className="icon_btn" aria-label="My Bookings" title="My Bookings">
+                  <Icon name="ticket" size={20} />
+                </NavLink>
+                <NavLink to="/notifications" className="icon_btn" aria-label="Notifications" title="Notifications">
+                  <Icon name="bell" size={20} />
+                </NavLink>
+              </>
+            ) : null}
             <ThemeToggle />
             {user ? (
               <ProfileMenu user={user} on_logout={on_logout} />
