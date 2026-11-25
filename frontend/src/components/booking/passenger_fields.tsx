@@ -25,7 +25,7 @@ interface Props {
   on_change: (patch: Partial<PassengerInput>) => void;
 }
 
-const TYPE_TEXT: Record<PassengerType, string> = { adult: "Adult (12 and Older)", child: "Child (2 to 11)", infant: "Infant (Under 2, No Seat)" };
+const TYPE_TEXT: Record<PassengerType, string> = { adult: "Adult", child: "Child", infant: "Infant" };
 
 /** every mandatory passenger field. errors come from the server as "passengers.0.field". */
 export function PassengerFields({ index, person, errors, on_change }: Props) {
@@ -45,31 +45,32 @@ export function PassengerFields({ index, person, errors, on_change }: Props) {
   const who = `Passenger ${index + 1}`;
 
   return (
-    <fieldset className="card passenger_card">
-      <legend>
-        {who}: {TYPE_TEXT[person.passenger_type]}
-      </legend>
-      <div className="form_grid">
-        {choose("title", `${who} Title`, [{ value: "", label: "Choose" }, ...TITLE_OPTIONS])}
-        {text("first_name", `${who} First Name`)}
-        {text("middle_name", `${who} Middle Name (Optional)`)}
-        {text("last_name", `${who} Last Name`)}
-        {text("date_of_birth", `${who} Date of Birth`, { type: "date" })}
-        {choose("gender", `${who} Gender`, [{ value: "", label: "Choose" }, ...GENDER_OPTIONS])}
-        {text("nationality", `${who} Nationality`)}
-        {choose("id_type", `${who} ID Type`, ID_OPTIONS)}
-        {text("id_number", `${who} ID Number`)}
-        {text("id_expiry", `${who} ID Expiry`, { type: "date" })}
-        {person.id_type === "passport" ? text("issuing_country", `${who} Issuing Country`) : null}
-        {text("email", `${who} Email`, { type: "email" })}
-        {text("phone", `${who} Phone`, { type: "tel" })}
-        {text("address", `${who} Address`)}
-        {text("emergency_contact_name", `${who} Emergency Contact Name`)}
-        {text("emergency_contact_phone", `${who} Emergency Contact Phone`, { type: "tel" })}
-        {choose("meal_preference", `${who} Meal Preference (Optional)`, MEAL_OPTIONS)}
-        {text("special_assistance", `${who} Special Assistance (Optional)`)}
-        {text("frequent_flyer_number", `${who} Frequent Flyer Number (Optional)`)}
+    <section className="card passenger_card" aria-label={who}>
+      <div className="section_head">
+        <h2>{who}</h2>
+        <span className="section_note">{TYPE_TEXT[person.passenger_type]}</span>
       </div>
-    </fieldset>
+      <div className="form_grid">
+        {choose("title", "Title", [{ value: "", label: "Choose" }, ...TITLE_OPTIONS])}
+        {text("first_name", "First Name")}
+        {text("middle_name", "Middle Name (Optional)")}
+        {text("last_name", "Last Name")}
+        {text("date_of_birth", "Date of Birth", { type: "date" })}
+        {choose("gender", "Gender", [{ value: "", label: "Choose" }, ...GENDER_OPTIONS])}
+        {text("nationality", "Nationality")}
+        {choose("id_type", "ID Type", ID_OPTIONS)}
+        {text("id_number", "ID Number")}
+        {text("id_expiry", "ID Expiry", { type: "date" })}
+        {person.id_type === "passport" ? text("issuing_country", "Issuing Country") : null}
+        {text("email", "Email", { type: "email" })}
+        {text("phone", "Phone", { type: "tel" })}
+        {text("address", "Address")}
+        {text("emergency_contact_name", "Emergency Contact Name")}
+        {text("emergency_contact_phone", "Emergency Contact Phone", { type: "tel" })}
+        {choose("meal_preference", "Meal Preference (Optional)", MEAL_OPTIONS)}
+        {text("special_assistance", "Special Assistance (Optional)")}
+        {text("frequent_flyer_number", "Frequent Flyer Number (Optional)")}
+      </div>
+    </section>
   );
 }
