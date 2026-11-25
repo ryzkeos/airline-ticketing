@@ -35,7 +35,8 @@ describe("admin access", () => {
   it("shows the admin link to admins", async () => {
     mock_api({ "GET /auth/me": () => ok(ADMIN), "GET /admin/airports": () => ok([]) });
     render(<App />);
-    expect(await screen.findByRole("link", { name: "Admin" })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: /boss/i }));
+    expect(await screen.findByRole("menuitem", { name: "Admin" })).toBeInTheDocument();
   });
 });
 
