@@ -5,6 +5,7 @@ import type { SeatClass, SeatMapData } from "./seat_types";
 export interface SearchAirport {
   id: number;
   code: string;
+  city: string;
   timezone: string;
 }
 
@@ -33,6 +34,7 @@ export interface SearchFlight {
 }
 
 export interface SearchParams {
+  q: string;
   origin: string;
   destination: string;
   date: string;

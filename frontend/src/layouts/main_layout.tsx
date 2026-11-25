@@ -1,10 +1,9 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Button } from "../components/common/button";
 import { Icon } from "../components/common/icon";
+import { ProfileMenu } from "../components/navigation/profile_menu";
 import { ThemeToggle } from "../components/common/theme_toggle";
 import { use_toast } from "../components/common/toast_provider";
 import { use_auth } from "../state/auth_context";
-import { full_name } from "../shared/utils/format_utils";
 
 export function MainLayout() {
   const { user, logout } = use_auth();
@@ -36,28 +35,18 @@ export function MainLayout() {
             <Icon name="plane" size={24} />
             <span>Airline Ticketing</span>
           </Link>
-          <nav className="app_nav" aria-label="Main">
-            <NavLink to="/" end>
-              Home
-            </NavLink>
-            {user ? <NavLink to="/search">Search Flights</NavLink> : null}
-            {user ? <NavLink to="/bookings">My Bookings</NavLink> : null}
-            {user ? <NavLink to="/notifications">Notifications</NavLink> : null}
-            {user ? <NavLink to="/profile">Profile</NavLink> : null}
-            {user?.role === "admin" ? <NavLink to="/admin">Admin</NavLink> : null}
-          </nav>
+          {user ? (
+            <nav className="app_nav" aria-label="Main">
+              <NavLink to="/bookings">My Bookings</NavLink>
+              <NavLink to="/notifications">Notifications</NavLink>
+            </nav>
+          ) : (
+            <span className="app_nav" />
+          )}
           <div className="app_header_actions">
             <ThemeToggle />
             {user ? (
-              <>
-                <span className="user_chip" title={user.email}>
-                  {full_name(user)}
-                </span>
-                {user.role === "admin" ? <span className="role_badge">Admin</span> : null}
-                <Button variant="secondary" onClick={on_logout}>
-                  Log Out
-                </Button>
-              </>
+              <ProfileMenu user={user} on_logout={on_logout} />
             ) : (
               <>
                 <Link to="/login" className="btn btn_secondary">

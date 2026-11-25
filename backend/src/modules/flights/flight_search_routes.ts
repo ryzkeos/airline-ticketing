@@ -24,10 +24,18 @@ type Db = AppContext["db"];
 /** flights passengers can still book. boarding, departed, arrived and cancelled flights are closed. */
 export const BOOKABLE_STATUSES = ["scheduled", "delayed"];
 
+const optional_code = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, "use a 3 letter airport code").optional(),
+);
+
 const search_query = z.object({
-  origin: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, "use a 3 letter airport code"),
-  destination: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, "use a 3 letter airport code"),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use the form 2027-03-01"),
+  // every filter is optional, with none the search lists all open flights
+  origin: optional_code,
+  destination: optional_code,
+  date: z.preprocess((value) => (value === "" ? undefined : value), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use the form 2027-03-01").optional()),
+  // free text: flight number, airline, airport code, city or airport name
+  q: z.string().trim().max(60).optional(),
   // flexible dates: also show flights this many days before and after
   flex: z.coerce.number().int().min(0).max(3).default(0),
   seat_class: z.enum(SEAT_CLASSES).optional(),
@@ -73,28 +81,48 @@ export function create_flight_search_router(context: AppContext): Router {
 
   router.get("/search", (req, res) => {
     const query = search_query.parse(req.query);
-    const airports = db.prepare("SELECT id, code, timezone FROM airport WHERE code IN (?, ?)").all(query.origin, query.destination) as {
+    const airport_rows = db.prepare("SELECT id, code, name, city, timezone FROM airport").all() as {
       id: number;
       code: string;
+      name: string;
+      city: string;
       timezone: string;
     }[];
-    const origin = airports.find((airport) => airport.code === query.origin);
-    const destination = airports.find((airport) => airport.code === query.destination);
-    if (!origin || !destination) throw not_found_error("Airport Not Found");
-    if (origin.id === destination.id) throw validation_error("Some Fields Are Missing or Invalid", [{ field: "destination", message: "Must Be Different From the Origin" }]);
-
-    // the date is a day at the origin airport, so the range starts at local midnight there
-    const from = local_to_utc(`${add_days(query.date, -query.flex)}T00:00`, origin.timezone);
-    const to = local_to_utc(`${add_days(query.date, query.flex + 1)}T00:00`, origin.timezone);
-    if (!from || !to) throw validation_error("Some Fields Are Missing or Invalid", [{ field: "date", message: "Is Not a Real Date" }]);
+    const by_id = new Map(airport_rows.map((airport) => [airport.id, airport]));
+    const origin = query.origin ? airport_rows.find((airport) => airport.code === query.origin) : undefined;
+    const destination = query.destination ? airport_rows.find((airport) => airport.code === query.destination) : undefined;
+    if ((query.origin && !origin) || (query.destination && !destination)) throw not_found_error("Airport Not Found");
+    if (origin && destination && origin.id === destination.id) {
+      throw validation_error("Some Fields Are Missing or Invalid", [{ field: "destination", message: "Must Be Different From the Origin" }]);
+    }
 
     const now = new Date().toISOString();
-    // binary search finds the departure window, the filters below only look at that slice
-    const window = flights_departing_between(load_sorted_flights(db), from.toISOString(), to.toISOString());
+    let candidates = load_sorted_flights(db);
+    if (query.date) {
+      // the date is a day at the origin airport (or the first airport when none is chosen)
+      const zone = origin?.timezone ?? "Asia/Manila";
+      const from = local_to_utc(`${add_days(query.date, -query.flex)}T00:00`, zone);
+      const to = local_to_utc(`${add_days(query.date, query.flex + 1)}T00:00`, zone);
+      if (!from || !to) throw validation_error("Some Fields Are Missing or Invalid", [{ field: "date", message: "Is Not a Real Date" }]);
+      // binary search finds the departure window, the filters below only look at that slice
+      candidates = flights_departing_between(candidates, from.toISOString(), to.toISOString());
+    } else {
+      candidates = flights_departing_between(candidates, now, "9999-12-31T00:00:00.000Z");
+    }
+
+    const needle = query.q?.toLowerCase() ?? "";
     const results = [];
-    for (const flight of window) {
-      if (flight.origin_airport_id !== origin.id || flight.destination_airport_id !== destination.id) continue;
+    for (const flight of candidates) {
+      if (origin && flight.origin_airport_id !== origin.id) continue;
+      if (destination && flight.destination_airport_id !== destination.id) continue;
       if (!BOOKABLE_STATUSES.includes(flight.status) || flight.departure_at <= now) continue;
+      const from_airport = by_id.get(flight.origin_airport_id);
+      const to_airport = by_id.get(flight.destination_airport_id);
+      if (!from_airport || !to_airport) continue;
+      if (needle) {
+        const text = [flight.flight_number, flight.airline, from_airport.code, from_airport.city, from_airport.name, to_airport.code, to_airport.city, to_airport.name].join(" ").toLowerCase();
+        if (!text.includes(needle)) continue;
+      }
 
       const counts = count_available_by_class(get_seat_map(db, flight.id));
       const prices = load_pricing(db, flight.id);
@@ -107,8 +135,8 @@ export function create_flight_search_router(context: AppContext): Router {
 
       results.push({
         ...flight,
-        origin: { id: origin.id, code: origin.code, timezone: origin.timezone },
-        destination: { id: destination.id, code: destination.code, timezone: destination.timezone },
+        origin: { id: from_airport.id, code: from_airport.code, city: from_airport.city, timezone: from_airport.timezone },
+        destination: { id: to_airport.id, code: to_airport.code, city: to_airport.city, timezone: to_airport.timezone },
         from_price,
         offers: offers.map((offer) => ({ class: offer.class, base_price: offer.base_price, available: offer.available, is_refundable: offer.is_refundable })),
         seats_left: Object.fromEntries(SEAT_CLASSES.map((seat_class) => [seat_class, counts[seat_class].available])) as Record<SeatClass, number>,
