@@ -145,6 +145,8 @@ export interface BookingListItem {
   status: string;
   created_at: string;
   passenger_count: number;
+  /** some ticket is refundable and its flight has not left */
+  can_cancel: boolean;
   legs: { flight_number: string; origin: string; destination: string; departure_at: string }[];
 }
 
