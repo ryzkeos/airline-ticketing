@@ -48,21 +48,70 @@
   gap: var(--space_2);
   margin-left: auto;
 }
-.user_chip {
-  max-width: 12rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text_sm);
-  color: var(--color_text_muted);
+.profile_menu { position: relative; }
+.profile_trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space_2);
+  min-height: var(--touch_target);
+  padding: 0 var(--space_2) 0 var(--space_3);
+  margin-left: var(--space_1);
+  background: none;
+  border: 0;
+  border-left: var(--border_width) solid var(--color_border);
+  border-radius: 0;
+  color: var(--color_text);
+  font: inherit;
+  cursor: pointer;
 }
-.role_badge {
-  font-size: var(--text_xs);
-  padding: 0.1rem var(--space_2);
+.profile_trigger:hover { color: var(--color_primary); }
+.profile_name { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile_trigger svg { transition: transform 0.15s ease; }
+.profile_trigger svg.chevron_open { transform: rotate(180deg); }
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color_surface_alt);
   border: var(--border_width) solid var(--color_border);
-  border-radius: var(--radius_sm);
-  color: var(--color_text_muted);
+  font-size: var(--text_xs);
+  font-weight: var(--weight_medium);
+  color: var(--color_text);
 }
+.profile_dropdown {
+  position: absolute;
+  top: calc(100% + var(--space_1));
+  right: 0;
+  z-index: 30;
+  min-width: 11rem;
+  display: grid;
+  padding: var(--space_1);
+  background: var(--color_surface);
+  border: var(--border_width) solid var(--color_border);
+  border-radius: var(--radius_md);
+  box-shadow: var(--shadow_md, 0 8px 24px rgb(0 0 0 / 0.25));
+}
+.profile_dropdown a,
+.profile_dropdown button {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch_target);
+  padding-inline: var(--space_3);
+  background: none;
+  border: 0;
+  border-radius: var(--radius_sm);
+  color: var(--color_text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.profile_dropdown a:hover,
+.profile_dropdown button:hover,
+.profile_dropdown a:focus-visible,
+.profile_dropdown button:focus-visible { background: var(--color_surface_alt); }
 
 .page {
   flex: 1;
@@ -399,13 +448,68 @@ fieldset.repeat_row { margin: 0 0 var(--space_3); min-width: 0; }
 .modal_footer { display: flex; justify-content: flex-end; gap: var(--space_2); margin-top: var(--space_4); }
 
 /* search and seat selection */
-.flight_card { display: grid; gap: var(--space_2); }
-.flight_card_times { display: flex; align-items: center; gap: var(--space_3); font-size: 1.125rem; }
-.flight_card_line { flex: 1; display: flex; justify-content: center; border-top: 1px dashed var(--color_border); position: relative; top: 0; color: var(--color_text_muted); }
-.flight_card_meta { margin: 0; color: var(--color_text_muted); display: flex; flex-wrap: wrap; gap: var(--space_2); align-items: center; }
-.flight_card_offers { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space_2) var(--space_4); }
-.flight_card_hint { color: var(--color_text_muted); }
-.flight_card_action { display: flex; justify-content: space-between; align-items: center; gap: var(--space_3); flex-wrap: wrap; }
+/* home: flight search bar and one row flight list */
+.flights_home { display: grid; gap: var(--space_4); }
+.search_bar { display: flex; align-items: center; gap: var(--space_2); }
+.search_box {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  border: var(--border_width) solid var(--color_border);
+  border-radius: var(--radius_md);
+  background: var(--color_surface);
+}
+.search_box:focus-within { border-color: var(--color_primary); }
+.search_box input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch_target);
+  padding: 0 var(--space_3);
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--color_text);
+  font: inherit;
+}
+.icon_btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch_target);
+  height: var(--touch_target);
+  background: none;
+  border: 0;
+  border-radius: var(--radius_md);
+  color: var(--color_text_muted);
+  cursor: pointer;
+}
+.icon_btn:hover,
+.icon_btn[aria-expanded="true"] { color: var(--color_text); background: var(--color_surface_alt); }
+.search_box .icon_btn { border-radius: 0 var(--radius_md) var(--radius_md) 0; }
+.filter_toggle { border: var(--border_width) solid var(--color_border); }
+.filter_panel { display: grid; gap: var(--space_3); padding-block: var(--space_3); border-block: var(--border_width) solid var(--color_border); }
+.flight_list_scroll { overflow-x: auto; max-width: 100%; }
+.flight_list { list-style: none; margin: 0; padding: 0; min-width: 52rem; }
+.flight_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space_4);
+  flex-wrap: nowrap;
+  min-height: 3.5rem;
+  padding: var(--space_2) var(--space_1);
+  border-bottom: var(--border_width) solid var(--color_border);
+  white-space: nowrap;
+}
+.flight_row:hover { background: var(--color_surface_alt); }
+.flight_row > * { overflow: hidden; text-overflow: ellipsis; }
+.flight_cell_id { flex: 0 1 9rem; display: grid; }
+.flight_cell_id small, .flight_cell_when small, .flight_cell_price small { color: var(--color_text_muted); font-size: var(--text_xs); overflow: hidden; text-overflow: ellipsis; }
+.flight_cell_route { flex: 1 1 16rem; display: flex; align-items: center; justify-content: center; gap: var(--space_3); }
+.flight_cell_route .flight_arrow { color: var(--color_text_muted); flex: none; }
+.flight_cell_when { flex: 0 1 9rem; display: grid; }
+.flight_cell_price { flex: 0 1 11rem; display: grid; text-align: right; }
+.flight_row .btn { flex: none; }
 .hold_timer { font-weight: 600; margin: 0; }
 .seat_classes { margin: 0; padding-left: var(--space_4); }
 
@@ -529,3 +633,4 @@ td.truncate { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white
 .auth_form > .btn { margin-top: var(--space_2); }
 .auth_switch { margin: var(--space_4) 0 0; }
 .modal_dialog_centered:has(.help_list) h2 { font-size: var(--text_xl); font-weight: var(--weight_bold); }
+.flight_card_hint { color: var(--color_text_muted); }
