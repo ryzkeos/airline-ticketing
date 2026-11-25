@@ -28,9 +28,8 @@ describe("routing and session", () => {
     expect(screen.getByRole("button", { name: "Get Started" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
-    const header = screen.getByRole("banner");
-    expect(within(header).getByRole("link", { name: "Log In" })).toBeInTheDocument();
-    expect(within(header).getByRole("link", { name: "Sign Up" })).toBeInTheDocument();
+    expect(screen.queryByRole("banner")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Create an Account" })).toHaveAttribute("href", "/signup");
   });
 
   it("opens the login dialog over a blurred page and closes it with escape", async () => {
@@ -38,11 +37,12 @@ describe("routing and session", () => {
     mock_api(LOGGED_OUT);
     render(<App />);
     await user.click(await screen.findByRole("button", { name: "Get Started" }));
-    const dialog = await screen.findByRole("dialog", { name: "Log In" });
+    const dialog = await screen.findByRole("dialog", { name: "Audisys Talent" });
     expect(dialog).toHaveClass("modal_dialog_centered");
     expect(dialog.parentElement).toHaveClass("modal_backdrop_blur");
     expect(within(dialog).getByLabelText("Email")).toBeInTheDocument();
-    expect(within(dialog).getByRole("link", { name: "Create an Account" })).toBeInTheDocument();
+    expect(within(dialog).getByText("Login To Your Account")).toBeInTheDocument();
+    expect(within(dialog).queryByRole("link")).not.toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -52,7 +52,7 @@ describe("routing and session", () => {
     mock_api(LOGGED_OUT);
     go_to("/login");
     render(<App />);
-    expect(await screen.findByRole("dialog", { name: "Log In" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Audisys Talent" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(await screen.findByRole("button", { name: "Get Started" })).toBeInTheDocument();
     expect(window.location.pathname).toBe("/");
@@ -62,7 +62,7 @@ describe("routing and session", () => {
     mock_api(LOGGED_OUT);
     go_to("/profile");
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "Log In" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Audisys Talent" })).toBeInTheDocument();
   });
 
   it("shows the logged in user in the header", async () => {
@@ -95,12 +95,12 @@ describe("routing and session", () => {
     expect(await screen.findByRole("heading", { name: "Page Not Found" })).toBeInTheDocument();
   });
 
-  it("logs out and shows the logged out header again", async () => {
+  it("logs out and returns to the landing page", async () => {
     const user = userEvent.setup();
     const { calls } = mock_api({ ...LOGGED_IN, "POST /auth/logout": () => ok({ logged_out: true }) });
     render(<App />);
     await user.click(await screen.findByRole("button", { name: "Log Out" }));
-    expect(await screen.findByRole("link", { name: "Sign Up" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Get Started" })).toBeInTheDocument();
     expect(calls.some((call) => call.method === "POST" && call.path === "/auth/logout")).toBe(true);
   });
 });
@@ -176,7 +176,7 @@ describe("signup page", () => {
     });
     go_to("/signup");
     render(<App />);
-    await screen.findByRole("heading", { name: "Create an Account" });
+    await screen.findByRole("dialog", { name: "Audisys Talent" });
     for (const [label, value] of [
       ["First Name", "Ana"],
       ["Last Name", "Cruz"],
@@ -184,6 +184,7 @@ describe("signup page", () => {
       ["Phone", "x"],
       ["Address", "12 Rizal St"],
       ["Password", "onlyletters"],
+      ["Re-Enter Password", "onlyletters"],
     ] as const) {
       await user.type(screen.getByLabelText(label), value);
     }
@@ -198,7 +199,7 @@ describe("signup page", () => {
     const { calls } = mock_api({ ...LOGGED_OUT, "POST /auth/signup": () => ok(ANA, 201) });
     go_to("/signup");
     render(<App />);
-    await screen.findByRole("heading", { name: "Create an Account" });
+    await screen.findByRole("dialog", { name: "Audisys Talent" });
     for (const [label, value] of [
       ["First Name", "Ana"],
       ["Last Name", "Cruz"],
@@ -206,14 +207,57 @@ describe("signup page", () => {
       ["Phone", "+63 917 123 4567"],
       ["Address", "12 Rizal St"],
       ["Password", "secret123"],
+      ["Re-Enter Password", "secret123"],
     ] as const) {
-      await user.type(screen.getByLabelText(label), value);
+      await user.type(screen.getByLabelText(label, { selector: "input" }), value);
     }
     await user.click(screen.getByRole("button", { name: "Sign Up" }));
     expect(await screen.findByText(/welcome, Ana/i)).toBeInTheDocument();
     expect(calls.find((call) => call.path === "/auth/signup")?.body).toMatchObject({ email: "ana@example.com", password: "secret123" });
   });
 });
+
+describe("sign up dialog", () => {
+  it("has a subtext, no hints under the fields and a help button left of the eye button", async () => {
+    const user = userEvent.setup();
+    mock_api(LOGGED_OUT);
+    go_to("/signup");
+    render(<App />);
+    const dialog = await screen.findByRole("dialog", { name: "Audisys Talent" });
+    expect(within(dialog).getByText("Create Your Account")).toBeInTheDocument();
+    expect(dialog).toHaveClass("modal_dialog_centered");
+    expect(within(dialog).queryByText(/at least 8 characters/i)).not.toBeInTheDocument();
+    const help = within(dialog).getByRole("button", { name: "Password Help" });
+    const eyes = within(dialog).getAllByRole("button", { name: "Show Password" });
+    expect(eyes).toHaveLength(2);
+    // the help button comes before the eye button, so it sits on the left of it
+    expect(help.compareDocumentPosition(eyes[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await user.click(help);
+    const help_dialog = await screen.findByRole("dialog", { name: "Password Help" });
+    expect(within(help_dialog).getByText("Use at Least 8 Characters")).toBeInTheDocument();
+    await user.click(within(help_dialog).getByRole("button", { name: "Got It" }));
+    expect(screen.queryByRole("dialog", { name: "Password Help" })).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Audisys Talent" })).toBeInTheDocument();
+  });
+
+  it("refuses passwords that do not match and does not call the server", async () => {
+    const user = userEvent.setup();
+    const { calls } = mock_api(LOGGED_OUT);
+    go_to("/signup");
+    render(<App />);
+    await screen.findByRole("dialog", { name: "Audisys Talent" });
+    for (const [label, value] of [
+      ["First Name", "Ana"], ["Last Name", "Cruz"], ["Email", "ana@example.com"], ["Phone", "+63 917 123 4567"], ["Address", "12 Rizal St"],
+      ["Password", "secret123"], ["Re-Enter Password", "secret124"],
+    ] as const) {
+      await user.type(screen.getByLabelText(label, { selector: "input" }), value);
+    }
+    await user.click(screen.getByRole("button", { name: "Sign Up" }));
+    expect(await screen.findByText("Passwords Do Not Match")).toBeInTheDocument();
+    expect(calls.some((call) => call.path === "/auth/signup")).toBe(false);
+  });
+});
+
 
 describe("profile page", () => {
   it("saves changes and shows a toast", async () => {
@@ -287,7 +331,7 @@ describe("password reset draft", () => {
 describe("theme", () => {
   it("switches between dark and light and remembers the choice", async () => {
     const user = userEvent.setup();
-    mock_api(LOGGED_OUT);
+    mock_api(LOGGED_IN);
     render(<App />);
     const toggle = await screen.findByRole("button", { name: "Switch to Light Theme" });
     await user.click(toggle);
