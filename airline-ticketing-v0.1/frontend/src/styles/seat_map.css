@@ -70,7 +70,8 @@ button.seat:hover { border-color: var(--color_primary); }
 .seat_legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space_3) var(--space_5);
+  justify-content: space-between;
+  gap: var(--space_3) var(--space_4);
   margin: 0;
   padding: 0;
   list-style: none;
