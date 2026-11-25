@@ -12,6 +12,10 @@ interface ModalProps {
   footer?: ReactNode;
   /** a wider dialog for big forms */
   wide?: boolean;
+  /** blur the page behind the dialog */
+  blur?: boolean;
+  /** center the title and the texts in the dialog. form fields stay left aligned. */
+  centered?: boolean;
 }
 
 /**
@@ -19,7 +23,7 @@ interface ModalProps {
  * and gives focus back to what opened it. put data-autofocus on the control that
  * should get focus first, otherwise the first focusable control gets it.
  */
-export function Modal({ open, title, onClose, children, footer, wide = false }: ModalProps) {
+export function Modal({ open, title, onClose, children, footer, wide = false, blur = false, centered = false }: ModalProps) {
   const dialog_ref = useRef<HTMLDivElement>(null);
   const title_id = useId();
 
@@ -69,13 +73,13 @@ export function Modal({ open, title, onClose, children, footer, wide = false }: 
 
   return createPortal(
     <div
-      className="modal_backdrop"
+      className={`modal_backdrop${blur ? " modal_backdrop_blur" : ""}`}
       onKeyDown={on_key_down}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div ref={dialog_ref} className={`modal_dialog${wide ? " modal_dialog_wide" : ""}`} role="dialog" aria-modal="true" aria-labelledby={title_id} tabIndex={-1}>
+      <div ref={dialog_ref} className={`modal_dialog${wide ? " modal_dialog_wide" : ""}${centered ? " modal_dialog_centered" : ""}`} role="dialog" aria-modal="true" aria-labelledby={title_id} tabIndex={-1}>
         <h2 id={title_id}>{title}</h2>
         {children}
         {footer ? <div className="modal_footer">{footer}</div> : null}
