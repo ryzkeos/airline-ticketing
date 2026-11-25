@@ -6,14 +6,10 @@ export const flight_service = {
   airports: () => api.get<Airport[]>("/airports"),
 
   search: (params: SearchParams) => {
-    const query = new URLSearchParams({
-      origin: params.origin,
-      destination: params.destination,
-      date: params.date,
-      passengers: String(params.passengers),
-      sort: params.sort,
-      flex: String(params.flex),
-    });
+    const query = new URLSearchParams({ passengers: String(params.passengers), sort: params.sort, flex: String(params.flex) });
+    for (const key of ["q", "origin", "destination", "date"] as const) {
+      if (params[key].trim()) query.set(key, params[key].trim());
+    }
     if (params.seat_class) query.set("seat_class", params.seat_class);
     // the form asks for pesos, the api wants cents
     const pesos = Number(params.max_price);

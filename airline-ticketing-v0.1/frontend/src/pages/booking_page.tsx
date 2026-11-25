@@ -101,7 +101,7 @@ export function BookingPage() {
       <EmptyState
         title="No Trip to Book"
         description="Search for a Flight and Pick Your Seats First."
-        action={<Link to="/search" className="btn btn_primary">Search Flights</Link>}
+        action={<Link to="/" className="btn btn_primary">Search Flights</Link>}
       />
     );
   }
@@ -222,7 +222,7 @@ export function BookingPage() {
       </section>
 
       <div className="row_actions">
-        <Link to="/search" className="btn btn_secondary">
+        <Link to="/" className="btn btn_secondary">
           Back to Search
         </Link>
         <Button type="submit" loading={saving} disabled={!quote}>

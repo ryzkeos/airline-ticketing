@@ -14,7 +14,7 @@ export function BookingsPage() {
       {!data && status === "loading" ? <SkeletonLines lines={4} label="Loading Your Bookings" /> : null}
       {!data && status === "error" ? <ErrorState message={error?.message ?? "Could Not Load Your Bookings"} on_retry={reload} /> : null}
       {data && data.length === 0 ? (
-        <EmptyState title="No Bookings Yet" description="When You Book a Flight It Shows up Here." action={<Link to="/search" className="btn btn_primary">Search Flights</Link>} />
+        <EmptyState title="No Bookings Yet" description="When You Book a Flight It Shows up Here." action={<Link to="/" className="btn btn_primary">Search Flights</Link>} />
       ) : null}
       {data && data.length > 0 ? (
         <TableWrapper label="My Bookings">

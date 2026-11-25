@@ -115,7 +115,7 @@ export function SeatSelectionPage() {
       <EmptyState
         title="Start With a Search"
         description="Choose a Flight From the Search Results First, So We Know How Many Seats You Need."
-        action={<Link to="/search" className="btn btn_primary">Search Flights</Link>}
+        action={<Link to="/" className="btn btn_primary">Search Flights</Link>}
       />
     );
   }
@@ -178,7 +178,7 @@ export function SeatSelectionPage() {
           Seats Subtotal for Adults: <strong>{format_money(total)}</strong>. Children Pay 75% and Infants 10% of the Fare, Which the Booking Step Works Out.
         </p>
         <div className="row_actions">
-          <Link to="/search" className="btn btn_secondary">
+          <Link to="/" className="btn btn_secondary">
             Back to Search
           </Link>
           <Button onClick={proceed} disabled={!ready || busy}>

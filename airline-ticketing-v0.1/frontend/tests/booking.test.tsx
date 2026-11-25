@@ -9,7 +9,7 @@ const CEB = { id: 2, code: "CEB", name: "Mactan Cebu", city: "Cebu", country: "P
 const counts = { total: 0, available: 0, held: 0, booked: 0, blocked: 0 };
 const FLIGHT = {
   id: 5, flight_number: "PR101", airline: "Test Air", departure_at: "2099-03-01T01:00:00.000Z", arrival_at: "2099-03-01T02:30:00.000Z", duration_min: 90, status: "scheduled", from_price: 300000,
-  origin: { id: 1, code: "MNL", timezone: "Asia/Manila" }, destination: { id: 2, code: "CEB", timezone: "Asia/Manila" },
+  origin: { id: 1, code: "MNL", city: "Manila", timezone: "Asia/Manila" }, destination: { id: 2, code: "CEB", city: "Cebu", timezone: "Asia/Manila" },
   offers: [{ class: "economy", base_price: 300000, available: 30, is_refundable: false }], seats_left: { first: 0, business: 0, premium_economy: 0, economy: 30 },
 };
 const SEATS = {
@@ -33,7 +33,7 @@ const BOOKING = {
   passengers: [{ id: 1, passenger_type: "adult", title: "ms", first_name: "Ana", last_name: "Cruz", linked_adult_id: null }], tickets: [TICKET],
   payments: [{ id: 1, method: "card ending 4242", amount: 336000, status: "paid", reference: "SIM-ABCDE12345", created_at: "2099-01-01T00:00:00.000Z" }], legs: [{ leg_index: 0, flight_id: 5, seats: ["1A"] }],
 };
-const SEARCH_PATH = "GET /flights/search?origin=MNL&destination=CEB&date=2099-03-01&passengers=1&sort=departure&flex=0";
+const SEARCH_PATH = "GET /flights/search?passengers=1&sort=departure&flex=0&origin=MNL&destination=CEB&date=2099-03-01";
 
 beforeEach(() => document.documentElement.setAttribute("data-theme", "dark"));
 afterEach(() => vi.unstubAllGlobals());

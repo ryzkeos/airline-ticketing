@@ -11,11 +11,11 @@ const counts = { total: 0, available: 0, held: 0, booked: 0, blocked: 0 };
 const FLIGHT = {
   id: 5, flight_number: "PR101", airline: "Test Air", departure_at: "2099-03-01T01:00:00.000Z", arrival_at: "2099-03-01T02:30:00.000Z",
   duration_min: 90, status: "scheduled", from_price: 300000,
-  origin: { id: 1, code: "MNL", timezone: "Asia/Manila" }, destination: { id: 2, code: "CEB", timezone: "Asia/Manila" },
+  origin: { id: 1, code: "MNL", city: "Manila", timezone: "Asia/Manila" }, destination: { id: 2, code: "CEB", city: "Cebu", timezone: "Asia/Manila" },
   offers: [{ class: "economy", base_price: 300000, available: 3, is_refundable: false }],
   seats_left: { first: 0, business: 0, premium_economy: 0, economy: 3 },
 };
-const SEARCH_PATH = "GET /flights/search?origin=MNL&destination=CEB&date=2099-03-01&passengers=1&sort=departure&flex=0";
+const SEARCH_PATH = "GET /flights/search?passengers=1&sort=departure&flex=0&origin=MNL&destination=CEB&date=2099-03-01";
 
 function seats_view(overrides: object = {}) {
   return {
@@ -39,48 +39,75 @@ afterEach(() => vi.unstubAllGlobals());
 
 const base = { "GET /auth/me": () => ok(ANA), "GET /airports": () => ok([MNL, CEB]) };
 
-describe("search page", () => {
-  it("shows results from the address, with times in the airport time zone", async () => {
+const LIST_PATH = "GET /flights/search?passengers=1&sort=departure&flex=0";
+
+describe("flight list home", () => {
+  it("lists every open flight in one row, with times in the airport time zone", async () => {
+    window.history.pushState({}, "", "/");
+    mock_api({ ...base, [LIST_PATH]: () => ok([FLIGHT]) });
+    render(<App />);
+    const row = await screen.findByRole("listitem", { name: "Flight PR101" });
+    expect(within(row).getByText("09:00")).toBeInTheDocument();
+    expect(within(row).getByText(/1h 30m/i)).toBeInTheDocument();
+    expect(within(row).getByText(/only 3 left/i)).toBeInTheDocument();
+    expect(within(row).getByText(/not refundable/i)).toBeInTheDocument();
+    expect(screen.queryByRole("form", { name: "Flight Filters" })).not.toBeInTheDocument();
+  });
+
+  it("searches by text from the search box", async () => {
+    window.history.pushState({}, "", "/");
+    const { calls } = mock_api({ ...base, [LIST_PATH]: () => ok([FLIGHT]), "GET /flights/search?passengers=1&sort=departure&flex=0&q=cebu": () => ok([]) });
+    render(<App />);
+    await screen.findByRole("listitem", { name: "Flight PR101" });
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search Flights" }), "cebu");
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(await screen.findByRole("heading", { name: "No Flights Found" })).toBeInTheDocument();
+    expect(calls.some((call) => call.path.includes("q=cebu"))).toBe(true);
+  });
+
+  it("opens the filters from the filter button and keeps old search links working", async () => {
     window.history.pushState({}, "", "/search?origin=MNL&destination=CEB&date=2099-03-01");
     mock_api({ ...base, [SEARCH_PATH]: () => ok([FLIGHT]) });
     render(<App />);
-    const card = await screen.findByRole("article", { name: "Flight PR101" });
-    expect(within(card).getByText("09:00")).toBeInTheDocument();
-    expect(within(card).getByText(/1h 30m/i)).toBeInTheDocument();
-    expect(within(card).getByText(/only 3 left/i)).toBeInTheDocument();
-    expect(within(card).getByText(/not refundable/i)).toBeInTheDocument();
+    expect(await screen.findByRole("listitem", { name: "Flight PR101" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/");
+    const toggle = screen.getByRole("button", { name: "Filters" });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(toggle);
+    expect(screen.queryByRole("form", { name: "Flight Filters" })).not.toBeInTheDocument();
   });
 
   it("shows empty and error states", async () => {
-    window.history.pushState({}, "", "/search?origin=MNL&destination=CEB&date=2099-03-01");
-    mock_api({ ...base, [SEARCH_PATH]: () => ok([]) });
+    window.history.pushState({}, "", "/");
+    mock_api({ ...base, [LIST_PATH]: () => ok([]) });
     const { unmount } = render(<App />);
     expect(await screen.findByRole("heading", { name: "No Flights Found" })).toBeInTheDocument();
     unmount();
-    mock_api({ ...base, [SEARCH_PATH]: () => fail(500, "internal_error", "x") });
+    mock_api({ ...base, [LIST_PATH]: () => fail(500, "internal_error", "x") });
     render(<App />);
     expect(await screen.findByRole("button", { name: "Try Again" })).toBeInTheDocument();
   });
 
-  it("checks the form before searching", async () => {
-    window.history.pushState({}, "", "/search");
-    const { calls } = mock_api(base);
+  it("checks round trip filters before searching", async () => {
+    window.history.pushState({}, "", "/");
+    const { calls } = mock_api({ ...base, [LIST_PATH]: () => ok([FLIGHT]) });
     render(<App />);
-    await userEvent.click(await screen.findByRole("button", { name: "Search" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Filters" }));
+    const form = await screen.findByRole("form", { name: "Flight Filters" });
+    await userEvent.selectOptions(within(form).getByLabelText("Trip"), "round_trip");
+    await userEvent.click(within(form).getByRole("button", { name: "Apply Filters" }));
     expect(await screen.findByText(/choose where you fly from and to/i)).toBeInTheDocument();
-    expect(calls.some((call) => call.path.startsWith("/flights/search"))).toBe(false);
+    expect(calls.filter((call) => call.path.startsWith("/flights/search"))).toHaveLength(1);
   });
 
   it("does not allow more infants than adults", async () => {
-    window.history.pushState({}, "", "/search");
-    mock_api(base);
+    window.history.pushState({}, "", "/");
+    mock_api({ ...base, [LIST_PATH]: () => ok([FLIGHT]) });
     render(<App />);
-    const form = await screen.findByRole("form", { name: "Flight Search" });
-    await userEvent.selectOptions(await within(form).findByLabelText("From"), "MNL");
-    await userEvent.selectOptions(within(form).getByLabelText("to"), "CEB");
-    await userEvent.type(within(form).getByLabelText("Departure Date"), "2099-03-01");
+    await userEvent.click(await screen.findByRole("button", { name: "Filters" }));
+    const form = await screen.findByRole("form", { name: "Flight Filters" });
     await userEvent.selectOptions(within(form).getByLabelText("Infants (Under 2)"), "2");
-    await userEvent.click(within(form).getByRole("button", { name: "Search" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Apply Filters" }));
     expect(await screen.findByText(/infants cannot be more than adults/i)).toBeInTheDocument();
   });
 });
