@@ -140,8 +140,35 @@ describe("seat selection", () => {
     expect(calls.find((call) => call.path === "/flights/5/seats/hold")!.body).toEqual({ seats: ["1A"] });
     expect(await screen.findByRole("timer")).toHaveTextContent(/seats held for \d+:\d\d/i);
     const mine = within(screen.getByRole("region", { name: "Your Seats" }));
-    expect(await mine.findByText(/seat 1A, economy/i)).toHaveTextContent(/3,200\.00/i);
+    const row = (await mine.findByText("Seat 1A")).closest("li");
+    expect(row).toHaveTextContent(/economy/i);
+    expect(row).toHaveTextContent(/3,200\.00/i);
     await vi.waitFor(() => expect(next).toBeEnabled());
+  });
+
+  it("lets the traveller pick two seats and adds a passenger for each", async () => {
+    window.history.pushState({}, "", "/search?origin=MNL&destination=CEB&date=2099-03-01");
+    const view = seats_view();
+    mock_api({
+      ...base,
+      [SEARCH_PATH]: () => ok([FLIGHT]),
+      "GET /flights/5": () => ok(public_flight),
+      "GET /flights/5/seats": () => ok(view),
+      "POST /flights/5/seats/hold": (body) => ok({ held: (body!.seats as string[]).map((label) => ({ label, class: "economy", fee: 0, hold_expires_at: new Date(Date.now() + 600_000).toISOString() })) }),
+      "POST /bookings/quote": () => ok({ lines: [], fares: 0, seat_fees: 0, subtotal: 0, charges: [], taxes: 0, fees: 0, discount: 0, total: 0, promo_code: null }),
+    });
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: "Choose Flight PR101" }));
+    await userEvent.click(await screen.findByRole("button", { name: /seat 1A/i }));
+    await screen.findByText("Seat 1A");
+    await userEvent.click(await screen.findByRole("button", { name: /seat 1B/i }));
+    expect(await screen.findByText("Seat 1B")).toBeInTheDocument();
+    const next = screen.getByRole("button", { name: /continue to passenger details/i });
+    await vi.waitFor(() => expect(next).toBeEnabled());
+    await userEvent.click(next);
+    expect(await screen.findByRole("region", { name: "Passenger 1" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Passenger 2" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Passenger 3" })).not.toBeInTheDocument();
   });
 
   it("shows the server message when a seat was just taken", async () => {

@@ -17,6 +17,7 @@ import { class_label, type SeatClass, type SeatMapCell } from "../types/seat_typ
 function time_left(expires_at: string | null, now: number): number {
   return expires_at ? Math.max(0, Math.floor((new Date(expires_at).getTime() - now) / 1000)) : 0;
 }
+const MAX_PASSENGERS = 9;
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 export function SeatSelectionPage() {
@@ -26,7 +27,7 @@ export function SeatSelectionPage() {
   const leg = Number(query.get("leg") ?? 0);
   const navigate = useNavigate();
   const toast = use_toast();
-  const { draft, set_leg_seats } = use_booking_draft();
+  const { draft, set_leg_seats, set_passengers } = use_booking_draft();
 
   const info = use_async_data(() => flight_service.get(flight_id), [flight_id]);
   const seats = use_async_data(() => flight_service.seats(flight_id), [flight_id]);
@@ -36,7 +37,10 @@ export function SeatSelectionPage() {
   const [now, set_now] = useState(() => Date.now());
   const loaded_holds = useRef(false);
 
-  const need = draft ? draft.passengers.adults + draft.passengers.children : 0;
+  // the first flight lets the traveller pick any number of seats, later flights must match it
+  const infants = draft?.passengers.infants ?? 0;
+  const first_leg_seats = draft?.legs[0]?.seats.length ?? 0;
+  const max_seats = leg === 0 ? MAX_PASSENGERS - infants : first_leg_seats;
   const draft_leg = draft?.legs[leg];
 
   // seats this user already holds, for example after coming back to this page
@@ -97,8 +101,8 @@ export function SeatSelectionPage() {
     if (!cell.label) return;
     const label = cell.label;
     if (selected.includes(label)) return void change_selection(selected.filter((item) => item !== label));
-    if (selected.length >= need) {
-      toast.show(`You Need ${need} Seat${need === 1 ? "" : "s"}. Tap a Selected Seat to Give It up First.`, "info");
+    if (selected.length >= max_seats) {
+      toast.show(`You Can Pick ${max_seats} Seat${max_seats === 1 ? "" : "s"} for This Trip. Tap a Selected Seat to Give It up First.`, "info");
       return;
     }
     void change_selection([...selected, label]);
@@ -106,6 +110,12 @@ export function SeatSelectionPage() {
 
   const next_leg = draft?.legs[leg + 1];
   const proceed = () => {
+    // one passenger for every seat: children and infants from the search stay, adults fill the rest
+    if (leg === 0 && draft) {
+      const children = Math.min(draft.passengers.children, selected.length - 1);
+      const adults = selected.length - children;
+      set_passengers({ adults, children, infants: Math.min(draft.passengers.infants, adults) });
+    }
     if (next_leg) navigate(`/flights/${next_leg.flight.id}/seats?leg=${leg + 1}`);
     else navigate("/booking");
   };
@@ -122,7 +132,7 @@ export function SeatSelectionPage() {
 
   const flight = info.data;
   const total = selected.reduce((sum, label) => sum + price_of(label), 0);
-  const ready = selected.length === need;
+  const ready = selected.length >= 1 && (leg === 0 || selected.length === max_seats);
 
   return (
     <div className="stack">
@@ -137,7 +147,9 @@ export function SeatSelectionPage() {
       ) : null}
 
       <Banner kind="info">
-        Pick {need} Seat{need === 1 ? "" : "s"}
+        {leg === 0
+          ? `Pick One Seat for Each Passenger, Up to ${max_seats}. Every Seat Adds a Passenger on the Next Step`
+          : `Pick ${max_seats} Seat${max_seats === 1 ? "" : "s"} to Match Your First Flight`}
         {draft.passengers.infants > 0 ? `. ${draft.passengers.infants} Infant${draft.passengers.infants === 1 ? "" : "s"} Travel on an Adult's Lap and Need No Seat` : ""}. Seats Are Held for {seats.data?.hold_minutes ?? 10} Minutes.
       </Banner>
 
@@ -164,20 +176,33 @@ export function SeatSelectionPage() {
       ) : null}
 
       <section className="card stack" aria-label="Your Seats">
-        <h2>Your Seats</h2>
+        <div className="section_head">
+          <h2>Your Seats</h2>
+          <span className="section_note">
+            {selected.length}{leg > 0 ? ` of ${max_seats}` : ""} Picked
+          </span>
+        </div>
         {selected.length === 0 ? <p>No Seats Picked Yet.</p> : null}
-        <ul>
-          {selected.map((label) => (
-            <li key={label}>
-              Seat {label}, {class_label(class_of.get(label))}, {format_money(price_of(label))}
-              {fee_of(label) > 0 ? ` (Includes ${format_money(fee_of(label))} Seat Extra)` : ""}
-            </li>
-          ))}
-        </ul>
+        {selected.length > 0 ? (
+          <ul className="plain_list seat_rows">
+            {selected.map((label) => (
+              <li key={label} className="seat_row">
+                <strong>Seat {label}</strong>
+                <span>{class_label(class_of.get(label))}</span>
+                <span className="seat_row_price">
+                  {format_money(price_of(label))}
+                  {fee_of(label) > 0 ? <small> Includes {format_money(fee_of(label))} Extra</small> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <p>
           Seats Subtotal for Adults: <strong>{format_money(total)}</strong>. Children Pay 75% and Infants 10% of the Fare, Which the Booking Step Works Out.
         </p>
-        <div className="row_actions">
+        {!ready && leg > 0 ? <p>Pick {max_seats - selected.length} More Seat{max_seats - selected.length === 1 ? "" : "s"} to Continue.</p> : null}
+        {!ready && leg === 0 ? <p>Pick at Least One Seat to Continue.</p> : null}
+        <div className="row_actions row_actions_end">
           <Link to="/" className="btn btn_secondary">
             Back to Search
           </Link>
@@ -185,7 +210,6 @@ export function SeatSelectionPage() {
             {next_leg ? "Next: Choose Seats for the Return Flight" : "Continue to Passenger Details"}
           </Button>
         </div>
-        {!ready ? <p>Pick {need - selected.length} More Seat{need - selected.length === 1 ? "" : "s"} to Continue.</p> : null}
       </section>
     </div>
   );

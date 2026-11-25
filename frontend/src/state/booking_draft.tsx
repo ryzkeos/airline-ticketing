@@ -20,6 +20,8 @@ interface DraftApi {
   start: (trip_type: TripType, passengers: PassengerCounts) => void;
   set_leg_flight: (index: number, flight: SearchFlight) => void;
   set_leg_seats: (index: number, seats: string[]) => void;
+  /** the seats picked decide how many people travel */
+  set_passengers: (passengers: PassengerCounts) => void;
   clear: () => void;
 }
 
@@ -52,9 +54,10 @@ export function BookingDraftProvider({ children }: { children: ReactNode }) {
       }),
     [],
   );
+  const set_passengers = useCallback((passengers: PassengerCounts) => set_draft((current) => (current ? { ...current, passengers } : current)), []);
   const clear = useCallback(() => set_draft(null), []);
 
-  const value = useMemo(() => ({ draft, start, set_leg_flight, set_leg_seats, clear }), [draft, start, set_leg_flight, set_leg_seats, clear]);
+  const value = useMemo(() => ({ draft, start, set_leg_flight, set_leg_seats, set_passengers, clear }), [draft, start, set_leg_flight, set_leg_seats, set_passengers, clear]);
   return <DraftContext.Provider value={value}>{children}</DraftContext.Provider>;
 }
 
