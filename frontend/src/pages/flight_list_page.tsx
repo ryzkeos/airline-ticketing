@@ -226,7 +226,7 @@ export function FlightListPage() {
             <TextField label="Max Price (PHP, Optional)" inputMode="decimal" value={form.max_price} onChange={(event) => set("max_price", event.target.value)} />
             <SelectField label="Flexible Dates" value={String(form.flex)} onChange={(event) => set("flex", Number(event.target.value))} options={[{ value: "0", label: "Exact Date" }, { value: "1", label: "Plus or Minus 1 Day" }, { value: "3", label: "Plus or Minus 3 Days" }]} />
           </div>
-          <div className="row_actions">
+          <div className="row_actions row_actions_end">
             <Button type="submit">Apply Filters</Button>
             <Button type="button" variant="secondary" onClick={clear_filters}>
               Clear

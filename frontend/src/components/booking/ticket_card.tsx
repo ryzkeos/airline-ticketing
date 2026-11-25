@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
+import { Marquee } from "../common/marquee";
 import { format_date_time, format_money } from "../../shared/utils/format_utils";
 import { class_label } from "../../types/seat_types";
 import type { BookingPassenger, BookingTicket } from "../../types/booking_types";
@@ -20,10 +21,11 @@ function TicketQr({ text, label }: { text: string; label: string }) {
   return svg ? <div className="ticket_qr" role="img" aria-label={label} dangerouslySetInnerHTML={{ __html: svg }} /> : <div className="ticket_qr" aria-hidden="true" />;
 }
 
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const STATUS_TEXT: Record<string, string> = { booked: "Booked", checked_in: "Checked In", boarded: "Boarded", no_show: "No Show", cancelled: "Cancelled", refunded: "Refunded" };
 
 export function TicketCard({ ticket, passenger, children }: { ticket: BookingTicket; passenger: BookingPassenger | undefined; children?: React.ReactNode }) {
-  const name = passenger ? `${passenger.title} ${passenger.first_name} ${passenger.last_name}` : "passenger";
+  const name = passenger ? `${capital(passenger.title)} ${passenger.first_name} ${passenger.last_name}` : "Passenger";
   return (
     <article className="card ticket_card" aria-label={`Ticket ${ticket.ticket_number}`}>
       <header>
@@ -39,16 +41,16 @@ export function TicketCard({ ticket, passenger, children }: { ticket: BookingTic
       {ticket.status === "checked_in" ? <p className="status_badge status_arrived">Boarding Pass Ready</p> : null}
       <div className="ticket_card_body">
         <dl className="ticket_facts">
-          <div><dt>Ticket Number</dt><dd>{ticket.ticket_number}</dd></div>
-          <div><dt>Departs</dt><dd>{format_date_time(ticket.departure_at, ticket.origin_timezone)}</dd></div>
-          <div><dt>Arrives</dt><dd>{format_date_time(ticket.arrival_at, ticket.destination_timezone)}</dd></div>
-          <div><dt>Seat</dt><dd>{ticket.seat_label ?? "Infant, No Seat"}</dd></div>
-          <div><dt>Class</dt><dd>{class_label(ticket.class)}</dd></div>
-          <div><dt>Boarding Group</dt><dd>{ticket.boarding_group}</dd></div>
-          <div><dt>Terminal and Gate</dt><dd>{ticket.terminal} / {ticket.gate}</dd></div>
-          <div><dt>Boarding</dt><dd>{format_date_time(ticket.boarding_at, ticket.origin_timezone)}</dd></div>
-          <div><dt>Checked Baggage</dt><dd>{ticket.baggage_kg} kg</dd></div>
-          <div><dt>Fare and Seat Extra</dt><dd>{format_money(ticket.fare)} + {format_money(ticket.seat_fee)}</dd></div>
+          <div><dt><Marquee>Ticket Number</Marquee></dt><dd><Marquee>{`${ticket.ticket_number}`}</Marquee></dd></div>
+          <div><dt><Marquee>Departs</Marquee></dt><dd><Marquee>{`${format_date_time(ticket.departure_at, ticket.origin_timezone)}`}</Marquee></dd></div>
+          <div><dt><Marquee>Arrives</Marquee></dt><dd><Marquee>{`${format_date_time(ticket.arrival_at, ticket.destination_timezone)}`}</Marquee></dd></div>
+          <div><dt><Marquee>Seat</Marquee></dt><dd><Marquee>{`${ticket.seat_label ?? "Infant, No Seat"}`}</Marquee></dd></div>
+          <div><dt><Marquee>Class</Marquee></dt><dd><Marquee>{`${class_label(ticket.class)}`}</Marquee></dd></div>
+          <div><dt><Marquee>Boarding Group</Marquee></dt><dd><Marquee>{`${ticket.boarding_group}`}</Marquee></dd></div>
+          <div><dt><Marquee>Terminal and Gate</Marquee></dt><dd><Marquee>{`${ticket.terminal} / ${ticket.gate}`}</Marquee></dd></div>
+          <div><dt><Marquee>Boarding</Marquee></dt><dd><Marquee>{`${format_date_time(ticket.boarding_at, ticket.origin_timezone)}`}</Marquee></dd></div>
+          <div><dt><Marquee>Checked Baggage</Marquee></dt><dd><Marquee>{`${ticket.baggage_kg} kg`}</Marquee></dd></div>
+          <div><dt><Marquee>Fare and Seat Extra</Marquee></dt><dd><Marquee>{`${format_money(ticket.fare)} + ${format_money(ticket.seat_fee)}`}</Marquee></dd></div>
         </dl>
         <TicketQr text={ticket.qr_code_data} label={`QR Code for Ticket ${ticket.ticket_number}`} />
       </div>

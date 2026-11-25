@@ -175,11 +175,19 @@ export function BookingPage() {
     <form className="stack" onSubmit={submit} noValidate aria-label="Booking">
       <h1>Passenger Details and Payment</h1>
       <section className="card stack" aria-label="Your Trip">
-        <h2>Your Trip</h2>
-        <ul>
+        <div className="section_head">
+          <h2>Your Trip</h2>
+          <span className="section_note">{people.length} Passenger{people.length === 1 ? "" : "s"}</span>
+        </div>
+        <ul className="plain_list trip_rows">
           {draft.legs.map((leg) => (
-            <li key={leg.flight.id}>
-              {leg.flight.flight_number}, {leg.flight.origin.code} to {leg.flight.destination.code}, {format_date_time(leg.flight.departure_at, leg.flight.origin.timezone)}, Seats {leg.seats.join(", ")}
+            <li key={leg.flight.id} className="trip_row">
+              <strong>{leg.flight.flight_number}</strong>
+              <span>
+                {leg.flight.origin.code} to {leg.flight.destination.code}
+              </span>
+              <span>{format_date_time(leg.flight.departure_at, leg.flight.origin.timezone)}</span>
+              <span>Seats {leg.seats.join(", ")}</span>
             </li>
           ))}
         </ul>
@@ -205,7 +213,7 @@ export function BookingPage() {
 
       <section className="card stack" aria-label="Price">
         <h2>Price</h2>
-        <div className="row_actions">
+        <div className="promo_row">
           <TextField label="Promo Code (Optional)" value={promo} onChange={(event: ChangeEvent<HTMLInputElement>) => set_promo(event.target.value)} error={promo_error ?? undefined} disabled={unpaid_booking !== null} />
           <Button variant="secondary" onClick={() => set_applied_promo(promo.trim().toUpperCase())} disabled={unpaid_booking !== null || promo.trim() === ""}>
             Apply Code
@@ -221,12 +229,12 @@ export function BookingPage() {
         <PaymentFields value={payment} errors={errors} on_change={(patch) => set_payment({ ...payment, ...patch })} />
       </section>
 
-      <div className="row_actions">
+      <div className="row_actions row_actions_end">
         <Link to="/" className="btn btn_secondary">
           Back to Search
         </Link>
         <Button type="submit" loading={saving} disabled={!quote}>
-          {quote ? `Pay Now` : "Pay Now"}
+          Pay Now
         </Button>
       </div>
     </form>
