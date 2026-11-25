@@ -1,5 +1,4 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { Link } from "react-router-dom";
 import { Banner } from "../common/banner";
 import { Button } from "../common/button";
 import { Modal } from "../common/modal";
@@ -7,6 +6,7 @@ import { TextField } from "../common/text_field";
 import { use_toast } from "../common/toast_provider";
 import { error_message_from, field_errors_from, required_errors, type FieldErrors } from "../../shared/utils/form_utils";
 import { use_auth } from "../../state/auth_context";
+import { AuthSubtext } from "./auth_card";
 
 /** the login form in a dialog over a blurred page. the title, button and links are centered. */
 export function LoginDialog({ onClose }: { onClose: () => void }) {
@@ -42,7 +42,8 @@ export function LoginDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Modal open title="Log In" onClose={onClose} blur centered>
+    <Modal open title="Audisys Talent" onClose={onClose} blur centered>
+      <AuthSubtext>Login To Your Account</AuthSubtext>
       <form className="stack" onSubmit={submit} noValidate>
         {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
         <TextField label="Email" type="email" autoComplete="email" value={values.email} onChange={change("email")} error={errors.email} />
@@ -50,9 +51,6 @@ export function LoginDialog({ onClose }: { onClose: () => void }) {
         <Button type="submit" block loading={submitting}>
           Log In
         </Button>
-        <p>
-          New Here? <Link to="/signup">Create an Account</Link>. Forgot Your Password? <Link to="/password_reset">Reset It</Link>.
-        </p>
       </form>
     </Modal>
   );
