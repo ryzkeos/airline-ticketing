@@ -12,7 +12,7 @@ export function MainLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   // visitors who are not logged in get the full screen landing page
-  const landing = !user && (pathname === "/" || pathname === "/login");
+  const landing = !user && (pathname === "/" || pathname === "/login" || pathname === "/signup");
 
   const on_logout = async () => {
     try {
@@ -29,6 +29,7 @@ export function MainLayout() {
       <a href="#main" className="skip_link">
         Skip to Content
       </a>
+      {landing ? null : (
       <header className="app_header">
         <div className="app_header_inner">
           <Link to="/" className="brand_link">
@@ -70,6 +71,7 @@ export function MainLayout() {
           </div>
         </div>
       </header>
+      )}
       <main id="main" className={`page${landing ? " page_full" : ""}`} tabIndex={-1}>
         <Outlet />
       </main>
