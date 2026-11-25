@@ -64,15 +64,15 @@ async function reach_booking_page() {
 
 async function fill_passenger(form: HTMLElement) {
   const q = within(form);
-  await userEvent.selectOptions(q.getByLabelText("Passenger 1 Title"), "ms");
-  await userEvent.type(q.getByLabelText("Passenger 1 Date of Birth"), "1990-05-05");
-  await userEvent.selectOptions(q.getByLabelText("Passenger 1 Gender"), "Female");
-  await userEvent.type(q.getByLabelText("Passenger 1 Nationality"), "Filipino");
-  await userEvent.type(q.getByLabelText("Passenger 1 ID Number"), "P1234567");
-  await userEvent.type(q.getByLabelText("Passenger 1 ID Expiry"), "2100-01-01");
-  await userEvent.type(q.getByLabelText("Passenger 1 Issuing Country"), "Philippines");
-  await userEvent.type(q.getByLabelText("Passenger 1 Emergency Contact Name"), "Maria Cruz");
-  await userEvent.type(q.getByLabelText("Passenger 1 Emergency Contact Phone"), "+63 917 765 4321");
+  await userEvent.selectOptions(q.getByLabelText("Title"), "ms");
+  await userEvent.type(q.getByLabelText("Date of Birth"), "1990-05-05");
+  await userEvent.selectOptions(q.getByLabelText("Gender"), "Female");
+  await userEvent.type(q.getByLabelText("Nationality"), "Filipino");
+  await userEvent.type(q.getByLabelText("ID Number"), "P1234567");
+  await userEvent.type(q.getByLabelText("ID Expiry"), "2100-01-01");
+  await userEvent.type(q.getByLabelText("Issuing Country"), "Philippines");
+  await userEvent.type(q.getByLabelText("Emergency Contact Name"), "Maria Cruz");
+  await userEvent.type(q.getByLabelText("Emergency Contact Phone"), "+63 917 765 4321");
   await userEvent.type(q.getByLabelText("Name on Card"), "Ana Cruz");
   await userEvent.type(q.getByLabelText("Card Number"), "4242424242424242");
   await userEvent.type(q.getByLabelText("Expiry (MM/YY)"), "12/99");
@@ -93,7 +93,7 @@ describe("booking page", () => {
     const price = await within(form).findByLabelText("Price Summary");
     expect(within(price).getByText(/VAT \(tax\)/i)).toBeInTheDocument();
     expect(within(price).getByText("Total").nextSibling).toHaveTextContent(/3,360\.00/i);
-    expect(within(form).getByLabelText("Passenger 1 First Name")).toHaveValue("Ana");
+    expect(within(form).getByLabelText("First Name")).toHaveValue("Ana");
   });
 
   it("points at empty required fields without calling the server", async () => {
@@ -132,7 +132,7 @@ describe("booking page", () => {
     await fill_passenger(form);
     await userEvent.click(within(form).getByRole("button", { name: "Pay Now" }));
     expect(await within(form).findByText("the card was declined")).toBeInTheDocument();
-    expect(within(form).getByLabelText("Passenger 1 ID Number")).toHaveValue("P1234567");
+    expect(within(form).getByLabelText("ID Number")).toHaveValue("P1234567");
     await userEvent.click(within(form).getByRole("button", { name: "Pay Now" }));
     expect(await screen.findByRole("heading", { name: "Booking ABC234" })).toBeInTheDocument();
     expect(calls.filter((call) => call.path === "/bookings")).toHaveLength(1);
