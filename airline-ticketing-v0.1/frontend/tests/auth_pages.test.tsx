@@ -21,13 +21,41 @@ afterEach(() => {
 });
 
 describe("routing and session", () => {
-  it("shows the logged out home page", async () => {
+  it("shows the landing page with a get started button and no footer", async () => {
     mock_api(LOGGED_OUT);
     render(<App />);
-    expect(await screen.findByRole("link", { name: "Create an Account" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Airline Ticketing", level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Get Started" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
     const header = screen.getByRole("banner");
     expect(within(header).getByRole("link", { name: "Log In" })).toBeInTheDocument();
     expect(within(header).getByRole("link", { name: "Sign Up" })).toBeInTheDocument();
+  });
+
+  it("opens the login dialog over a blurred page and closes it with escape", async () => {
+    const user = userEvent.setup();
+    mock_api(LOGGED_OUT);
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "Get Started" }));
+    const dialog = await screen.findByRole("dialog", { name: "Log In" });
+    expect(dialog).toHaveClass("modal_dialog_centered");
+    expect(dialog.parentElement).toHaveClass("modal_backdrop_blur");
+    expect(within(dialog).getByLabelText("Email")).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: "Create an Account" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens the dialog right away on the login address and goes home when it is closed", async () => {
+    const user = userEvent.setup();
+    mock_api(LOGGED_OUT);
+    go_to("/login");
+    render(<App />);
+    expect(await screen.findByRole("dialog", { name: "Log In" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(await screen.findByRole("button", { name: "Get Started" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/");
   });
 
   it("sends a logged out visitor from a protected page to the login page", async () => {
@@ -112,7 +140,7 @@ describe("login page", () => {
     await user.type(screen.getByLabelText("Password"), "secret123");
     await user.click(screen.getByRole("button", { name: "Log In" }));
     expect(await screen.findByText("Welcome Back, Ana")).toBeInTheDocument();
-    expect(await screen.findByRole("heading", { name: "Airline-Ticketing" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Airline Ticketing" })).toBeInTheDocument();
     expect(calls.find((call) => call.path === "/auth/login")?.body).toEqual({ email: "ana@example.com", password: "secret123" });
   });
 
