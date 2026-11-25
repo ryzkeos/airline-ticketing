@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { Banner } from "../common/banner";
 import { Button } from "../common/button";
 import { Modal } from "../common/modal";
@@ -42,15 +43,18 @@ export function LoginDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Modal open title="Audisys Talent" onClose={onClose} blur centered>
+    <Modal open title="Airline Ticketing" onClose={onClose} blur centered>
       <AuthSubtext>Login To Your Account</AuthSubtext>
-      <form className="stack" onSubmit={submit} noValidate>
+      <form className="auth_form" onSubmit={submit} noValidate>
         {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
         <TextField label="Email" type="email" autoComplete="email" value={values.email} onChange={change("email")} error={errors.email} />
         <TextField label="Password" reveal autoComplete="current-password" value={values.password} onChange={change("password")} error={errors.password} />
         <Button type="submit" block loading={submitting}>
           Log In
         </Button>
+        <p className="auth_switch">
+          Don't Have an Account? <Link to="/signup">Sign Up</Link>
+        </p>
       </form>
     </Modal>
   );

@@ -61,9 +61,9 @@ export function SignupDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <Modal open title="Audisys Talent" onClose={onClose} blur centered>
+      <Modal open title="Airline Ticketing" onClose={onClose} blur centered>
         <AuthSubtext>Create Your Account</AuthSubtext>
-        <form className="stack" onSubmit={submit} noValidate>
+        <form className="auth_form" onSubmit={submit} noValidate>
           {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
           <div className="field_row">
             <TextField {...field("first_name")} autoComplete="given-name" />
@@ -73,11 +73,11 @@ export function SignupDialog({ onClose }: { onClose: () => void }) {
           <TextField {...field("phone")} type="tel" autoComplete="tel" />
           <TextField {...field("address")} autoComplete="street-address" />
           <TextField {...field("password")} reveal autoComplete="new-password" on_help={() => set_help_open(true)} help_label="Password Help" />
-          <TextField {...field("confirm_password")} reveal autoComplete="new-password" />
+          <TextField {...field("confirm_password")} reveal autoComplete="new-password" on_help={() => set_help_open(true)} help_label="Password Help" />
           <Button type="submit" block loading={submitting}>
             Sign Up
           </Button>
-          <p>
+          <p className="auth_switch">
             Already Have an Account? <Link to="/login">Log In</Link>
           </p>
         </form>

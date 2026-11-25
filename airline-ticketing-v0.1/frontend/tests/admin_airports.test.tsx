@@ -29,7 +29,7 @@ describe("admin access", () => {
   it("sends a visitor to the login page", async () => {
     mock_api({ "GET /auth/me": () => fail(401, "unauthenticated", "login required") });
     render(<App />);
-    expect(await screen.findByRole("dialog", { name: "Audisys Talent" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Airline Ticketing" })).toBeInTheDocument();
   });
 
   it("shows the admin link to admins", async () => {
