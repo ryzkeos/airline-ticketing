@@ -447,7 +447,7 @@ td.truncate { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white
   padding: var(--space_6) var(--space_4);
   background: linear-gradient(180deg, var(--color_surface_alt) 0%, var(--color_bg) 100%);
 }
-.landing_content { position: relative; z-index: 1; display: grid; gap: var(--space_5); justify-items: center; text-align: center; max-width: 40rem; }
+.landing_content { position: relative; z-index: 1; display: grid; gap: var(--space_5); justify-items: center; text-align: center; max-width: 64rem; }
 .landing_content h1 {
   margin: 0;
   font-size: clamp(2.5rem, 9vw, 4.75rem);
@@ -463,10 +463,10 @@ td.truncate { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white
 }
 .landing_content p {
   margin: 0;
-  max-width: 30rem;
+  max-width: 100%;
   font-size: clamp(1.0625rem, 2.4vw, 1.3125rem);
   line-height: 1.6;
-  text-wrap: balance;
+  text-wrap: pretty;
   color: var(--color_text_muted);
 }
 .landing_actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space_3); margin-top: var(--space_2); }
@@ -514,8 +514,18 @@ td.truncate { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white
 .field_icon_button:focus-visible { outline: 2px solid var(--color_focus); outline-offset: -2px; }
 
 /* login and sign up dialogs */
-.modal_dialog_centered h2 { margin: 0; font-size: var(--text_xl); letter-spacing: -0.01em; }
+.modal_dialog_centered h2 { margin: 0; font-size: clamp(2rem, 6vw, 2.5rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
 .auth_subtext { margin: var(--space_1) 0 var(--space_5); color: var(--color_text_muted); }
 .modal_dialog_centered .modal_footer { justify-content: center; }
 .field_row { display: grid; gap: var(--space_4); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
-.help_list { list-style: none; margin: var(--space_4) 0 0; padding: 0; display: grid; gap: var(--space_2); }
+.help_list { text-align: left; list-style: disc; margin: var(--space_4) 0 0; padding-left: var(--space_5); display: grid; gap: var(--space_2); }
+
+/* the fields of the login and sign up forms are close together. each field keeps a fixed slot
+   under it for its error, so an error appearing never moves the other elements. */
+.auth_form { display: grid; gap: 0; }
+.auth_form .field { margin-block: 0; display: grid; grid-template-rows: auto 1.5rem; }
+.auth_form .field_message { margin: 2px 0 0; line-height: 1.25; }
+.auth_form > [role="alert"] { margin-bottom: var(--space_3); }
+.auth_form > .btn { margin-top: var(--space_2); }
+.auth_switch { margin: var(--space_4) 0 0; }
+.modal_dialog_centered:has(.help_list) h2 { font-size: var(--text_xl); font-weight: var(--weight_bold); }
