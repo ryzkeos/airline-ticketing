@@ -429,7 +429,16 @@ export function list_bookings(db: Db, user_id: number, now = new Date()) {
         const [origin, destination] = route.split("-") as [string, string];
         return { flight_number, origin, destination, departure_at };
       });
-      return { ...booking, legs };
+      // tickets that can still be cancelled: active, on a flight that has not left
+      const open = db
+        .prepare(
+          `SELECT r.is_refundable FROM ticket t JOIN flight f ON f.id = t.flight_id
+             JOIN fare_rule r ON r.flight_id = t.flight_id AND r.class = t.class
+            WHERE t.booking_id = ? AND t.status IN ('booked', 'checked_in')
+              AND f.departure_at > ? AND f.status IN ('scheduled', 'delayed')`,
+        )
+        .all(booking.id, now.toISOString()) as { is_refundable: number }[];
+      return { ...booking, legs, can_cancel: open.length > 0 && open.some((row) => row.is_refundable === 1) };
     });
 }
 

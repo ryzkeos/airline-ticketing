@@ -59,10 +59,7 @@ function FlightRow({ flight, on_choose }: { flight: SearchFlight; on_choose: () 
     <li className="flight_row" aria-label={`Flight ${flight.flight_number}`}>
       <div className="flight_cell_id">
         <strong>{flight.flight_number}</strong>
-        <small>
-          {flight.airline}
-          {delayed ? ", Delayed" : ""}
-        </small>
+        {delayed ? <small>Delayed</small> : null}
       </div>
       <div className="flight_cell_route">
         <span>

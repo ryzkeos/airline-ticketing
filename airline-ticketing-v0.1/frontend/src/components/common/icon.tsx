@@ -44,6 +44,18 @@ const PATHS = {
       <path d="m20 20-3.5-3.5" />
     </>
   ),
+  bell: (
+    <>
+      <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7Z" />
+      <path d="M10 20a2 2 0 0 0 4 0" />
+    </>
+  ),
+  ticket: (
+    <>
+      <path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 0 0 4v2h18v-2a2 2 0 0 1 0-4v0a2 2 0 0 1 0-4V6H3v2Z" />
+      <path d="M14 6v12" strokeDasharray="2 2" />
+    </>
+  ),
   filter: <path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z" />,
   trash: (
     <>
