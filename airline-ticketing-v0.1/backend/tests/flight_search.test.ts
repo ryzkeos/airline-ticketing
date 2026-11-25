@@ -149,3 +149,33 @@ describe("flight detail and seats", () => {
     expect((await user.get(`/api/flights/${ids[0]}/seats`)).body.data.my_holds).toEqual([]);
   });
 });
+
+describe("listing and free text search", () => {
+  it("lists every open flight when no filter is given", async () => {
+    const { user } = await setup();
+    const res = await user.get("/api/flights/search");
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((f: { flight_number: string }) => f.flight_number)).toEqual(["PR101", "PR103", "PR105"]);
+    expect(res.body.data[0].origin.city).toBe("Manila");
+  });
+
+  it("treats empty filters as missing and matches text on number, city and code", async () => {
+    const { user } = await setup();
+    const empty = await user.get("/api/flights/search?origin=&destination=&date=");
+    expect(empty.body.data).toHaveLength(3);
+    const by_number = await user.get("/api/flights/search?q=pr103");
+    expect(by_number.body.data.map((f: { flight_number: string }) => f.flight_number)).toEqual(["PR103"]);
+    const by_city = await user.get("/api/flights/search?q=cebu");
+    expect(by_city.body.data).toHaveLength(3);
+    const none = await user.get("/api/flights/search?q=tokyo");
+    expect(none.body.data).toEqual([]);
+  });
+
+  it("still filters by one airport or a date alone", async () => {
+    const { user } = await setup();
+    const day = await user.get("/api/flights/search?date=2099-03-03");
+    expect(day.body.data.map((f: { flight_number: string }) => f.flight_number)).toEqual(["PR105"]);
+    const reverse = await user.get("/api/flights/search?origin=CEB");
+    expect(reverse.body.data).toEqual([]);
+  });
+});

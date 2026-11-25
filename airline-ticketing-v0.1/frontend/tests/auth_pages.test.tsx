@@ -70,8 +70,19 @@ describe("routing and session", () => {
   it("shows the logged in user in the header", async () => {
     mock_api(LOGGED_IN);
     render(<App />);
-    expect(await screen.findByText("Ana Cruz")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Log Out" })).toBeInTheDocument();
+    const profile = await screen.findByRole("button", { name: "Ana Cruz" });
+    // the menu stays closed until the profile div is clicked
+    expect(screen.queryByRole("menuitem", { name: "Log Out" })).not.toBeInTheDocument();
+    expect(profile).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(profile);
+    expect(profile).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("menuitem", { name: "Profile" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Log Out" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Admin" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Search Flights" })).not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("menuitem", { name: "Log Out" })).not.toBeInTheDocument();
+    expect(profile).toHaveFocus();
   });
 
   it("shows an error state with retry when the server cannot be reached", async () => {
@@ -101,7 +112,8 @@ describe("routing and session", () => {
     const user = userEvent.setup();
     const { calls } = mock_api({ ...LOGGED_IN, "POST /auth/logout": () => ok({ logged_out: true }) });
     render(<App />);
-    await user.click(await screen.findByRole("button", { name: "Log Out" }));
+    await user.click(await screen.findByRole("button", { name: "Ana Cruz" }));
+    await user.click(screen.getByRole("menuitem", { name: "Log Out" }));
     expect(await screen.findByRole("button", { name: "Get Started" })).toBeInTheDocument();
     expect(calls.some((call) => call.method === "POST" && call.path === "/auth/logout")).toBe(true);
   });
@@ -142,7 +154,7 @@ describe("login page", () => {
     await user.type(screen.getByLabelText("Password"), "secret123");
     await user.click(screen.getByRole("button", { name: "Log In" }));
     expect(await screen.findByText("Welcome Back, Ana")).toBeInTheDocument();
-    expect(await screen.findByRole("heading", { name: "Airline Ticketing" })).toBeInTheDocument();
+    expect(await screen.findByRole("searchbox", { name: "Search Flights" })).toBeInTheDocument();
     expect(calls.find((call) => call.path === "/auth/login")?.body).toEqual({ email: "ana@example.com", password: "secret123" });
   });
 

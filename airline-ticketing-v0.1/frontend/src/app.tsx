@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ConfirmProvider } from "./components/common/confirm_provider";
 import { ToastProvider } from "./components/common/toast_provider";
 import { AdminLayout } from "./layouts/admin_layout";
@@ -25,9 +25,14 @@ import { BookingDetailPage } from "./pages/booking_detail_page";
 import { BookingPage } from "./pages/booking_page";
 import { BookingsPage } from "./pages/bookings_page";
 import { NotificationsPage } from "./pages/notifications_page";
-import { SearchPage } from "./pages/search_page";
 import { SeatSelectionPage } from "./pages/seat_selection_page";
 import { ThemeProvider } from "./state/theme_context";
+
+/** the old search address now lives on the home page, so old links keep working. */
+function SearchRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: "/", search }} replace />;
+}
 
 export function App() {
   return (
@@ -45,7 +50,7 @@ export function App() {
                   <Route path="password_reset" element={<PasswordResetPage />} />
                   <Route element={<RequireAuth />}>
                     <Route path="profile" element={<ProfilePage />} />
-                    <Route path="search" element={<SearchPage />} />
+                    <Route path="search" element={<SearchRedirect />} />
                     <Route path="booking" element={<BookingPage />} />
                     <Route path="bookings" element={<BookingsPage />} />
                     <Route path="notifications" element={<NotificationsPage />} />
