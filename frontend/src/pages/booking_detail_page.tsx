@@ -64,20 +64,24 @@ export function BookingDetailPage() {
   const can_cancel = booking.tickets.some((ticket) => ticket.status === "booked" || ticket.status === "checked_in");
   return (
     <div className="stack">
-      <p>
-        <Link to="/bookings">Back to My Bookings</Link>
-      </p>
-      <h1>Booking {booking.pnr}</h1>
-      <p>
-        <span className="status_badge">{title_case(booking.status)}</span> Booked on {format_date_time(booking.created_at, "UTC")} (UTC)
-      </p>
+      <div className="detail_head">
+        <div>
+          <h1>Booking {booking.pnr}</h1>
+          <p>
+            <span className="status_badge">{title_case(booking.status)}</span> Booked on {format_date_time(booking.created_at, "UTC")} (UTC)
+          </p>
+        </div>
+        <Link to="/bookings" className="btn btn_secondary">
+          Back
+        </Link>
+      </div>
 
       {booking.status === "refunded" || booking.status === "cancelled" ? <Banner kind="info">This Booking Is {title_case(booking.status)}.</Banner> : null}
 
       {waiting.map((ticket) => {
         const open = now >= ticket.checkin_open_at && now <= ticket.checkin_close_at && ["scheduled", "delayed", "boarding"].includes(ticket.flight_status);
         return (
-          <div key={ticket.flight_id} className="card row_actions">
+          <div key={ticket.flight_id} className="card checkin_row">
             <span>
               {ticket.flight_number}: Check In Opens {format_date_time(ticket.checkin_open_at, ticket.origin_timezone)} and Closes {format_date_time(ticket.checkin_close_at, ticket.origin_timezone)}.
             </span>
@@ -94,7 +98,7 @@ export function BookingDetailPage() {
       ))}
 
       {can_cancel ? (
-        <div className="row_actions">
+        <div className="row_actions row_actions_end">
           <Button variant="danger" onClick={() => set_cancelling(true)}>
             Cancel Tickets
           </Button>
@@ -112,15 +116,23 @@ export function BookingDetailPage() {
       ) : null}
 
       <section className="card stack" aria-label="Payment Summary">
-        <h2>Payment</h2>
-        {booking.tickets.length > 0 ? <PriceSummary quote={stored_summary(booking)} /> : <p>Total {format_money(booking.total)}</p>}
-        <ul>
-          {booking.payments.map((payment) => (
-            <li key={payment.id}>
-              {title_case(payment.status)}: {format_money(payment.amount)}, {title_case(payment.method)}, Ref {payment.reference}
-            </li>
-          ))}
-        </ul>
+        <div className="section_head">
+          <h2>Payment</h2>
+          <span className="section_note">Total {format_money(booking.total)}</span>
+        </div>
+        {booking.payments.length > 0 ? (
+          <ul className="plain_list payment_rows" aria-label="Payments">
+            {booking.payments.map((payment) => (
+              <li key={payment.id} className="payment_row">
+                <span className="status_badge">{title_case(payment.status)}</span>
+                <span>{title_case(payment.method)}</span>
+                <span className="payment_ref" title={payment.reference}>Ref {payment.reference}</span>
+                <strong>{format_money(payment.amount)}</strong>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {booking.tickets.length > 0 ? <PriceSummary quote={stored_summary(booking)} /> : null}
       </section>
     </div>
   );
