@@ -7,6 +7,9 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "pl
   hint?: string;
   /** adds an eye button to show or hide a password */
   reveal?: boolean;
+  /** adds a help button on the left of the eye button, for example to explain the password rules */
+  on_help?: () => void;
+  help_label?: string;
 }
 
 /**
@@ -14,7 +17,7 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "pl
  * border when the field is focused or filled. the placeholder is a single space, which
  * lets css tell an empty field from a filled one.
  */
-export function TextField({ label, error, hint, reveal = false, className, id, type = "text", ...rest }: TextFieldProps) {
+export function TextField({ label, error, hint, reveal = false, on_help, help_label = "Help", className, id, type = "text", ...rest }: TextFieldProps) {
   const generated_id = useId();
   const input_id = id ?? generated_id;
   const error_id = `${input_id}_error`;
@@ -33,13 +36,18 @@ export function TextField({ label, error, hint, reveal = false, className, id, t
           id={input_id}
           type={input_type}
           placeholder=" "
-          className={`field_input${reveal ? " field_input_has_icon" : ""} ${className ?? ""}`.trim()}
+          className={`field_input${reveal ? " field_input_has_icon" : ""}${reveal && on_help ? " field_input_has_two_icons" : ""} ${className ?? ""}`.trim()}
           aria-invalid={error ? true : undefined}
           aria-describedby={described_by}
         />
         <label htmlFor={input_id} className="field_label">
           {label}
         </label>
+        {reveal && on_help ? (
+          <button type="button" className="field_icon_button field_icon_button_help" aria-label={help_label} onClick={on_help}>
+            <Icon name="help" />
+          </button>
+        ) : null}
         {reveal ? (
           <button
             type="button"

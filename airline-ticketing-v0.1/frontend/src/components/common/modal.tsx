@@ -23,6 +23,10 @@ interface ModalProps {
  * and gives focus back to what opened it. put data-autofocus on the control that
  * should get focus first, otherwise the first focusable control gets it.
  */
+// how many dialogs are open. the page behind is locked while at least one is open,
+// so closing a dialog on top of another one keeps the page locked.
+let open_dialogs = 0;
+
 export function Modal({ open, title, onClose, children, footer, wide = false, blur = false, centered = false }: ModalProps) {
   const dialog_ref = useRef<HTMLDivElement>(null);
   const title_id = useId();
@@ -31,17 +35,23 @@ export function Modal({ open, title, onClose, children, footer, wide = false, bl
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
     const root = document.getElementById("root");
-    root?.setAttribute("inert", "");
     const previous_overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (open_dialogs === 0) {
+      root?.setAttribute("inert", "");
+      document.body.style.overflow = "hidden";
+    }
+    open_dialogs += 1;
 
     const dialog = dialog_ref.current;
     const target = dialog?.querySelector<HTMLElement>("[data-autofocus]") ?? dialog?.querySelector<HTMLElement>(FOCUSABLE) ?? dialog;
     target?.focus();
 
     return () => {
-      root?.removeAttribute("inert");
-      document.body.style.overflow = previous_overflow;
+      open_dialogs -= 1;
+      if (open_dialogs === 0) {
+        root?.removeAttribute("inert");
+        document.body.style.overflow = previous_overflow;
+      }
       opener?.focus?.();
     };
   }, [open]);
