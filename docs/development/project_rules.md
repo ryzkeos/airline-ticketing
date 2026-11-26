@@ -102,6 +102,7 @@ These rules decide how the UI is balanced. Apply them by default.
 - Password fields: eye reveal icon at the right, help icon to its left that opens the Password Help dialog (shared component, list left aligned). Signup also has a re-enter password field with the same icons.
 - Text in auth cards is centered except fields and placeholders. Card title is the app name, subtext below it.
 - Validation messages are inline for fields, toasts for short non-field errors, modals only when a decision is needed. Preserve input on failure. Async buttons show loading and block double submit.
+- Custom pickers, no native controls: dates use `DateField` (read only input, calendar icon, calendar layer in a portal, keyboard support, value is `YYYY-MM-DD`). Selects use `SelectField` with the `chevron_down` icon. Never use `type="date"`, `time` or `month` inputs. Native parts are hidden in every browser in `components.css` (date indicator, number spinners, search cancel button, `::-ms-reveal`, `::-ms-clear`, `::-ms-expand`, `-moz-appearance`, autofill buttons). Only the option list of a select stays native.
 - Search boxes: input with the search icon button inside at the right. A separate filter icon button toggles the filter panel (`aria-expanded`, `aria-controls`).
 - Filter panels use a flex-wrap grid of fields (`flex:1 1 11rem`) and a right aligned Apply and Clear row.
 

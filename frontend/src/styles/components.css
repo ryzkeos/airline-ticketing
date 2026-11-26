@@ -416,7 +416,7 @@
 .table_actions .btn { min-height: 2.25rem; min-width: 2.25rem; }
 
 /* select field and wide dialog */
-.field_select_input { appearance: none; -webkit-appearance: none; padding-right: calc(var(--touch_target) + var(--space_1)); cursor: pointer; }
+.field_select_input { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: none; padding-right: calc(var(--touch_target) + var(--space_1)); cursor: pointer; }
 .field_select_input option { background: var(--color_surface); color: var(--color_text); }
 .field_label_floated { top: 0; font-size: var(--text_xs); }
 .field_select_icon {
@@ -831,3 +831,65 @@ a.icon_btn[aria-current="page"] { color: var(--color_text); background: var(--co
   .profile_summary_text { flex: none; }
   .profile_photo_actions { align-self: stretch; }
 }
+
+/* hide native browser controls in every browser, we draw our own icons */
+.field_select_input::-ms-expand { display: none; }
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator,
+input[type="week"]::-webkit-calendar-picker-indicator { display: none; -webkit-appearance: none; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="search"] { -webkit-appearance: none; appearance: none; }
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration { display: none; -webkit-appearance: none; }
+input::-ms-reveal,
+input::-ms-clear { display: none; }
+input::-webkit-credentials-auto-fill-button,
+input::-webkit-contacts-auto-fill-button { visibility: hidden; display: none !important; pointer-events: none; position: absolute; right: 0; }
+.field_date_input { cursor: pointer; }
+
+/* calendar layer */
+.calendar {
+  position: fixed;
+  z-index: 200;
+  width: min(18rem, calc(100vw - 1rem));
+  padding: var(--space_2);
+  background: var(--color_surface);
+  color: var(--color_text);
+  border: 1px solid var(--color_border);
+  border-radius: var(--radius_md);
+  box-shadow: var(--shadow_md);
+}
+.calendar_head { display: flex; align-items: center; justify-content: space-between; gap: var(--space_2); }
+.calendar_grid { display: grid; gap: 0.125rem; margin-top: var(--space_2); }
+.calendar_row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.125rem; }
+.calendar_row > [role="gridcell"] { display: grid; }
+.calendar_weekday { display: grid; place-items: center; height: 2rem; font-size: 0.75rem; color: var(--color_text_muted); }
+.calendar_day {
+  display: grid;
+  place-items: center;
+  min-height: 2.5rem;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius_sm);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.calendar_day:hover:not(:disabled) { background: var(--color_surface_alt); }
+.calendar_day:focus-visible { outline: 2px solid var(--color_focus); outline-offset: 1px; }
+.calendar_day:disabled { color: var(--color_text_muted); opacity: 0.4; cursor: not-allowed; }
+.calendar_today { border-color: var(--color_border); font-weight: 700; }
+.calendar_selected,
+.calendar_selected:hover:not(:disabled) { background: var(--color_primary); color: var(--color_on_primary); border-color: var(--color_primary); }
+.calendar_foot { display: flex; justify-content: space-between; gap: var(--space_2); margin-top: var(--space_2); }
+.calendar_link { min-height: var(--control_height); padding: 0 var(--space_2); background: none; border: 0; border-radius: var(--radius_sm); color: var(--color_primary); font: inherit; font-weight: 600; cursor: pointer; }
+.calendar_link:hover:not(:disabled) { background: var(--color_surface_alt); }
+.calendar_link:disabled { opacity: 0.4; cursor: not-allowed; }
+@media (prefers-reduced-motion: no-preference) { .calendar { animation: calendar_in 0.12s ease-out; } }
+@keyframes calendar_in { from { opacity: 0; transform: translateY(-4px); } }

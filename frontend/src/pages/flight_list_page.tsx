@@ -6,6 +6,7 @@ import { Icon } from "../components/common/icon";
 import { SelectField } from "../components/common/select_field";
 import { SkeletonLines } from "../components/common/skeleton";
 import { EmptyState, ErrorState } from "../components/common/state_blocks";
+import { DateField } from "../components/common/date_field";
 import { TextField } from "../components/common/text_field";
 import { flight_service } from "../services/flight_service";
 import { use_async_data } from "../shared/hooks/use_async_data";
@@ -214,9 +215,9 @@ export function FlightListPage() {
             <SelectField label="Trip" value={form.trip_type} onChange={(event) => set("trip_type", event.target.value)} options={[{ value: "one_way", label: "One Way" }, { value: "round_trip", label: "Round Trip" }]} />
             <SelectField label="From" value={form.origin} onChange={(event) => set("origin", event.target.value)} options={airport_options} />
             <SelectField label="to" value={form.destination} onChange={(event) => set("destination", event.target.value)} options={airport_options} />
-            <TextField label="Departure Date" type="date" min={today()} value={form.date} onChange={(event) => set("date", event.target.value)} />
+            <DateField label="Departure Date" min={today()} value={form.date} onChange={(value) => set("date", value)} />
             {form.trip_type === "round_trip" ? (
-              <TextField label="Return Date" type="date" min={form.date || today()} value={form.return_date} onChange={(event) => set("return_date", event.target.value)} />
+              <DateField label="Return Date" min={form.date || today()} value={form.return_date} onChange={(value) => set("return_date", value)} />
             ) : null}
             <SelectField label="Adults" value={String(form.adults)} onChange={(event) => set("adults", Number(event.target.value))} options={count_options(1, 9)} />
             <SelectField label="Children (2 to 11)" value={String(form.children)} onChange={(event) => set("children", Number(event.target.value))} options={count_options(0, 8)} />

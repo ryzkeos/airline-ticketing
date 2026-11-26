@@ -8,6 +8,7 @@ import { SelectField } from "../../components/common/select_field";
 import { SkeletonLines } from "../../components/common/skeleton";
 import { EmptyState, ErrorState } from "../../components/common/state_blocks";
 import { TableWrapper } from "../../components/common/table_wrapper";
+import { DateField } from "../../components/common/date_field";
 import { TextField } from "../../components/common/text_field";
 import { use_toast } from "../../components/common/toast_provider";
 import { admin_service } from "../../services/admin_service";
@@ -155,8 +156,8 @@ function PromoForm({ item, onClose, onSaved }: { item: PromoCode | null; onClose
       <TextField label="Code" value={code} onChange={(event: ChangeEvent<HTMLInputElement>) => set_code(event.target.value)} error={errors.code} />
       <SelectField label="Discount Type" value={type} onChange={(event) => set_type(event.target.value as AmountType)} options={TYPE_OPTIONS} />
       <TextField label={type === "percent" ? "Percent Off" : "Amount Off (PHP)"} inputMode="decimal" value={value} onChange={(event: ChangeEvent<HTMLInputElement>) => set_value(event.target.value)} error={errors.value} />
-      <TextField label="Valid From" type="date" value={valid_from} onChange={(event: ChangeEvent<HTMLInputElement>) => set_valid_from(event.target.value)} error={errors.valid_from} />
-      <TextField label="Valid To" type="date" value={valid_to} onChange={(event: ChangeEvent<HTMLInputElement>) => set_valid_to(event.target.value)} error={errors.valid_to} />
+      <DateField label="Valid From" value={valid_from} onChange={set_valid_from} error={errors.valid_from} />
+      <DateField label="Valid To" value={valid_to} onChange={set_valid_to} min={valid_from || undefined} error={errors.valid_to} />
       <TextField label="Max Uses" inputMode="numeric" value={max_uses} onChange={(event: ChangeEvent<HTMLInputElement>) => set_max_uses(event.target.value)} error={errors.max_uses} hint={item ? `Used ${item.used_count} Times So Far` : undefined} />
     </FormShell>
   );
