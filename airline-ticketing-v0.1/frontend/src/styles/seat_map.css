@@ -70,12 +70,14 @@ button.seat:hover { border-color: var(--color_primary); }
 .seat_legend {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space_3) var(--space_4);
+  gap: var(--space_3);
   margin: 0;
-  padding: 0;
+  padding: var(--space_3) var(--space_4);
   list-style: none;
   font-size: var(--text_sm);
+  background: var(--color_surface_alt);
+  border: var(--border_width) solid var(--color_border);
+  border-radius: var(--radius_md);
 }
-.seat_legend li { display: inline-flex; align-items: center; gap: var(--space_2); }
+.seat_legend li { flex: 1 1 6.5rem; display: inline-flex; align-items: center; justify-content: center; gap: var(--space_2); }
 .seat_legend_sample { width: 1.75rem; height: 1.75rem; flex: none; }

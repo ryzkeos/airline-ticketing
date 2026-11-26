@@ -229,7 +229,7 @@ export function BookingPage() {
         <PaymentFields value={payment} errors={errors} on_change={(patch) => set_payment({ ...payment, ...patch })} />
       </section>
 
-      <div className="row_actions row_actions_end">
+      <div className="row_actions row_actions_end row_actions_split">
         <Link to="/" className="btn btn_secondary">
           Back to Search
         </Link>
