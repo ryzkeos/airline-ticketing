@@ -14,20 +14,38 @@ import { format_date, format_money, title_case } from "../../shared/utils/format
 function CustomerModal({ id, onClose }: { id: number; onClose: () => void }) {
   const { status, data, error, reload } = use_async_data(() => admin_service.customers.get(id), [id]);
   return (
-    <Modal open title={data ? `${data.first_name} ${data.last_name}` : "Customer"} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
+    <Modal open wide title="Customer Details" onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
       {!data && status === "loading" ? <SkeletonLines lines={4} label="Loading Customer" /> : null}
       {!data && status === "error" ? <ErrorState message={error?.message ?? "Could Not Load This Customer"} on_retry={reload} /> : null}
       {data ? (
-        <div className="stack">
-          <p className="muted">{data.email}, {data.phone}</p>
-          <p className="muted">{data.address}</p>
-          <h3>Bookings</h3>
+        <div className="customer_detail">
+          <div className="customer_head">
+            <span className="avatar avatar_large" aria-hidden="true">
+              {`${data.first_name.charAt(0)}${data.last_name.charAt(0)}`.toUpperCase()}
+            </span>
+            <div>
+              <strong>{data.first_name} {data.last_name}</strong>
+              <p className="muted">Customer Since {format_date(data.created_at)}</p>
+            </div>
+          </div>
+          <dl className="customer_facts">
+            <div><dt>Email</dt><dd title={data.email}>{data.email}</dd></div>
+            <div><dt>Phone</dt><dd title={data.phone}>{data.phone}</dd></div>
+            <div><dt>Address</dt><dd title={data.address}>{data.address}</dd></div>
+            <div><dt>Bookings</dt><dd>{data.bookings.length}</dd></div>
+          </dl>
+          <div className="section_head">
+            <h3>Bookings</h3>
+          </div>
           {data.bookings.length === 0 ? <p className="muted">No Bookings Yet.</p> : (
-            <ul className="plain_list">
+            <ul className="plain_list customer_bookings">
               {data.bookings.map((booking) => (
-                <li key={booking.id}>
-                  <strong>{booking.pnr}</strong>, {title_case(booking.trip_type)}, {format_money(booking.total)}{" "}
+                <li key={booking.id} className="customer_booking">
+                  <strong>{booking.pnr}</strong>
+                  <span>{title_case(booking.trip_type)}</span>
+                  <span className="customer_booking_date">{format_date(booking.created_at)}</span>
                   <span className="status_badge">{title_case(booking.status)}</span>
+                  <span className="customer_booking_total">{format_money(booking.total)}</span>
                 </li>
               ))}
             </ul>
