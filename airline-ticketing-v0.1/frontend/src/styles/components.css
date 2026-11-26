@@ -172,6 +172,7 @@
 /* floating label field. the label sits inside the input at rest, then floats up and
    rests on the top border line, breaking the border. the label background matches the
    card the form sits on. */
+:root { --control_height: 3rem; }
 .field { margin-block: var(--space_4); }
 .field_control { position: relative; --field_bg: var(--color_surface); }
 .field_input {
@@ -670,7 +671,9 @@ a.icon_btn[aria-current="page"] { color: var(--color_text); background: var(--co
 .seat_row_price small { color: var(--color_text_muted); }
 .payment_ref { color: var(--color_text_muted); flex: 1; }
 .promo_row { display: grid; grid-template-columns: 1fr auto; gap: var(--space_3); align-items: start; width: 100%; }
-.promo_row .btn { min-height: var(--touch_target); margin-top: var(--space_2); }
+.promo_row .field { margin-block: 0; }
+.promo_row .field_input, .promo_row .btn { height: var(--control_height); min-height: var(--control_height); }
+.promo_row .btn { box-sizing: border-box; }
 .detail_head { display: flex; align-items: center; justify-content: space-between; gap: var(--space_4); }
 .detail_head h1, .detail_head p { margin: 0; }
 .checkin_row { display: flex; align-items: center; justify-content: space-between; gap: var(--space_4); flex-wrap: wrap; }
@@ -766,4 +769,22 @@ a.icon_btn[aria-current="page"] { color: var(--color_text); background: var(--co
   .profile_summary { flex-direction: column; text-align: center; padding-block: var(--space_5); }
   .avatar_large { width: 5rem; height: 5rem; }
   .profile_page, .profile_columns { gap: var(--space_3); }
+}
+
+/* block seats: the field and the buttons share one row, all the same height */
+.block_form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space_3); align-items: start; }
+.block_form .field { margin-block: 0; }
+.block_form .field_input, .block_buttons .btn { height: var(--control_height); min-height: var(--control_height); box-sizing: border-box; }
+.block_buttons { display: flex; gap: var(--space_2); }
+.block_buttons .btn { justify-content: center; }
+
+/* small screens: a button alone on its row spans the row */
+@media (max-width: 40rem) {
+  .page_header > .btn, .page_header > .row_actions { flex: 1 1 100%; }
+  .row_actions > .btn { flex: 1 1 auto; justify-content: center; text-align: center; }
+  .modal_footer > .btn { flex: 1 1 0; justify-content: center; }
+  .pager > .btn { flex: 1 1 0; justify-content: center; }
+  .btn_mobile_block { width: 100%; justify-content: center; }
+  .block_form { grid-template-columns: 1fr; }
+  .block_buttons .btn { flex: 1 1 0; }
 }
