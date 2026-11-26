@@ -11,10 +11,12 @@
   margin-inline: auto;
   padding: var(--space_2) var(--space_4);
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--space_2) var(--space_4);
 }
+.brand_link { min-width: 0; }
+.brand_text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .brand_link {
   display: inline-flex;
   align-items: center;
@@ -43,7 +45,8 @@
 .app_nav a[aria-current="page"] { color: var(--color_text); background: var(--color_surface_alt); font-weight: var(--weight_medium); }
 .app_header_actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex: none;
   align-items: center;
   gap: var(--space_2);
   margin-left: auto;
@@ -719,3 +722,48 @@ a.icon_btn[aria-current="page"] { color: var(--color_text); background: var(--co
 @media (min-width: 56rem) { .profile_columns { grid-template-columns: 1fr 1fr; } }
 .profile_columns > .card { display: grid; align-content: start; gap: var(--space_2); }
 .profile_columns .row_actions { justify-content: flex-start; margin-top: auto; }
+
+.detail_title { display: flex; align-items: center; gap: var(--space_3); }
+.label_short { display: none; }
+.payment_row .payment_amount { text-align: right; }
+
+/* small screens */
+@media (max-width: 40rem) {
+  .profile_name { display: none; }
+  .profile_trigger { padding-inline: var(--space_2); margin-left: 0; }
+  .app_header_inner { gap: var(--space_2); padding-inline: var(--space_3); }
+
+  .detail_title h1 { font-size: 1.375rem; white-space: nowrap; }
+  .label_long { display: none; }
+  .label_short { display: inline; }
+  .row_actions_split { flex-wrap: nowrap; justify-content: stretch; }
+  .row_actions_split > * { flex: 1 1 0; justify-content: center; text-align: center; min-width: 0; }
+
+  .trip_row { display: grid; grid-template-columns: 1fr auto; gap: var(--space_1) var(--space_3); }
+  .trip_row > :nth-child(even) { text-align: right; }
+
+  .checkin_row > span { flex: 1 1 100%; }
+  .checkin_row .btn { flex: 1 1 100%; margin-left: 0; }
+
+  .payment_row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "method amount" "ref badge";
+    gap: var(--space_1) var(--space_3);
+    padding-block: var(--space_3);
+  }
+  .payment_method { grid-area: method; font-weight: var(--weight_medium); }
+  .payment_amount { grid-area: amount; }
+  .payment_ref { grid-area: ref; font-size: var(--text_sm); }
+  .payment_badge { grid-area: badge; justify-self: end; }
+
+  .export_actions { flex: 1 1 100%; }
+  .export_actions .btn { flex: 1 1 0; justify-content: center; text-align: center; }
+}
+
+/* profile on phones: centered summary, cards fill the width */
+@media (max-width: 47.99rem) {
+  .profile_summary { flex-direction: column; text-align: center; padding-block: var(--space_5); }
+  .avatar_large { width: 5rem; height: 5rem; }
+  .profile_page, .profile_columns { gap: var(--space_3); }
+}

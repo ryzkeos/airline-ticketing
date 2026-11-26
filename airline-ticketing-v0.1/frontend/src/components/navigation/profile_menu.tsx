@@ -77,6 +77,7 @@ export function ProfileMenu({ user, on_logout }: ProfileMenuProps) {
         aria-expanded={open}
         aria-controls="profile_menu_list"
         title={user.email}
+        aria-label={full_name(user)}
         onClick={() => set_open((current) => !current)}
       >
         <span className="avatar" aria-hidden="true">

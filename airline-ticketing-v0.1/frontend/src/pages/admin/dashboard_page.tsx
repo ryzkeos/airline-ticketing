@@ -26,7 +26,7 @@ export function DashboardPage() {
     <div className="stack">
       <div className="page_header">
         <h1>Dashboard</h1>
-        <div className="row_actions">
+        <div className="row_actions export_actions">
           <a className="btn btn_secondary" href={EXPORT_LINKS.bookings} download>Export Bookings</a>
           <a className="btn btn_secondary" href={EXPORT_LINKS.customers} download>Export Customers</a>
         </div>
