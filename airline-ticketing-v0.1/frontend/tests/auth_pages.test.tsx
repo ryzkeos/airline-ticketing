@@ -76,6 +76,7 @@ describe("routing and session", () => {
     expect(profile).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(profile);
     expect(profile).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("menuitem", { name: "Home" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("menuitem", { name: "Profile" })).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "Log Out" })).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "Admin" })).not.toBeInTheDocument();
