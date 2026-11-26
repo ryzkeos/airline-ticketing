@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+*.log
+.env
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.db
+.DS_Store
+coverage/
+.vite/
+backend/data/
+backend/uploads/

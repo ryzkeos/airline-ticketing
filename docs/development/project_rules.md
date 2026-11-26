@@ -27,7 +27,7 @@ Everything learned while building Airline Ticketing, written as rules for the ne
 - Frontend: React + TypeScript + Vite. Backend: Node + Express + TypeScript. Database: SQLite (better-sqlite3). Tests: vitest (+ supertest, + testing-library with jsdom).
 - Ports: backend 4002, frontend 6002. Host `0.0.0.0` for both. Vite `allowedHosts: true`. Proxy `/api` to the backend so the cookie stays same origin.
 - Naming: variables, functions, files, folders are `snake_case`. Constants `UPPER_SNAKE_CASE`. Classes and React components `PascalCase`. Hooks `use_*`.
-- Project root: `project_name-v0.1/` with `backend/`, `frontend/`, `README.md`. Docs in `docs/`.
+- Project root: the repository root holds `backend/`, `frontend/`, `README.md` and `docs/`. There is no wrapper folder.
 - App display name is exactly "Airline Ticketing" (no dash). Never let a slug leak into UI text.
 - Money is stored as integer cents. Dates are stored in UTC ISO strings. Show times in the airport time zone.
 
