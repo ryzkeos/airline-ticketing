@@ -19,6 +19,8 @@ export const auth_service = {
     api.patch<User>("/auth/profile", fields),
   change_password: (current_password: string, new_password: string) =>
     api.post<{ changed: boolean }>("/auth/change_password", { current_password, new_password }),
+  upload_avatar: (file: File) => api.upload<User>("/auth/avatar", file),
+  remove_avatar: () => api.delete<User>("/auth/avatar"),
   features: () => api.get<{ password_reset: boolean }>("/auth/features"),
 
   // draft, not secure. only works while the backend flag is on.

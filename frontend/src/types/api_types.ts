@@ -9,6 +9,8 @@ export interface User {
   address: string;
   role: UserRole;
   created_at: string;
+  /** changes when the profile picture changes, null when there is none */
+  avatar_version: string | null;
 }
 
 export interface Airport {
