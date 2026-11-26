@@ -41,6 +41,13 @@ export const error_middleware: ErrorRequestHandler = (err, _req, res, _next) => 
     return;
   }
 
+  // body too large, from express.json() or express.raw()
+  if (err && typeof err === "object" && "type" in err && err.type === "entity.too.large") {
+    const body: ErrorBody = { error: { code: "validation_failed", message: "The File Is Too Large, the Limit Is 2 MB" } };
+    res.status(413).json(body);
+    return;
+  }
+
   console.error(err);
   const body: ErrorBody = {
     error: { code: "internal_error", message: "Something Went Wrong" },
