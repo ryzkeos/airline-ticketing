@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { PasswordHelpDialog } from "../components/auth/password_help_dialog";
 import { Banner } from "../components/common/banner";
 import { Button } from "../components/common/button";
 import { TextField } from "../components/common/text_field";
@@ -71,7 +72,7 @@ function ProfileForm() {
       <TextField {...field("phone")} type="tel" autoComplete="tel" />
       <TextField {...field("address")} autoComplete="street-address" />
       <div className="row_actions">
-        <Button type="submit" loading={saving}>
+        <Button type="submit" block loading={saving}>
           Save Changes
         </Button>
       </div>
@@ -85,6 +86,7 @@ function PasswordForm() {
   const [errors, set_errors] = useState<FieldErrors>({});
   const [form_error, set_form_error] = useState<string | null>(null);
   const [saving, set_saving] = useState(false);
+  const [help_open, set_help_open] = useState(false);
 
   const change = (name: keyof typeof values) => (event: ChangeEvent<HTMLInputElement>) =>
     set_values((current) => ({ ...current, [name]: event.target.value }));
@@ -112,14 +114,15 @@ function PasswordForm() {
 
   return (
     <form className="card" onSubmit={submit} noValidate aria-labelledby="password_title">
+      {help_open ? <PasswordHelpDialog onClose={() => set_help_open(false)} /> : null}
       <h2 id="password_title" className="card_title">
         Change Password
       </h2>
       {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
       <TextField label="Current Password" reveal autoComplete="current-password" value={values.current_password} onChange={change("current_password")} error={errors.current_password} />
-      <TextField label="New Password" reveal autoComplete="new-password" value={values.new_password} onChange={change("new_password")} error={errors.new_password} hint="At Least 8 Characters, With a Letter and a Number" />
+      <TextField label="New Password" reveal autoComplete="new-password" value={values.new_password} onChange={change("new_password")} error={errors.new_password} on_help={() => set_help_open(true)} help_label="Password Help" />
       <div className="row_actions">
-        <Button type="submit" loading={saving}>
+        <Button type="submit" block loading={saving}>
           Change Password
         </Button>
       </div>
