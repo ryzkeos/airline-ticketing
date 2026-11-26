@@ -4,6 +4,14 @@ import type { ReactElement } from "react";
 // all icons are decorative: the button or text next to them carries the meaning.
 const PATHS = {
   chevron_down: <path d="m6 9 6 6 6-6" />,
+  chevron_left: <path d="m15 6-6 6 6 6" />,
+  chevron_right: <path d="m9 6 6 6-6 6" />,
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+    </>
+  ),
   eye: (
     <>
       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
