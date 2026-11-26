@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Banner } from "../common/banner";
 import { Button } from "../common/button";
 import { Modal } from "../common/modal";
+import { PasswordHelpDialog } from "./password_help_dialog";
 import { TextField } from "../common/text_field";
 import { use_toast } from "../common/toast_provider";
 import { error_message_from, field_errors_from, required_errors, type FieldErrors } from "../../shared/utils/form_utils";
@@ -19,8 +20,6 @@ const LABELS = {
   confirm_password: "Re-Enter Password",
 };
 type FieldName = keyof typeof LABELS;
-
-const PASSWORD_RULES = ["Use at Least 8 Characters", "Include at Least One Letter and One Number", "Use No More Than 72 Characters", "Type the Same Password Again in the Next Field"];
 
 /** the sign up form in the same dialog style as the login. the fields only show errors under them. */
 export function SignupDialog({ onClose }: { onClose: () => void }) {
@@ -82,15 +81,7 @@ export function SignupDialog({ onClose }: { onClose: () => void }) {
           </p>
         </form>
       </Modal>
-      {help_open ? (
-        <Modal open title="Password Help" onClose={() => set_help_open(false)} blur centered footer={<Button onClick={() => set_help_open(false)}>Got It</Button>}>
-          <ul className="help_list">
-            {PASSWORD_RULES.map((rule) => (
-              <li key={rule}>{rule}</li>
-            ))}
-          </ul>
-        </Modal>
-      ) : null}
+      {help_open ? <PasswordHelpDialog onClose={() => set_help_open(false)} /> : null}
     </>
   );
 }

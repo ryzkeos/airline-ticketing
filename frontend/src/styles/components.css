@@ -378,13 +378,17 @@
 /* admin */
 .admin_nav {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   gap: var(--space_1);
   padding-bottom: var(--space_2);
   border-bottom: var(--border_width) solid var(--color_border);
 }
 .admin_nav a {
   display: inline-flex;
+  flex: 1 0 auto;
+  justify-content: center;
+  white-space: nowrap;
   align-items: center;
   min-height: var(--touch_target);
   padding-inline: var(--space_3);
