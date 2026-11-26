@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { Icon } from "../../components/common/icon";
 import { Modal } from "../../components/common/modal";
-import { Button } from "../../components/common/button";
+import { Button, IconButton } from "../../components/common/button";
 import { SkeletonLines } from "../../components/common/skeleton";
 import { EmptyState, ErrorState } from "../../components/common/state_blocks";
 import { TableWrapper } from "../../components/common/table_wrapper";
@@ -73,7 +74,7 @@ export function CustomersPage() {
                     <td className="numeric">{customer.booking_count}</td>
                     <td className="numeric">{format_money(customer.net_spent)}</td>
                     <td>
-                      <Button variant="secondary" onClick={() => set_open_id(customer.id)} aria-label={`View ${customer.first_name} ${customer.last_name}`}>View</Button>
+                      <IconButton label={`View ${customer.first_name} ${customer.last_name}`} onClick={() => set_open_id(customer.id)}><Icon name="eye" size={18} /></IconButton>
                     </td>
                   </tr>
                 ))}

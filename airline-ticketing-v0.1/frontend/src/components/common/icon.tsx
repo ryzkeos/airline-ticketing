@@ -56,6 +56,19 @@ const PATHS = {
       <path d="M14 6v12" strokeDasharray="2 2" />
     </>
   ),
+  edit: (
+    <>
+      <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
+      <path d="m13 7 4 4" />
+    </>
+  ),
+  refresh: (
+    <>
+      <path d="M20 12a8 8 0 1 1-2.3-5.7" />
+      <path d="M20 4v5h-5" />
+    </>
+  ),
+  home: <path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
   filter: <path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z" />,
   trash: (
     <>

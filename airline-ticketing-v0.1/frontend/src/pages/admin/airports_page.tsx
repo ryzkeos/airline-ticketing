@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Banner } from "../../components/common/banner";
-import { Button } from "../../components/common/button";
+import { Button, IconButton } from "../../components/common/button";
 import { use_confirm } from "../../components/common/confirm_provider";
 import { Icon } from "../../components/common/icon";
 import { Modal } from "../../components/common/modal";
@@ -159,12 +159,8 @@ export function AirportsPage() {
                   <td className="numeric">{airport.flight_count}</td>
                   <td>
                     <div className="table_actions">
-                      <Button variant="secondary" onClick={() => set_editing(airport)} aria-label={`Edit ${airport.code}`}>
-                        Edit
-                      </Button>
-                      <Button variant="ghost" onClick={() => remove(airport)} aria-label={`Delete ${airport.code}`}>
-                        Delete
-                      </Button>
+                      <IconButton label={`Edit ${airport.code}`} onClick={() => set_editing(airport)}><Icon name="edit" size={18} /></IconButton>
+                      <IconButton label={`Delete ${airport.code}`} className="icon_danger" onClick={() => remove(airport)}><Icon name="trash" size={18} /></IconButton>
                     </div>
                   </td>
                 </tr>
