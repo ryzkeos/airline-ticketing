@@ -35,14 +35,14 @@ function read_field_errors(details: unknown): FieldError[] {
   );
 }
 
-async function send(method: string, path: string, body?: unknown): Promise<{ data?: unknown; meta?: unknown }> {
+async function send(method: string, path: string, body?: unknown, file?: Blob): Promise<{ data?: unknown; meta?: unknown }> {
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
       method,
       credentials: "include",
-      headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      headers: file ? { "Content-Type": file.type } : body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: file ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
   } catch {
     throw new ApiError(0, "network_error", "Cannot Reach the Server. Check Your Connection and Try Again.");
@@ -71,8 +71,8 @@ async function send(method: string, path: string, body?: unknown): Promise<{ dat
   return record;
 }
 
-export async function api_request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  return (await send(method, path, body)).data as T;
+export async function api_request<T>(method: string, path: string, body?: unknown, file?: Blob): Promise<T> {
+  return (await send(method, path, body, file)).data as T;
 }
 
 export interface PageMeta {
@@ -91,4 +91,7 @@ export const api = {
   get: <T>(path: string) => api_request<T>("GET", path),
   post: <T>(path: string, body?: unknown) => api_request<T>("POST", path, body ?? {}),
   patch: <T>(path: string, body: unknown) => api_request<T>("PATCH", path, body),
+  delete: <T>(path: string) => api_request<T>("DELETE", path),
+  /** sends the file itself as the body, with its own content type */
+  upload: <T>(path: string, file: Blob) => api_request<T>("PUT", path, undefined, file),
 };
