@@ -250,7 +250,7 @@ function AircraftFormModal({ aircraft, onClose, onSaved }: AircraftFormProps) {
           </div>
         ))}
         {!locked ? (
-          <Button variant="secondary" onClick={add_cabin} disabled={drafts.length >= SEAT_CLASSES.length}>
+          <Button variant="secondary" className="btn_mobile_block" onClick={add_cabin} disabled={drafts.length >= SEAT_CLASSES.length}>
             <Icon name="plus" size={18} />
             Add Cabin
           </Button>

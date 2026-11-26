@@ -49,7 +49,10 @@ export function FlightTicketsPage() {
   return (
     <div className="stack">
       <div className="page_header">
-        <h1>{data ? `${data.flight.flight_number} Tickets` : "Flight Tickets"}</h1>
+        <div className="detail_title">
+          <h1>{data ? `${data.flight.flight_number} Tickets` : "Flight Tickets"}</h1>
+          {data ? <span className={`status_badge status_${data.flight.status}`}>{data.flight.status}</span> : null}
+        </div>
         <div className="row_actions">
           <Link className="btn btn_secondary" to="/admin/flights">Back to Flights</Link>
           <a className="btn btn_secondary" href={EXPORT_LINKS.manifest(flight_id)} download>Export CSV</a>
@@ -62,8 +65,7 @@ export function FlightTicketsPage() {
       {data ? (
         <>
           <p className="muted">
-            {data.flight.origin_code} to {data.flight.destination_code}, Departs {format_date_time(data.flight.departure_at)},{" "}
-            <span className={`status_badge status_${data.flight.status}`}>{data.flight.status}</span>
+            {data.flight.origin_code} to {data.flight.destination_code}, Departs {format_date_time(data.flight.departure_at)}
           </p>
 
           <div className="filter_row">
@@ -98,11 +100,13 @@ export function FlightTicketsPage() {
           )}
 
           <section className="card stack" aria-labelledby="blocks_title">
-            <h2 id="blocks_title">Block Seats</h2>
-            <Banner kind="info">Blocked seats cannot be booked. Booked seats cannot be blocked. Type seat numbers separated by commas.</Banner>
-            <form className="filter_row" onSubmit={(event) => change_blocks(event, "block")} noValidate>
+            <div className="section_head">
+              <h2 id="blocks_title">Block Seats</h2>
+            </div>
+            <p className="muted">Blocked seats cannot be booked. Booked seats cannot be blocked. Type seat numbers separated by commas.</p>
+            <form className="block_form" onSubmit={(event) => change_blocks(event, "block")} noValidate>
               <TextField label="Seats" value={seat_text} onChange={(event) => set_seat_text(event.target.value)} hint="For Example 12A, 12B" />
-              <div className="row_actions">
+              <div className="block_buttons">
                 <Button type="submit" loading={busy}>Block</Button>
                 <Button type="button" variant="secondary" disabled={busy} onClick={(event) => change_blocks(event, "unblock")}>Unblock</Button>
               </div>
