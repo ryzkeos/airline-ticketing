@@ -40,6 +40,14 @@ CREATE TABLE IF NOT EXISTS user (
   created_at    TEXT NOT NULL DEFAULT (${NOW})
 );
 
+-- extra: one profile picture per user, kept as the image bytes. only png, jpeg and webp are stored.
+CREATE TABLE IF NOT EXISTS user_avatar (
+  user_id    INTEGER PRIMARY KEY REFERENCES user(id) ON DELETE CASCADE,
+  mime       TEXT NOT NULL CHECK (mime IN ('image/png', 'image/jpeg', 'image/webp')),
+  data       BLOB NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (${NOW})
+);
+
 -- extra: server side cookie sessions. the cookie holds a random token, this table holds its hash.
 CREATE TABLE IF NOT EXISTS session (
   id         TEXT PRIMARY KEY,

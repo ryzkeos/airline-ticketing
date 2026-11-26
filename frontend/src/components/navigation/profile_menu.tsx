@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
+import { Avatar } from "../common/avatar";
 import { Icon } from "../common/icon";
 import type { User } from "../../types/api_types";
 import { full_name } from "../../shared/utils/format_utils";
@@ -8,8 +9,6 @@ interface ProfileMenuProps {
   user: User;
   on_logout: () => void;
 }
-
-const initials = (user: User) => `${user.first_name.charAt(0)}${user.last_name.charAt(0)}`.toUpperCase();
 
 /** the profile div in the header: avatar, name and a chevron. it opens a floating menu below. */
 export function ProfileMenu({ user, on_logout }: ProfileMenuProps) {
@@ -80,9 +79,7 @@ export function ProfileMenu({ user, on_logout }: ProfileMenuProps) {
         aria-label={full_name(user)}
         onClick={() => set_open((current) => !current)}
       >
-        <span className="avatar" aria-hidden="true">
-          {initials(user)}
-        </span>
+        <Avatar user={user} />
         <span className="profile_name">{full_name(user)}</span>
         <Icon name="chevron_down" size={16} className={open ? "chevron_open" : undefined} />
       </button>
