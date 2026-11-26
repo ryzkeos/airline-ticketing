@@ -70,9 +70,11 @@ function ProfileForm() {
       <TextField {...field("last_name")} autoComplete="family-name" />
       <TextField {...field("phone")} type="tel" autoComplete="tel" />
       <TextField {...field("address")} autoComplete="street-address" />
-      <Button type="submit" loading={saving}>
-        Save Changes
-      </Button>
+      <div className="row_actions">
+        <Button type="submit" loading={saving}>
+          Save Changes
+        </Button>
+      </div>
     </form>
   );
 }
@@ -116,23 +118,35 @@ function PasswordForm() {
       {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
       <TextField label="Current Password" reveal autoComplete="current-password" value={values.current_password} onChange={change("current_password")} error={errors.current_password} />
       <TextField label="New Password" reveal autoComplete="new-password" value={values.new_password} onChange={change("new_password")} error={errors.new_password} hint="At Least 8 Characters, With a Letter and a Number" />
-      <Button type="submit" loading={saving}>
-        Change Password
-      </Button>
+      <div className="row_actions">
+        <Button type="submit" loading={saving}>
+          Change Password
+        </Button>
+      </div>
     </form>
   );
 }
 
 export function ProfilePage() {
   const { user } = use_auth();
+  const initials = user ? `${user.first_name.charAt(0)}${user.last_name.charAt(0)}`.toUpperCase() : "";
   return (
-    <div className="page_narrow stack" style={{ marginInline: "auto" }}>
-      <div>
-        <h1>Profile</h1>
-        <p>Member Since {format_date(user?.created_at)}</p>
+    <div className="profile_page">
+      <section className="card profile_summary" aria-label="Account">
+        <span className="avatar avatar_large" aria-hidden="true">
+          {initials}
+        </span>
+        <div>
+          <h1>Profile</h1>
+          <p>
+            {user?.first_name} {user?.last_name}, Member Since {format_date(user?.created_at)}
+          </p>
+        </div>
+      </section>
+      <div className="profile_columns">
+        <ProfileForm />
+        <PasswordForm />
       </div>
-      <ProfileForm />
-      <PasswordForm />
     </div>
   );
 }

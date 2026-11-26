@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Banner } from "../../components/common/banner";
-import { Button } from "../../components/common/button";
+import { Button, IconButton } from "../../components/common/button";
 import { use_confirm } from "../../components/common/confirm_provider";
 import { Icon } from "../../components/common/icon";
 import { Modal } from "../../components/common/modal";
@@ -202,8 +202,8 @@ function TaxFeeSection() {
                   <td>{title_case(item.applies_to)}</td>
                   <td>
                     <div className="table_actions">
-                      <Button variant="secondary" onClick={() => set_editing(item)} aria-label={`Edit ${item.name}`}>Edit</Button>
-                      <Button variant="ghost" onClick={() => remove(item)} aria-label={`Delete ${item.name}`}>Delete</Button>
+                      <IconButton label={`Edit ${item.name}`} onClick={() => set_editing(item)}><Icon name="edit" size={18} /></IconButton>
+                      <IconButton label={`Delete ${item.name}`} className="icon_danger" onClick={() => remove(item)}><Icon name="trash" size={18} /></IconButton>
                     </div>
                   </td>
                 </tr>
@@ -257,8 +257,8 @@ function PromoSection() {
                   <td className="numeric">{item.used_count} / {item.max_uses}</td>
                   <td>
                     <div className="table_actions">
-                      <Button variant="secondary" onClick={() => set_editing(item)} aria-label={`Edit ${item.code}`}>Edit</Button>
-                      <Button variant="ghost" onClick={() => remove(item)} aria-label={`Delete ${item.code}`}>Delete</Button>
+                      <IconButton label={`Edit ${item.code}`} onClick={() => set_editing(item)}><Icon name="edit" size={18} /></IconButton>
+                      <IconButton label={`Delete ${item.code}`} className="icon_danger" onClick={() => remove(item)}><Icon name="trash" size={18} /></IconButton>
                     </div>
                   </td>
                 </tr>
