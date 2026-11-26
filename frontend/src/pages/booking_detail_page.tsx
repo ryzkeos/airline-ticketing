@@ -66,10 +66,11 @@ export function BookingDetailPage() {
     <div className="stack">
       <div className="detail_head">
         <div>
-          <h1>Booking {booking.pnr}</h1>
-          <p>
-            <span className="status_badge">{title_case(booking.status)}</span> Booked on {format_date_time(booking.created_at, "UTC")} (UTC)
-          </p>
+          <div className="detail_title">
+            <h1>Booking {booking.pnr}</h1>
+            <span className="status_badge">{title_case(booking.status)}</span>
+          </div>
+          <p>Booked on {format_date_time(booking.created_at, "UTC")} (UTC)</p>
         </div>
         <Link to="/bookings" className="btn btn_secondary">
           Back
@@ -124,10 +125,10 @@ export function BookingDetailPage() {
           <ul className="plain_list payment_rows" aria-label="Payments">
             {booking.payments.map((payment) => (
               <li key={payment.id} className="payment_row">
-                <span className="status_badge">{title_case(payment.status)}</span>
-                <span>{title_case(payment.method)}</span>
+                <span className="status_badge payment_badge">{title_case(payment.status)}</span>
+                <span className="payment_method">{title_case(payment.method)}</span>
                 <span className="payment_ref" title={payment.reference}>Ref {payment.reference}</span>
-                <strong>{format_money(payment.amount)}</strong>
+                <strong className="payment_amount">{format_money(payment.amount)}</strong>
               </li>
             ))}
           </ul>

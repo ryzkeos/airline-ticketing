@@ -33,7 +33,7 @@ export function MainLayout() {
         <div className="app_header_inner">
           <Link to="/" className="brand_link">
             <Icon name="plane" size={24} />
-            <span>Airline Ticketing</span>
+            <span className="brand_text">Airline Ticketing</span>
           </Link>
           <span className="app_nav" />
           <div className="app_header_actions">
