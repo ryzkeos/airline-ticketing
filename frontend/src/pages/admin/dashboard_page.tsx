@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Icon } from "../../components/common/icon";
 import { SkeletonLines } from "../../components/common/skeleton";
 import { EmptyState, ErrorState } from "../../components/common/state_blocks";
 import { TableWrapper } from "../../components/common/table_wrapper";
@@ -65,7 +66,7 @@ export function DashboardPage() {
                         <td><span className={`status_badge status_${flight.status}`}>{flight.status}</span></td>
                         <td className="numeric">{flight.booked_seats} / {flight.total_seats}</td>
                         <td className="numeric">{flight.held_seats}</td>
-                        <td><Link to={`/admin/flights/${flight.id}/tickets`}>View Tickets</Link></td>
+                        <td><Link className="btn btn_ghost btn_icon" to={`/admin/flights/${flight.id}/tickets`} aria-label={`View Tickets of ${flight.flight_number}`} title={`View Tickets of ${flight.flight_number}`}><Icon name="ticket" size={18} /></Link></td>
                       </tr>
                     ))}
                   </tbody>

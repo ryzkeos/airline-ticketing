@@ -347,15 +347,9 @@ export function AircraftPage() {
                     <td className="numeric">{aircraft.flight_count}</td>
                     <td>
                       <div className="table_actions">
-                        <Button variant="secondary" onClick={() => set_viewing(aircraft)} aria-label={`View Seat Map of ${aircraft.registration}`}>
-                          Seats
-                        </Button>
-                        <Button variant="secondary" onClick={() => set_editing(aircraft)} aria-label={`Edit ${aircraft.registration}`}>
-                          Edit
-                        </Button>
-                        <Button variant="ghost" onClick={() => remove(aircraft)} aria-label={`Delete ${aircraft.registration}`}>
-                          Delete
-                        </Button>
+                        <IconButton label={`View Seat Map of ${aircraft.registration}`} onClick={() => set_viewing(aircraft)}><Icon name="eye" size={18} /></IconButton>
+                        <IconButton label={`Edit ${aircraft.registration}`} onClick={() => set_editing(aircraft)}><Icon name="edit" size={18} /></IconButton>
+                        <IconButton label={`Delete ${aircraft.registration}`} className="icon_danger" onClick={() => remove(aircraft)}><Icon name="trash" size={18} /></IconButton>
                       </div>
                     </td>
                   </tr>

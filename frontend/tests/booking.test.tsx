@@ -156,6 +156,10 @@ describe("my bookings", () => {
     mock_api({ ...base, "GET /bookings": () => ok([row, { ...row, id: 10, pnr: "XYZ789", can_cancel: false }]) });
     render(<App />);
     expect(await screen.findByRole("button", { name: "View Booking ABC234" })).toBeEnabled();
+    // action buttons are icons, and a column of short values is centered
+    const actions = screen.getByRole("columnheader", { name: "Actions" });
+    expect(actions).toHaveAttribute("data-align", "center");
+    expect(screen.getByRole("button", { name: "View Booking ABC234" }).textContent).toBe("");
     expect(screen.getByRole("button", { name: "Cancel Booking ABC234" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Cancel Booking XYZ789" })).toBeDisabled();
   });
