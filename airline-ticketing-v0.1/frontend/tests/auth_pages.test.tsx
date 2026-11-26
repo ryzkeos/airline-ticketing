@@ -311,6 +311,20 @@ describe("profile page", () => {
   });
 });
 
+describe("profile password help", () => {
+  it("opens the password rules from the help icon and has no help text under the field", async () => {
+    const user = userEvent.setup();
+    mock_api({ ...LOGGED_IN });
+    go_to("/profile");
+    render(<App />);
+    await screen.findByLabelText("New Password");
+    expect(screen.queryByText(/at least 8 characters, with a letter/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Password Help" }));
+    expect(await screen.findByRole("dialog", { name: "Password Help" })).toBeInTheDocument();
+    expect(screen.getByText("Use at Least 8 Characters")).toBeInTheDocument();
+  });
+});
+
 describe("password reset draft", () => {
   it("shows that the feature is off when the backend flag is off", async () => {
     mock_api({ ...LOGGED_OUT, "GET /auth/features": () => ok({ password_reset: false }) });
