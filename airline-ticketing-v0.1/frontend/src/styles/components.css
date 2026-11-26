@@ -788,3 +788,35 @@ a.icon_btn[aria-current="page"] { color: var(--color_text); background: var(--co
   .block_form { grid-template-columns: 1fr; }
   .block_buttons .btn { flex: 1 1 0; }
 }
+
+/* customer details dialog */
+.customer_detail { display: grid; gap: var(--space_4); }
+.customer_head { display: flex; align-items: center; gap: var(--space_4); }
+.customer_head p { margin: 0; }
+.customer_facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space_3); margin: 0; padding: var(--space_3) var(--space_4); background: var(--color_surface_alt); border: var(--border_width) solid var(--color_border); border-radius: var(--radius_md); }
+.customer_facts > div { min-width: 0; }
+.customer_facts dt { color: var(--color_text_muted); font-size: var(--text_xs); }
+.customer_facts dd { margin: 0; font-weight: var(--weight_medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.customer_bookings { display: grid; }
+.customer_booking {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(5rem, 1fr) 7rem 6.5rem 7rem;
+  align-items: center;
+  gap: var(--space_3);
+  padding-block: var(--space_2);
+  border-bottom: var(--border_width) solid var(--color_border);
+}
+.customer_booking:last-child { border-bottom: 0; }
+.customer_booking > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.customer_booking .status_badge { justify-self: start; }
+.customer_booking_total { text-align: right; font-weight: var(--weight_medium); }
+@media (max-width: 40rem) {
+  .customer_head { flex-direction: column; text-align: center; }
+  .customer_facts { grid-template-columns: 1fr; }
+  .customer_booking { grid-template-columns: 1fr auto; gap: var(--space_1) var(--space_3); }
+  .customer_booking > :nth-child(1) { grid-area: 1 / 1; }
+  .customer_booking > :nth-child(5) { grid-area: 1 / 2; justify-self: end; }
+  .customer_booking > :nth-child(2) { grid-area: 2 / 1; color: var(--color_text_muted); }
+  .customer_booking > :nth-child(4) { grid-area: 2 / 2; justify-self: end; }
+  .customer_booking > :nth-child(3) { grid-area: 3 / 1 / auto / span 2; color: var(--color_text_muted); }
+}
