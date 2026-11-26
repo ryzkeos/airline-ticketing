@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { Icon } from "../components/common/icon";
 import { Link, useNavigate } from "react-router-dom";
 import { CancelModal } from "../components/booking/cancel_modal";
-import { Button } from "../components/common/button";
+import { Button, IconButton } from "../components/common/button";
 import { use_toast } from "../components/common/toast_provider";
 import { error_message_from } from "../shared/utils/form_utils";
 import type { BookingDetail } from "../types/booking_types";
@@ -70,19 +71,17 @@ export function BookingsPage() {
                     <td className="numeric">{format_money(booking.total)}</td>
                     <td className="actions_col">
                       <div className="row_buttons">
-                        <Button variant="secondary" onClick={() => navigate(`/bookings/${booking.id}`)} aria-label={`View Booking ${booking.pnr}`}>
-                          View
-                        </Button>
-                        <Button
-                          variant="danger"
+                        <IconButton label={`View Booking ${booking.pnr}`} onClick={() => navigate(`/bookings/${booking.id}`)}><Icon name="eye" size={18} /></IconButton>
+                        <IconButton
+                          className="icon_danger"
+                          label={`Cancel Booking ${booking.pnr}`}
                           onClick={() => start_cancel(booking.id)}
-                          loading={loading_id === booking.id}
-                          disabled={!booking.can_cancel}
-                          title={booking.can_cancel ? undefined : "Departed or Not Refundable"}
-                          aria-label={`Cancel Booking ${booking.pnr}`}
+                          disabled={!booking.can_cancel || loading_id === booking.id}
+                          aria-busy={loading_id === booking.id || undefined}
+                          title={booking.can_cancel ? `Cancel Booking ${booking.pnr}` : "Departed or Not Refundable"}
                         >
-                          Cancel
-                        </Button>
+                          <Icon name={loading_id === booking.id ? "spinner" : "x"} size={18} className={loading_id === booking.id ? "spinner" : undefined} />
+                        </IconButton>
                       </div>
                     </td>
                   </tr>

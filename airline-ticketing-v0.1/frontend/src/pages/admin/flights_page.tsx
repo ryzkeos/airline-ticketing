@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Banner } from "../../components/common/banner";
-import { Button } from "../../components/common/button";
+import { Button, IconButton } from "../../components/common/button";
 import { use_confirm } from "../../components/common/confirm_provider";
 import { Icon } from "../../components/common/icon";
 import { Modal } from "../../components/common/modal";
@@ -466,9 +466,9 @@ export function FlightsPage() {
                   <td>
                     <div className="table_actions">
                       <Link className="btn btn_secondary" to={`/admin/flights/${flight.id}/tickets`} aria-label={`Tickets of ${flight.flight_number}`}>Tickets</Link>
-                      <Button variant="secondary" onClick={() => set_changing(flight)} aria-label={`Change Status of ${flight.flight_number}`}>Status</Button>
-                      <Button variant="secondary" onClick={() => set_editing(flight.id)} aria-label={`Edit ${flight.flight_number}`}>Edit</Button>
-                      <Button variant="ghost" onClick={() => remove(flight)} aria-label={`Delete ${flight.flight_number}`}>Delete</Button>
+                      <IconButton label={`Change Status of ${flight.flight_number}`} onClick={() => set_changing(flight)}><Icon name="refresh" size={18} /></IconButton>
+                      <IconButton label={`Edit ${flight.flight_number}`} onClick={() => set_editing(flight.id)}><Icon name="edit" size={18} /></IconButton>
+                      <IconButton label={`Delete ${flight.flight_number}`} className="icon_danger" onClick={() => remove(flight)}><Icon name="trash" size={18} /></IconButton>
                     </div>
                   </td>
                 </tr>

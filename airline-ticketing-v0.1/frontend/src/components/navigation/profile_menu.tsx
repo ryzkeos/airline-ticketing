@@ -87,6 +87,9 @@ export function ProfileMenu({ user, on_logout }: ProfileMenuProps) {
       </button>
       {open ? (
         <div className="profile_dropdown" id="profile_menu_list" role="menu" aria-label="Account">
+          <Link to="/" role="menuitem" onClick={() => close(false)}>
+            Home
+          </Link>
           <Link to="/profile" role="menuitem" onClick={() => close(false)}>
             Profile
           </Link>
