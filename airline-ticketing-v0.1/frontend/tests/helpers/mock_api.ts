@@ -36,7 +36,8 @@ export function mock_api(handlers: Record<string, Handler>) {
   const fetch_mock = vi.fn(async (url: string, init?: RequestInit) => {
     const path = String(url).replace(/^\/api/, "");
     const method = init?.method ?? "GET";
-    const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined;
+    // a file upload has no json, so the test sees its type instead
+    const body = typeof init?.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : init?.body ? { file_type: (init.body as Blob).type } : undefined;
     calls.push({ method, path, body });
     const handler = handlers[`${method} ${path}`];
     const reply = handler ? await handler(body) : fail(404, "not_found", "route not found");

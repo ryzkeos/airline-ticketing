@@ -72,6 +72,8 @@
 .profile_trigger svg { transition: transform 0.15s ease; }
 .profile_trigger svg.chevron_open { transform: rotate(180deg); }
 .avatar {
+  overflow: hidden;
+  flex: none;
   display: inline-grid;
   place-items: center;
   width: 2rem;
@@ -719,6 +721,9 @@ a.icon_btn[aria-current="page"] { color: var(--color_text); background: var(--co
 .profile_page { width: 100%; margin-inline: auto; display: grid; gap: var(--space_4); }
 @media (min-width: 48rem) { .profile_page { width: 80%; } }
 .profile_summary { display: flex; align-items: center; gap: var(--space_4); }
+.profile_summary_text { flex: 1; min-width: 0; }
+.profile_photo_note { color: var(--color_text_muted); font-size: var(--text_sm); }
+.profile_photo_actions { flex: none; flex-wrap: nowrap; }
 .profile_summary h1, .profile_summary p { margin: 0; }
 .avatar_large { width: 4rem; height: 4rem; font-size: var(--text_lg, 1.25rem); flex: none; }
 .profile_columns { display: grid; gap: var(--space_4); grid-template-columns: 1fr; align-items: stretch; }
@@ -819,4 +824,10 @@ a.icon_btn[aria-current="page"] { color: var(--color_text); background: var(--co
   .customer_booking > :nth-child(2) { grid-area: 2 / 1; color: var(--color_text_muted); }
   .customer_booking > :nth-child(4) { grid-area: 2 / 2; justify-self: end; }
   .customer_booking > :nth-child(3) { grid-area: 3 / 1 / auto / span 2; color: var(--color_text_muted); }
+}
+
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 47.99rem) {
+  .profile_summary_text { flex: none; }
+  .profile_photo_actions { align-self: stretch; }
 }

@@ -1,5 +1,6 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { PasswordHelpDialog } from "../components/auth/password_help_dialog";
+import { Avatar } from "../components/common/avatar";
 import { Banner } from "../components/common/banner";
 import { Button } from "../components/common/button";
 import { TextField } from "../components/common/text_field";
@@ -130,22 +131,81 @@ function PasswordForm() {
   );
 }
 
+const PHOTO_TYPES = ["image/png", "image/jpeg", "image/webp"];
+const PHOTO_LIMIT = 2 * 1024 * 1024;
+
+function ProfileSummary() {
+  const { user, set_user } = use_auth();
+  const toast = use_toast();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, set_busy] = useState<"upload" | "remove" | null>(null);
+  if (!user) return null;
+
+  const choose = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    // the server checks again, this only saves a round trip
+    if (!PHOTO_TYPES.includes(file.type)) {
+      toast.show("Choose a Png, Jpeg or Webp Image", "error");
+      return;
+    }
+    if (file.size > PHOTO_LIMIT) {
+      toast.show("The Image Is Too Large, the Limit Is 2 MB", "error");
+      return;
+    }
+    set_busy("upload");
+    try {
+      set_user(await auth_service.upload_avatar(file));
+      toast.show("Profile Photo Updated", "success");
+    } catch (caught) {
+      toast.show(error_message_from(caught), "error");
+    } finally {
+      set_busy(null);
+    }
+  };
+
+  const remove = async () => {
+    set_busy("remove");
+    try {
+      set_user(await auth_service.remove_avatar());
+      toast.show("Profile Photo Removed", "success");
+    } catch (caught) {
+      toast.show(error_message_from(caught), "error");
+    } finally {
+      set_busy(null);
+    }
+  };
+
+  return (
+    <section className="card profile_summary" aria-label="Account">
+      <Avatar user={user} large />
+      <div className="profile_summary_text">
+        <h1>Profile</h1>
+        <p>
+          {user.first_name} {user.last_name}, Member Since {format_date(user.created_at)}
+        </p>
+        <p className="profile_photo_note">Png, Jpeg or Webp, Up to 2 MB</p>
+      </div>
+      <div className="row_actions row_actions_split profile_photo_actions">
+        <input ref={input} type="file" accept={PHOTO_TYPES.join(",")} hidden onChange={choose} aria-label="Photo File" />
+        <Button variant="secondary" loading={busy === "upload"} disabled={busy !== null} onClick={() => input.current?.click()}>
+          {user.avatar_version ? "Change Photo" : "Upload Photo"}
+        </Button>
+        {user.avatar_version ? (
+          <Button variant="ghost" loading={busy === "remove"} disabled={busy !== null} onClick={remove}>
+            Remove Photo
+          </Button>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
 export function ProfilePage() {
-  const { user } = use_auth();
-  const initials = user ? `${user.first_name.charAt(0)}${user.last_name.charAt(0)}`.toUpperCase() : "";
   return (
     <div className="profile_page">
-      <section className="card profile_summary" aria-label="Account">
-        <span className="avatar avatar_large" aria-hidden="true">
-          {initials}
-        </span>
-        <div>
-          <h1>Profile</h1>
-          <p>
-            {user?.first_name} {user?.last_name}, Member Since {format_date(user?.created_at)}
-          </p>
-        </div>
-      </section>
+      <ProfileSummary />
       <div className="profile_columns">
         <ProfileForm />
         <PasswordForm />

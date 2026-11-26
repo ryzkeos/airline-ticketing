@@ -311,6 +311,55 @@ describe("profile page", () => {
   });
 });
 
+describe("profile picture", () => {
+  it("uploads a photo, shows it in the header, and removes it", async () => {
+    const user = userEvent.setup();
+    const { calls } = mock_api({
+      ...LOGGED_IN,
+      "PUT /auth/avatar": () => ok({ ...ANA, avatar_version: "2099-01-01T00:00:00.000Z" }),
+      "DELETE /auth/avatar": () => ok({ ...ANA, avatar_version: null }),
+    });
+    go_to("/profile");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Profile" });
+    expect(screen.queryByRole("button", { name: "Remove Photo" })).not.toBeInTheDocument();
+    const file = new File([new Uint8Array([1, 2, 3])], "me.png", { type: "image/png" });
+    await user.upload(screen.getByLabelText("Photo File"), file);
+    expect(await screen.findByText("Profile Photo Updated")).toBeInTheDocument();
+    expect(calls.find((call) => call.method === "PUT")?.body).toEqual({ file_type: "image/png" });
+    expect(document.querySelector(".profile_summary img")?.getAttribute("src")).toContain("/api/auth/avatar?v=");
+    expect(document.querySelector(".profile_trigger img")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Change Photo" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Remove Photo" }));
+    expect(await screen.findByText("Profile Photo Removed")).toBeInTheDocument();
+    expect(document.querySelector(".profile_summary img")).toBeNull();
+  });
+
+  it("refuses a wrong type or a big file before sending", async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    const { calls } = mock_api({ ...LOGGED_IN });
+    go_to("/profile");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Profile" });
+    await user.upload(screen.getByLabelText("Photo File"), new File(["x"], "a.gif", { type: "image/gif" }));
+    expect(await screen.findByText("Choose a Png, Jpeg or Webp Image")).toBeInTheDocument();
+    const big = new File([new Uint8Array(2 * 1024 * 1024 + 1)], "big.png", { type: "image/png" });
+    await user.upload(screen.getByLabelText("Photo File"), big);
+    expect(await screen.findByText("The Image Is Too Large, the Limit Is 2 MB")).toBeInTheDocument();
+    expect(calls.some((call) => call.method === "PUT")).toBe(false);
+  });
+
+  it("shows the server message when the upload fails", async () => {
+    const user = userEvent.setup();
+    mock_api({ ...LOGGED_IN, "PUT /auth/avatar": () => fail(400, "validation_failed", "The File Is Not a Real Image") });
+    go_to("/profile");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Profile" });
+    await user.upload(screen.getByLabelText("Photo File"), new File(["x"], "a.png", { type: "image/png" }));
+    expect(await screen.findByText("The File Is Not a Real Image")).toBeInTheDocument();
+  });
+});
+
 describe("profile password help", () => {
   it("opens the password rules from the help icon and has no help text under the field", async () => {
     const user = userEvent.setup();

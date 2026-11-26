@@ -105,10 +105,20 @@ These rules decide how the UI is balanced. Apply them by default.
 - Search boxes: input with the search icon button inside at the right. A separate filter icon button toggles the filter panel (`aria-expanded`, `aria-controls`).
 - Filter panels use a flex-wrap grid of fields (`flex:1 1 11rem`) and a right aligned Apply and Clear row.
 
+## 10b. File and Image Uploads
+
+- Send the file as the raw request body with its own content type (`PUT`), not as json. The backend uses `express.raw` with a limit on that one route only.
+- The backend allows a short list of types (png, jpeg, webp, never svg), checks the first bytes against the claimed type, enforces the size limit (413 with a friendly message), and stores the bytes in its own table with `ON DELETE CASCADE`.
+- Serve private images only to the owner, with the stored type and `Cache-Control: private`. Put a version value (the update time) on the user object and in the image url (`?v=`) so a new picture replaces the cached one.
+- The client checks type and size first only to save a round trip. The server decides.
+- Show the picture in a circle with `object-fit:cover`. When there is no picture, or it fails to load, show the initials. Decorative avatars use empty `alt` because the name is next to them.
+- Upload UI: a hidden file input (with an accessible label) opened by a visible button. Buttons show loading and are disabled while busy. Show a toast for success and for each error. Button labels switch between "Upload Photo" and "Change Photo", and "Remove Photo" appears only when a picture exists.
+- Layout of the profile summary: avatar, text, actions in one row on desktop (actions right aligned). On phones the summary is centered and the buttons split the full row.
+
 ## 11. Header and Navigation
 
 - Header: brand left. Right side, one row, never wraps: My Bookings (icon), Notifications (icon), theme toggle, profile div.
-- Profile div: circular avatar with initials, name, chevron down. No background. Only a left border line. On small screens show only avatar and chevron (keep the name as `aria-label`).
+- Profile div: circular avatar (the profile picture, or initials when there is none), name, chevron down. No background. Only a left border line. On small screens show only avatar and chevron (keep the name as `aria-label`).
 - Clicking the profile div opens a floating menu below it: Home, Profile, Admin (admins only), Log Out. It is a real menu: `aria-haspopup`, `aria-expanded`, items `role="menuitem"`, arrow keys, Home and End, Escape closes and returns focus, outside click closes.
 - No header on landing and auth pages for visitors.
 - Admin navigation: one row spanning the parent width, items equal and centered (`flex:1 0 auto`, nowrap), `overflow-x:auto` when too narrow.
