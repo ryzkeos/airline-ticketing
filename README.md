@@ -134,3 +134,7 @@ the tables follow the data model list. a few things were added because a rule ne
   - phase 3: flight search and seat selection with hold countdown.
   - phase 2: admin airports, aircraft with seat map preview, flights with pricing and fare rules, taxes, fees and promo codes.
   - phase 1: project setup, data model, seat_array module, auth, and the frontend foundation with login, sign up, profile, and the password reset draft screen.
+
+## Other Devices
+
+the servers listen on 0.0.0.0 (backend 4002, frontend 6002). from another device on the same network open `http://<host machine address>:6002`. the page talks to the api through the dev server proxy, so the login cookie keeps working. to call the backend directly from another origin, the backend sends cors headers (with credentials) to allowed origins: `FRONTEND_ORIGIN` entries, `*`, the same host name, or, outside production, localhost and private network addresses. set `VITE_API_URL` in the frontend to point the page at a backend address.
