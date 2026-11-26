@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ResponsiveLabel } from "../components/common/responsive_label";
 import { Banner } from "../components/common/banner";
 import { Button } from "../components/common/button";
 import { SkeletonLines } from "../components/common/skeleton";
@@ -202,12 +203,12 @@ export function SeatSelectionPage() {
         </p>
         {!ready && leg > 0 ? <p>Pick {max_seats - selected.length} More Seat{max_seats - selected.length === 1 ? "" : "s"} to Continue.</p> : null}
         {!ready && leg === 0 ? <p>Pick at Least One Seat to Continue.</p> : null}
-        <div className="row_actions row_actions_end">
-          <Link to="/" className="btn btn_secondary">
-            Back to Search
+        <div className="row_actions row_actions_end row_actions_split">
+          <Link to="/" className="btn btn_secondary" aria-label="Back to Search">
+            <ResponsiveLabel long="Back to Search" short="Back" />
           </Link>
-          <Button onClick={proceed} disabled={!ready || busy}>
-            {next_leg ? "Next: Choose Seats for the Return Flight" : "Continue to Passenger Details"}
+          <Button onClick={proceed} disabled={!ready || busy} aria-label={next_leg ? "Next: Choose Seats for the Return Flight" : "Continue to Passenger Details"}>
+            <ResponsiveLabel long={next_leg ? "Next: Choose Seats for the Return Flight" : "Continue to Passenger Details"} short={next_leg ? "Next" : "Continue"} />
           </Button>
         </div>
       </section>
