@@ -9,7 +9,8 @@
     "start": "node dist/src/server.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "seed": "tsx scripts/seed_database.ts"
+    "seed": "tsx scripts/seed_database.ts",
+    "seed:refresh": "tsx scripts/seed_database.ts --refresh"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
