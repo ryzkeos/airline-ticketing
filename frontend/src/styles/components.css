@@ -460,6 +460,49 @@ fieldset.repeat_row { margin: 0 0 var(--space_3); min-width: 0; }
 .modal_footer { display: flex; justify-content: flex-end; gap: var(--space_2); margin-top: var(--space_4); }
 
 /* search and seat selection */
+/* destinations, sort pills */
+.dest_strip { display: grid; gap: var(--space_2); }
+.dest_title { margin: 0; font-size: var(--text_base); }
+.dest_scroll { overflow-x: auto; max-width: 100%; padding-bottom: var(--space_2); scroll-snap-type: x proximity; }
+.dest_list { display: flex; gap: var(--space_3); margin: 0; padding: 0; list-style: none; }
+.dest_list > li { flex: 0 0 auto; scroll-snap-align: start; }
+.dest_card {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 9rem;
+  padding: var(--space_3) var(--space_4);
+  background: var(--color_surface);
+  border: var(--border_width) solid var(--color_border);
+  border-radius: var(--radius_lg);
+  color: var(--color_text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--motion_fast), background var(--motion_fast);
+}
+.dest_card:hover { border-color: var(--color_primary); background: var(--color_surface_alt); }
+.dest_code { font-size: var(--text_lg); font-weight: var(--weight_bold); line-height: var(--leading_tight); }
+.dest_city { color: var(--color_text_muted); font-size: var(--text_sm); white-space: nowrap; }
+.dest_price { color: var(--color_primary); font-size: var(--text_sm); font-weight: var(--weight_medium); white-space: nowrap; }
+.sort_pills { display: flex; gap: var(--space_1); margin-left: auto; padding: var(--space_1); background: var(--color_surface_alt); border: var(--border_width) solid var(--color_border); border-radius: 999px; }
+.sort_pill {
+  min-height: 2.25rem;
+  padding: 0 var(--space_3);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color_text_muted);
+  font: inherit;
+  font-size: var(--text_sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sort_pill:hover { color: var(--color_text); }
+.sort_pill[aria-pressed="true"] { background: var(--color_primary); color: var(--color_on_primary); font-weight: var(--weight_medium); }
+@media (max-width: 40rem) { .sort_pills { flex: 1 1 100%; } .sort_pill { flex: 1 1 0; padding-inline: var(--space_2); } }
+@media (prefers-reduced-motion: no-preference) { .flights_hero_plane { animation: hero_float 6s ease-in-out infinite; } }
+@keyframes hero_float { 0%, 100% { transform: rotate(-12deg) translateY(0); } 50% { transform: rotate(-12deg) translateY(-0.5rem); } }
+
 /* home: hero search, results bar, and boarding pass style flight cards */
 .flights_home { display: grid; gap: var(--space_5); }
 .flights_hero {
@@ -476,6 +519,7 @@ fieldset.repeat_row { margin: 0 0 var(--space_3); min-width: 0; }
 .flights_hero > :not(.flights_hero_plane) { position: relative; }
 .flights_hero_plane { position: absolute; right: var(--space_4); top: var(--space_3); width: 5rem; height: 5rem; transform: rotate(-12deg); color: var(--color_primary); opacity: 0.12; pointer-events: none; }
 @media (min-width: 40rem) { .flights_hero_plane { right: var(--space_6); top: var(--space_4); width: 7.5rem; height: 7.5rem; } }
+.flights_hero_greeting { margin: 0 0 var(--space_1); color: var(--color_primary); font-weight: var(--weight_medium); }
 .flights_hero_text h1 { margin: 0 0 var(--space_1); }
 .flights_hero_text p { margin: 0; color: var(--color_text_muted); }
 .search_bar { display: flex; align-items: center; gap: var(--space_2); }
@@ -555,6 +599,7 @@ fieldset.repeat_row { margin: 0 0 var(--space_3); min-width: 0; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.flight_tag_good { border-color: var(--color_success); background: var(--color_success_bg); color: var(--color_success); }
 .flight_tag_warning { border-color: var(--color_warning); background: var(--color_warning_bg); color: var(--color_warning); }
 .flight_list { display: grid; gap: var(--space_3); margin: 0; padding: 0; list-style: none; }
 .flight_card {

@@ -11,6 +11,7 @@ import { TextField } from "../components/common/text_field";
 import { flight_service } from "../services/flight_service";
 import { use_async_data } from "../shared/hooks/use_async_data";
 import { MISSING, format_date, format_duration, format_money, format_time } from "../shared/utils/format_utils";
+import { use_auth } from "../state/auth_context";
 import { use_booking_draft, type TripType } from "../state/booking_draft";
 import { SEAT_CLASSES, class_label, type SeatClass } from "../types/seat_types";
 import type { SearchFlight, SearchParams } from "../types/search_types";
@@ -68,7 +69,29 @@ function active_chips(trip: ReturnType<typeof read_trip>, text: string): string[
   return chips;
 }
 
-function FlightCard({ flight, on_choose }: { flight: SearchFlight; on_choose: () => void }) {
+const SORT_PILLS = [
+  { value: "departure", label: "Earliest" },
+  { value: "price", label: "Lowest Price" },
+  { value: "duration", label: "Shortest" },
+];
+
+function greeting(name: string): string {
+  const hour = new Date().getHours();
+  const part = hour < 12 ? "Good Morning" : hour < 18 ? "Good Afternoon" : "Good Evening";
+  return name ? `${part}, ${name}` : part;
+}
+
+/** one pick per destination in the results, with the lowest price, so a trip can start from a place. */
+function destinations_of(flights: SearchFlight[]) {
+  const found = new Map<string, { code: string; city: string; from_price: number }>();
+  for (const flight of flights) {
+    const current = found.get(flight.destination.code);
+    if (!current || flight.from_price < current.from_price) found.set(flight.destination.code, { code: flight.destination.code, city: flight.destination.city, from_price: flight.from_price });
+  }
+  return [...found.values()].slice(0, 8);
+}
+
+function FlightCard({ flight, on_choose, badges = [] }: { flight: SearchFlight; on_choose: () => void; badges?: string[] }) {
   const delayed = flight.status === "delayed";
   const cheapest = flight.offers.reduce((best, offer) => (offer.base_price < best.base_price ? offer : best), flight.offers[0]!);
   const when = format_date(flight.departure_at, flight.origin.timezone);
@@ -103,9 +126,14 @@ function FlightCard({ flight, on_choose }: { flight: SearchFlight; on_choose: ()
             {next_day ? <small className="flight_next_day">Next Day</small> : null}
           </div>
         </div>
-        {cheapest || few_left || not_refundable ? (
+        {cheapest || few_left || not_refundable || badges.length > 0 ? (
           <div className="flight_tags">
             {cheapest ? <span className="flight_tag">{class_label(cheapest.class)}</span> : null}
+            {badges.map((badge) => (
+              <span key={badge} className="flight_tag flight_tag_good">
+                {badge}
+              </span>
+            ))}
             {few_left ? <span className="flight_tag flight_tag_warning">Only {cheapest!.available} Left</span> : null}
             {not_refundable ? <span className="flight_tag flight_tag_warning">Not Refundable</span> : null}
           </div>
@@ -235,7 +263,22 @@ export function FlightListPage() {
     navigate(`/flights/${index === 1 ? draft?.legs[0]?.flight.id : flight.id}/seats?leg=0`);
   };
 
+  const { user } = use_auth();
   const chips = active_chips(trip, text);
+  const destinations = results.data ? destinations_of(results.data) : [];
+  const show_destinations = !choosing_return && !trip.destination && !text && destinations.length > 1;
+  const compare = results.data && results.data.length > 1 ? results.data : [];
+  const cheapest_id = compare.reduce<SearchFlight | null>((best, flight) => (!best || flight.from_price < best.from_price ? flight : best), null)?.id;
+  const fastest_id = compare.reduce<SearchFlight | null>((best, flight) => (!best || flight.duration_min < best.duration_min ? flight : best), null)?.id;
+
+  const pick_sort = (sort: string) => {
+    set_form((current) => ({ ...current, sort }));
+    write_address({ ...trip, sort });
+  };
+  const pick_destination = (code: string) => {
+    set_form((current) => ({ ...current, destination: code }));
+    write_address({ ...trip, destination: code });
+  };
   const count = results.data?.length;
 
   return (
@@ -243,6 +286,7 @@ export function FlightListPage() {
       <section className="flights_hero" aria-labelledby="flights_hero_title">
         <Icon name="plane" size={120} className="flights_hero_plane" />
         <div className="flights_hero_text">
+          <p className="flights_hero_greeting">{greeting(user?.first_name ?? "")}</p>
           <h1 id="flights_hero_title">Where To Next?</h1>
           <p>Search by Flight, City, or Airport, Then Pick Your Seats</p>
         </div>
@@ -314,6 +358,24 @@ export function FlightListPage() {
         ) : trip.trip_type === "round_trip" ? (
           <h2>Choose Your Outbound Flight: {leg_search.origin} to {leg_search.destination}</h2>
         ) : null}
+        {show_destinations ? (
+          <section className="dest_strip" aria-label="Explore Destinations">
+            <h2 className="dest_title">Explore Destinations</h2>
+            <div className="dest_scroll">
+              <ul className="dest_list">
+                {destinations.map((place) => (
+                  <li key={place.code}>
+                    <button type="button" className="dest_card" aria-label={`Show Flights to ${place.city}`} onClick={() => pick_destination(place.code)}>
+                      <span className="dest_code">{place.code}</span>
+                      <span className="dest_city">{place.city}</span>
+                      <span className="dest_price">From {format_money(place.from_price)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ) : null}
         <div className="results_bar">
           <p className="results_count" aria-live="polite">
             {count !== undefined ? `${count} ${count === 1 ? "Flight" : "Flights"}` : ""}
@@ -327,6 +389,13 @@ export function FlightListPage() {
               ))}
             </ul>
           ) : null}
+          <div className="sort_pills" role="group" aria-label="Sort Flights">
+            {SORT_PILLS.map((pill) => (
+              <button key={pill.value} type="button" className="sort_pill" aria-pressed={trip.sort === pill.value} onClick={() => pick_sort(pill.value)}>
+                {pill.label}
+              </button>
+            ))}
+          </div>
         </div>
         {!results.data && results.status === "loading" ? <FlightCardsSkeleton /> : null}
         {!results.data && results.status === "error" ? <ErrorState title="Search Failed" message={results.error?.message ?? "Could Not Load Flights"} on_retry={results.reload} /> : null}
@@ -336,7 +405,12 @@ export function FlightListPage() {
         {results.data && results.data.length > 0 ? (
           <ul className="flight_list" aria-label="Available Flights">
             {results.data.map((flight) => (
-              <FlightCard key={flight.id} flight={flight} on_choose={() => choose(flight)} />
+              <FlightCard
+                key={flight.id}
+                flight={flight}
+                on_choose={() => choose(flight)}
+                badges={[flight.id === cheapest_id ? "Cheapest" : "", flight.id === fastest_id ? "Fastest" : ""].filter(Boolean)}
+              />
             ))}
           </ul>
         ) : null}
