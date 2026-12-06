@@ -64,3 +64,7 @@ This project runs locally only, there is no deployment or hosting setup. The det
 - Added the profile picture with upload, change and remove, and the plane logo as the browser tab icon.
 - Refined the small screen layouts for the header, the seats, the booking, the details, the profile and the admin navigation.
 - Allowed the cors and the preflight for other devices.
+
+### v0.9 (2026-12-07) Home Flights Redesign
+
+- Redesigned the home flight list with a search hero, a results bar with active search chips, and boarding pass style flight cards with a route line, city names, next day note and a skeleton loading state.

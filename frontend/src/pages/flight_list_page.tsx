@@ -4,15 +4,15 @@ import { Banner } from "../components/common/banner";
 import { Button } from "../components/common/button";
 import { Icon } from "../components/common/icon";
 import { SelectField } from "../components/common/select_field";
-import { SkeletonLines } from "../components/common/skeleton";
+import { Skeleton } from "../components/common/skeleton";
 import { EmptyState, ErrorState } from "../components/common/state_blocks";
 import { DateField } from "../components/common/date_field";
 import { TextField } from "../components/common/text_field";
 import { flight_service } from "../services/flight_service";
 import { use_async_data } from "../shared/hooks/use_async_data";
-import { format_date, format_duration, format_money, format_time } from "../shared/utils/format_utils";
+import { MISSING, format_date, format_duration, format_money, format_time } from "../shared/utils/format_utils";
 import { use_booking_draft, type TripType } from "../state/booking_draft";
-import { SEAT_CLASSES, class_label } from "../types/seat_types";
+import { SEAT_CLASSES, class_label, type SeatClass } from "../types/seat_types";
 import type { SearchFlight, SearchParams } from "../types/search_types";
 
 const SORTS = [
@@ -48,46 +48,100 @@ function read_trip(params: URLSearchParams) {
   };
 }
 
-function FlightRow({ flight, on_choose }: { flight: SearchFlight; on_choose: () => void }) {
+/** short phrases that describe the active search, shown above the results. */
+function active_chips(trip: ReturnType<typeof read_trip>, text: string): string[] {
+  const day = (value: string) => format_date(`${value}T12:00:00Z`, "UTC");
+  const chips: string[] = [];
+  if (text.trim()) chips.push(`"${text.trim()}"`);
+  if (trip.origin && trip.destination) chips.push(`${trip.origin} to ${trip.destination}`);
+  else if (trip.origin) chips.push(`From ${trip.origin}`);
+  else if (trip.destination) chips.push(`To ${trip.destination}`);
+  if (trip.trip_type === "round_trip") chips.push("Round Trip");
+  if (trip.date && day(trip.date) !== MISSING) chips.push(day(trip.date));
+  if (trip.trip_type === "round_trip" && trip.return_date && day(trip.return_date) !== MISSING) chips.push(`Back ${day(trip.return_date)}`);
+  if (trip.flex > 0) chips.push(`Plus or Minus ${trip.flex} ${trip.flex === 1 ? "Day" : "Days"}`);
+  if (trip.seat_class) chips.push(class_label(trip.seat_class as SeatClass));
+  const passengers = trip.adults + trip.children + trip.infants;
+  if (passengers > 1) chips.push(`${passengers} Passengers`);
+  const max_price = Number(trip.max_price);
+  if (trip.max_price.trim() && Number.isFinite(max_price) && max_price > 0) chips.push(`Under ${format_money(Math.round(max_price * 100))}`);
+  return chips;
+}
+
+function FlightCard({ flight, on_choose }: { flight: SearchFlight; on_choose: () => void }) {
   const delayed = flight.status === "delayed";
   const cheapest = flight.offers.reduce((best, offer) => (offer.base_price < best.base_price ? offer : best), flight.offers[0]!);
-  const hints = [
-    cheapest && cheapest.available <= 5 ? `Only ${cheapest.available} Left` : "",
-    cheapest && !cheapest.is_refundable ? "Not Refundable" : "",
-  ].filter(Boolean);
   const when = format_date(flight.departure_at, flight.origin.timezone);
+  const next_day = format_date(flight.arrival_at, flight.destination.timezone) !== when;
+  const few_left = cheapest !== undefined && cheapest.available <= 5;
+  const not_refundable = cheapest !== undefined && !cheapest.is_refundable;
   return (
-    <li className="flight_row" aria-label={`Flight ${flight.flight_number}`}>
-      <div className="flight_cell_id">
-        <strong>{flight.flight_number}</strong>
-        {delayed ? <small>Delayed</small> : null}
+    <li className="flight_card" aria-label={`Flight ${flight.flight_number}`}>
+      <div className="flight_card_main">
+        <div className="flight_card_head">
+          <strong className="flight_card_number">{flight.flight_number}</strong>
+          {delayed ? <span className="status_badge status_delayed">Delayed</span> : null}
+          <span className="flight_card_date">{when}</span>
+        </div>
+        <div className="flight_card_route">
+          <div className="flight_stop">
+            <strong className="flight_time">{format_time(flight.departure_at, flight.origin.timezone)}</strong>
+            <span className="flight_code">{flight.origin.code}</span>
+            <small className="flight_city">{flight.origin.city}</small>
+          </div>
+          <div className="flight_path">
+            <span className="flight_path_label">{format_duration(flight.duration_min)}</span>
+            <span className="flight_path_line">
+              <Icon name="plane" size={18} />
+            </span>
+            <small>Direct</small>
+          </div>
+          <div className="flight_stop flight_stop_end">
+            <strong className="flight_time">{format_time(flight.arrival_at, flight.destination.timezone)}</strong>
+            <span className="flight_code">{flight.destination.code}</span>
+            <small className="flight_city">{flight.destination.city}</small>
+            {next_day ? <small className="flight_next_day">Next Day</small> : null}
+          </div>
+        </div>
+        {cheapest || few_left || not_refundable ? (
+          <div className="flight_tags">
+            {cheapest ? <span className="flight_tag">{class_label(cheapest.class)}</span> : null}
+            {few_left ? <span className="flight_tag flight_tag_warning">Only {cheapest!.available} Left</span> : null}
+            {not_refundable ? <span className="flight_tag flight_tag_warning">Not Refundable</span> : null}
+          </div>
+        ) : null}
       </div>
-      <div className="flight_cell_route">
-        <span>
-          <strong>{format_time(flight.departure_at, flight.origin.timezone)}</strong> {flight.origin.code}
-        </span>
-        <Icon name="arrow_right" size={16} className="flight_arrow" />
-        <span>
-          <strong>{format_time(flight.arrival_at, flight.destination.timezone)}</strong> {flight.destination.code}
-        </span>
+      <div className="flight_card_side">
+        <div className="flight_price">
+          <small>From</small>
+          <strong>{format_money(flight.from_price)}</strong>
+        </div>
+        <Button onClick={on_choose} aria-label={`Choose Flight ${flight.flight_number}`}>
+          Choose
+        </Button>
       </div>
-      <div className="flight_cell_when">
-        <span>{when}</span>
-        <small>{format_duration(flight.duration_min)}, Direct</small>
-      </div>
-      <div className="flight_cell_price">
-        <span>
-          From <strong>{format_money(flight.from_price)}</strong>
-        </span>
-        <small>
-          {cheapest ? class_label(cheapest.class) : ""}
-          {hints.length > 0 ? `, ${hints.join(", ")}` : ""}
-        </small>
-      </div>
-      <Button onClick={on_choose} aria-label={`Choose Flight ${flight.flight_number}`}>
-        Choose
-      </Button>
     </li>
+  );
+}
+
+function FlightCardsSkeleton() {
+  return (
+    <div role="status" aria-live="polite" className="flight_list">
+      <span className="visually_hidden">Loading Flights</span>
+      {Array.from({ length: 4 }, (_, index) => (
+        <div key={index} className="flight_card flight_card_skeleton" aria-hidden="true">
+          <div className="flight_card_main">
+            <Skeleton width="35%" />
+            <Skeleton height="2.5rem" />
+            <Skeleton width="45%" />
+          </div>
+          <div className="flight_card_side">
+            <Skeleton width="6rem" height="1.5rem" />
+            <Skeleton width="6rem" height="2.75rem" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -181,32 +235,45 @@ export function FlightListPage() {
     navigate(`/flights/${index === 1 ? draft?.legs[0]?.flight.id : flight.id}/seats?leg=0`);
   };
 
+  const chips = active_chips(trip, text);
+  const count = results.data?.length;
+
   return (
     <div className="flights_home">
-      <form className="search_bar" onSubmit={search_text} role="search" aria-label="Flight Search">
-        <div className="search_box">
-          <input
-            type="search"
-            aria-label="Search Flights"
-            placeholder="Search Flight, City, or Airport"
-            value={query_text}
-            onChange={(event) => set_query_text(event.target.value)}
-          />
-          <button type="submit" className="icon_btn" aria-label="Search">
-            <Icon name="search" size={20} />
-          </button>
+      <section className="flights_hero" aria-labelledby="flights_hero_title">
+        <Icon name="plane" size={120} className="flights_hero_plane" />
+        <div className="flights_hero_text">
+          <h1 id="flights_hero_title">Where To Next?</h1>
+          <p>Search by Flight, City, or Airport, Then Pick Your Seats</p>
         </div>
-        <button
-          type="button"
-          className="icon_btn filter_toggle"
-          aria-label="Filters"
-          aria-expanded={filters_open}
-          aria-controls="flight_filters"
-          onClick={() => set_filters_open((current) => !current)}
-        >
-          <Icon name="filter" size={20} />
-        </button>
-      </form>
+        <form className="search_bar" onSubmit={search_text} role="search" aria-label="Flight Search">
+          <div className="search_box">
+            <input
+              type="search"
+              aria-label="Search Flights"
+              placeholder="Search Flight, City, or Airport"
+              value={query_text}
+              onChange={(event) => set_query_text(event.target.value)}
+            />
+            <button type="submit" className="icon_btn" aria-label="Search">
+              <Icon name="search" size={20} />
+            </button>
+          </div>
+          <button
+            type="button"
+            className="icon_btn filter_toggle"
+            aria-label="Filters"
+            aria-expanded={filters_open}
+            aria-controls="flight_filters"
+            onClick={() => set_filters_open((current) => !current)}
+          >
+            <Icon name="filter" size={20} />
+            <span className="filter_toggle_text" aria-hidden="true">
+              Filters
+            </span>
+          </button>
+        </form>
+      </section>
 
       {filters_open ? (
         <form className="filter_panel" id="flight_filters" onSubmit={apply} noValidate aria-label="Flight Filters">
@@ -247,19 +314,31 @@ export function FlightListPage() {
         ) : trip.trip_type === "round_trip" ? (
           <h2>Choose Your Outbound Flight: {leg_search.origin} to {leg_search.destination}</h2>
         ) : null}
-        {!results.data && results.status === "loading" ? <SkeletonLines lines={5} label="Loading Flights" /> : null}
+        <div className="results_bar">
+          <p className="results_count" aria-live="polite">
+            {count !== undefined ? `${count} ${count === 1 ? "Flight" : "Flights"}` : ""}
+          </p>
+          {chips.length > 0 ? (
+            <ul className="filter_chips" aria-label="Active Search">
+              {chips.map((chip) => (
+                <li key={chip} className="filter_chip">
+                  {chip}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+        {!results.data && results.status === "loading" ? <FlightCardsSkeleton /> : null}
         {!results.data && results.status === "error" ? <ErrorState title="Search Failed" message={results.error?.message ?? "Could Not Load Flights"} on_retry={results.reload} /> : null}
         {results.data && results.data.length === 0 ? (
           <EmptyState title="No Flights Found" description="Try Other Words, Other Dates, or Remove Some Filters." />
         ) : null}
         {results.data && results.data.length > 0 ? (
-          <div className="flight_list_scroll">
-            <ul className="flight_list" aria-label="Available Flights">
-              {results.data.map((flight) => (
-                <FlightRow key={flight.id} flight={flight} on_choose={() => choose(flight)} />
-              ))}
-            </ul>
-          </div>
+          <ul className="flight_list" aria-label="Available Flights">
+            {results.data.map((flight) => (
+              <FlightCard key={flight.id} flight={flight} on_choose={() => choose(flight)} />
+            ))}
+          </ul>
         ) : null}
       </section>
     </div>
