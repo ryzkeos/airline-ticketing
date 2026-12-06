@@ -68,3 +68,4 @@ This project runs locally only, there is no deployment or hosting setup. The det
 ### v0.9 (2026-12-07) Home Flights Redesign
 
 - Redesigned the home flight list with a search hero, a results bar with active search chips, and boarding pass style flight cards with a route line, city names, next day note and a skeleton loading state.
+- Added `npm run seed:refresh` in the backend, which deletes the database and seeds again so every sample date is placed from today. The normal seed now says when every flight is in the past.
